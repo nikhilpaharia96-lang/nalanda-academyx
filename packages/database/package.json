@@ -11,6 +11,7 @@
     "migrate": "tsx migrate.ts",
     "migrate:postgres": "tsx migrate.postgres.ts",
     "seed": "tsx seed.ts",
+    "seed:faculty": "tsx seed-faculty.ts",
     "studio": "drizzle-kit studio"
   },
   "dependencies": {
