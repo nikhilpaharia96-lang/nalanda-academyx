@@ -20,6 +20,10 @@ interface ApiFaculty {
 export async function getFaculty(): Promise<FacultyMember[]> {
   if (USE_MOCK_DATA) return facultyMembers;
   const rows = await apiGetSafe<ApiFaculty[]>("/api/faculty", []);
+  // Nothing added in Admin → Faculty yet (or the API is unreachable): show the
+  // school-confirmed staff list so the page is never blank. Once the admin adds
+  // even one member, the admin-managed list takes over.
+  if (rows.length === 0) return facultyMembers;
   // The API already returns only active staff, ordered by the admin's display order.
   return rows
     .filter((r) => r.active !== false)
