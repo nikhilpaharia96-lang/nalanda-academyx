@@ -8,5 +8,6 @@ import type { Facility } from "@/lib/types";
 // mirrors eventService's pattern.
 export async function getFacilities(): Promise<Facility[]> {
   if (USE_MOCK_DATA) return facilities;
-  return apiGetSafe<Facility[]>("/api/facilities", []);
+  const rows = await apiGetSafe<Facility[]>("/api/facilities", []);
+  return Array.isArray(rows) ? rows : [];
 }

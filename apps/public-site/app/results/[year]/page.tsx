@@ -81,9 +81,9 @@ export default async function ResultYearPage({ params }: { params: Promise<Param
 
           <div className="mt-14">
             <SectionHeading eyebrow="Top Performers" eyebrowIndex="01" heading="Recognising outstanding results" />
-            {result.published && result.topPerformers.length > 0 ? (
+            {result.published && (result.topPerformers ?? []).length > 0 ? (
               <div className="mt-8 grid gap-4 sm:grid-cols-3">
-                {result.topPerformers.map((p) => (
+                {(result.topPerformers ?? []).map((p) => (
                   <div key={p.initials} className="rounded-[var(--radius-lg)] border border-line bg-paper p-6 text-center">
                     <p className="font-display text-2xl font-semibold text-navy-950">{p.initials}</p>
                     <p className="mt-1 font-data text-sm tabular-nums text-gold-500">{p.percentage}%</p>

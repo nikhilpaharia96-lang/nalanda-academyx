@@ -48,8 +48,9 @@ export async function getNotices(): Promise<Notice[]> {
   // notices.service.ts). On any API error this resolves to an empty list
   // rather than throwing, so the homepage section renders its empty state
   // instead of crashing the page.
-  const rows = await apiGetSafe<ApiNotice[]>("/api/notices", []);
-  return rows.map(mapToNotice).sort((a, b) => b.publishedDate.localeCompare(a.publishedDate));
+  const raw = await apiGetSafe<ApiNotice[]>("/api/notices", []);
+  const rows = Array.isArray(raw) ? raw.filter((r) => r && r.slug && r.title) : [];
+  return rows.map(mapToNotice).sort((a, b) => String(b.publishedDate).localeCompare(String(a.publishedDate)));
 }
 
 export async function getLatestNotices(limit = 4): Promise<Notice[]> {

@@ -175,7 +175,7 @@ this app.)
 | Root Directory | `apps/api` |
 | Runtime | Node |
 | Build Command | `cd ../.. && npm install && npm run build --workspace=apps/api` (Render's Root Directory only affects where the service *runs* from, not the monorepo install — you need the root `package-lock.json` resolved first; the exact verified `build` script itself is `nest build`, invoked here via the workspace) |
-| Start Command | `npm run start --workspace=apps/api` from the repo root, or `npm start` if Root Directory is `apps/api` and dependencies were hoisted correctly — verified exact script: `"start": "cross-env NODE_ENV=production node dist/main.js"` |
+| Start Command | `npm run start --workspace=apps/api` from the repo root, or `npm start` if Root Directory is `apps/api` and dependencies were hoisted correctly — verified exact script: `"start": "cross-env NODE_ENV=production node dist/src/main.js"` |
 | Node Version | 20.x (set via Render's environment settings or a `.node-version`/`engines` field) |
 | Health Check Path | `/api/health` (this now performs a real DB connectivity check — see the audit fix in `apps/api/src/app.controller.ts`) |
 
@@ -183,7 +183,7 @@ this app.)
 repo (not invented):**
 ```
 Build:  npm run build --workspace=apps/api      # runs: nest build
-Start:  npm run start --workspace=apps/api      # runs: cross-env NODE_ENV=production node dist/main.js
+Start:  npm run start --workspace=apps/api      # runs: cross-env NODE_ENV=production node dist/src/main.js
 ```
 Run these from the **repository root** (where the workspaces are defined) — Render
 lets you set the Root Directory to the repo root and use `--workspace=apps/api` in

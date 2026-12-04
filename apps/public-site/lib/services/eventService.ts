@@ -54,7 +54,8 @@ export async function getEvents(): Promise<SchoolEvent[]> {
   // filtering is needed here. On any API error this resolves to an empty
   // list rather than throwing, so the homepage section renders its empty
   // state instead of crashing the page.
-  const rows = await apiGetSafe<ApiEvent[]>("/api/events", []);
+  const raw = await apiGetSafe<ApiEvent[]>("/api/events", []);
+  const rows = Array.isArray(raw) ? raw.filter((r) => r && r.slug && r.title && r.date) : [];
   return withComputedPast(rows.map(mapToSchoolEvent));
 }
 
@@ -62,13 +63,13 @@ export async function getUpcomingEvents(limit?: number): Promise<SchoolEvent[]> 
   const all = await getEvents();
   // Nearest-date-first. The API already sorts this way, but mock data and
   // any client-side merge should not depend on that ordering surviving.
-  const upcoming = all.filter((e) => !e.isPast).sort((a, b) => a.date.localeCompare(b.date));
+  const upcoming = all.filter((e) => !e.isPast).sort((a, b) => String(a.date).localeCompare(String(b.date)));
   return limit ? upcoming.slice(0, limit) : upcoming;
 }
 
 export async function getPastEvents(): Promise<SchoolEvent[]> {
   const all = await getEvents();
-  return all.filter((e) => e.isPast).sort((a, b) => b.date.localeCompare(a.date));
+  return all.filter((e) => e.isPast).sort((a, b) => String(b.date).localeCompare(String(a.date)));
 }
 
 export async function getEventBySlug(slug: string): Promise<SchoolEvent | null> {

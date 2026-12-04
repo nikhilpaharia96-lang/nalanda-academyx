@@ -11,7 +11,8 @@ import type { ResultYear } from "@/lib/types";
 // results as if they were genuine.
 export async function getResultYears(): Promise<ResultYear[]> {
   if (USE_MOCK_DATA) return resultYears;
-  return apiGetSafe<ResultYear[]>("/api/results", []);
+  const rows = await apiGetSafe<ResultYear[]>("/api/results", []);
+  return Array.isArray(rows) ? rows : [];
 }
 
 // Future: GET /api/results/:year

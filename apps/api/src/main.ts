@@ -1,5 +1,8 @@
 import path from "path";
 import dotenv from "dotenv";
+// Compiled output lives in dist/src/, so .env is two levels up; keep the old
+// one-level path too. dotenv never overrides vars that are already set.
+dotenv.config({ path: path.join(__dirname, "..", "..", ".env") });
 dotenv.config({ path: path.join(__dirname, "..", ".env") });
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
