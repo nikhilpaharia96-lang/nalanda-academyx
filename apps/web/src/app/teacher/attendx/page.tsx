@@ -82,7 +82,7 @@ function DisplayPanel({ sessionId }: { sessionId: string }) {
     <>
       <div className={`${card} text-center`}>
         {!d ? <Loader2 className="mx-auto h-8 w-8 animate-spin text-portal" /> : !d.firstCheckOpen ? (
-          <p className="py-6 text-base text-slate-700">Pehla check-in band ho chuka hai, isliye code chhupa diya gaya hai. Late students ke liye "Late +5 min" dabaiye, ya beech mein Re-ping chalaiye.</p>
+          <p className="py-6 text-base text-slate-700">Pehla check-in band ho chuka hai, isliye code chhupa diya gaya hai. Late students ke liye &quot;Late +5 min&quot; dabaiye, ya beech mein Re-ping chalaiye.</p>
         ) : isCode ? (
           <p className="select-all font-mono text-6xl font-bold tracking-[0.25em] text-slate-900 sm:text-7xl">{d.code}</p>
         ) : (
