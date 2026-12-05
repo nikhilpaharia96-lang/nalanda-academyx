@@ -95,6 +95,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     ],
   },
   { label: "Attendance", icon: CalendarCheck, href: "/admin/attendance" },
+  { label: "AttendX Phone Link", icon: KeyRound, href: "/admin/attendx" },
   { label: "Classes & Departments", icon: Building2, href: "/admin/classes" },
   { label: "Timetable", icon: CalendarClock, href: "/admin/timetable" },
   { label: "Library", icon: BookOpen, href: "/admin/library" },

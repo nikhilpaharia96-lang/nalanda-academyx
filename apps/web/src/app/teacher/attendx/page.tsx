@@ -1,0 +1,284 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import QRCode from "qrcode";
+import { TeacherShell } from "@/components/teacher-shell";
+import { TEACHER_NAV } from "@/lib/teacher-nav";
+import { useAuth } from "@/lib/auth-context";
+import { api, ApiError } from "@/lib/api-client";
+import { Loader2, Radio, ShieldQuestion, Square } from "lucide-react";
+
+interface Assignment { id: string; classId: string; sectionId: string; subject: string; academicYearId: string }
+interface ClassRow { id: string; name: string }
+interface SectionRow { id: string; name: string; classId: string }
+interface Qr { token: string; slot: number; intervalSec: number; expiresInMs: number }
+interface Live { status: string; checks: { id: string; kind: string; closesAt: string }[]; students: { studentId: string; name: string; rollNumber: string; checksPassed: number; checksTotal: number }[] }
+interface ResultRow { studentId: string; name: string; rollNumber: string; proposedStatus: "PRESENT" | "ABSENT" | "REVIEW"; score: number; flags: string[]; finalStatus: string | null; finalReason: string | null }
+
+const card = "rounded-3xl border border-slate-200 bg-white p-4 shadow-sm";
+const field = "w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-portal";
+const btn = "inline-flex items-center justify-center gap-2 rounded-xl bg-portal px-4 py-3 text-base font-semibold text-white transition hover:bg-blue-600 disabled:opacity-50";
+const btnGhost = "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-semibold text-slate-800 transition hover:bg-slate-50 disabled:opacity-50";
+
+const FLAG_TEXT: Record<string, string> = {
+  FAST_SCAN: "Bahut tez scan (bot jaisa)",
+  LATE_NETWORK: "Slow network se late bheja",
+  MANY_WRONG_CODES: "Galat code kai baar",
+  SHARED_CLUSTER: "Kai accounts ek jaise",
+};
+const PROPOSED_STYLE: Record<string, string> = {
+  PRESENT: "bg-emerald-50 text-emerald-700",
+  ABSENT: "bg-red-50 text-red-700",
+  REVIEW: "bg-amber-50 text-amber-800",
+};
+
+const msg = (e: unknown, fallback = "Kuch galat hua") => (e instanceof ApiError ? e.message : fallback);
+
+/** The rotating QR. Fetches a new token just before the current one expires. */
+function QrPanel({ sessionId }: { sessionId: string }) {
+  const [qr, setQr] = useState<Qr | null>(null);
+  const [img, setImg] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let stop = false;
+    let timer: ReturnType<typeof setTimeout>;
+    async function tick() {
+      try {
+        const q = await api.get<Qr>(`/attendx/sessions/${sessionId}/qr`);
+        if (stop) return;
+        setQr(q);
+        setError("");
+        setImg(await QRCode.toDataURL(q.token, { margin: 1, width: 520, errorCorrectionLevel: "M" }));
+        timer = setTimeout(tick, Math.max(500, q.expiresInMs - 300));
+      } catch (e) {
+        if (!stop) { setError(msg(e, "QR load nahi hua")); timer = setTimeout(tick, 3000); }
+      }
+    }
+    tick();
+    return () => { stop = true; clearTimeout(timer); };
+  }, [sessionId]);
+
+  return (
+    <div className={`${card} text-center`}>
+      {img ? <img src={img} alt="Attendance QR" className="mx-auto w-full max-w-sm rounded-2xl" /> : <Loader2 className="mx-auto h-8 w-8 animate-spin text-portal" />}
+      <p className="mt-2 text-sm text-slate-600">Ye QR har {qr?.intervalSec ?? 10} second mein badalta hai. Class ko dikhaiye, screenshot kaam nahi karega.</p>
+      {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+      {/* Token as text, for desktop testing without a camera. */}
+      {qr && <details className="mt-2 text-left text-xs text-slate-500"><summary className="cursor-pointer">Testing: token text</summary><code className="break-all select-all">{qr.token}</code></details>}
+    </div>
+  );
+}
+
+function Countdown({ until }: { until: string }) {
+  const [left, setLeft] = useState(() => Math.max(0, Math.ceil((Date.parse(until) - Date.now()) / 1000)));
+  useEffect(() => {
+    const t = setInterval(() => setLeft(Math.max(0, Math.ceil((Date.parse(until) - Date.now()) / 1000))), 500);
+    return () => clearInterval(t);
+  }, [until]);
+  return <span>{left}s</span>;
+}
+
+export default function TeacherAttendxPage() {
+  const { user } = useAuth();
+  const [assignments, setAssignments] = useState<Assignment[] | null>(null);
+  const [classes, setClasses] = useState<ClassRow[]>([]);
+  const [sections, setSections] = useState<SectionRow[]>([]);
+  const [asgId, setAsgId] = useState("");
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [live, setLive] = useState<Live | null>(null);
+  const [challenge, setChallenge] = useState<{ code: string; closesAt: string; kind: string } | null>(null);
+  const [results, setResults] = useState<ResultRow[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const closed = results !== null;
+
+  useEffect(() => {
+    if (!user?.profileId) return;
+    Promise.all([api.get<Assignment[]>(`/teachers/${user.profileId}/assignments`), api.get<ClassRow[]>("/classes"), api.get<SectionRow[]>("/sections")])
+      .then(([a, c, s]) => { setAssignments(a); setClasses(c); setSections(s); setAsgId(a[0]?.id ?? ""); })
+      .catch(() => setAssignments([]));
+  }, [user?.profileId]);
+
+  const asg = assignments?.find((a) => a.id === asgId);
+  const label = (a: Assignment) => `${classes.find((c) => c.id === a.classId)?.name ?? "Class"} ${sections.find((s) => s.id === a.sectionId)?.name ?? ""} · ${a.subject}`;
+
+  // Live attendance counter while the session is open.
+  const refreshLive = useCallback(async () => {
+    if (!sessionId || closed) return;
+    try { setLive(await api.get<Live>(`/attendx/sessions/${sessionId}/live`)); } catch { /* keep the last good view */ }
+  }, [sessionId, closed]);
+  useEffect(() => {
+    if (!sessionId || closed) return;
+    refreshLive();
+    const t = setInterval(refreshLive, 3000);
+    return () => clearInterval(t);
+  }, [sessionId, closed, refreshLive]);
+
+  // Hide the room code when its window is over.
+  useEffect(() => {
+    if (!challenge) return;
+    const ms = Date.parse(challenge.closesAt) - Date.now();
+    const t = setTimeout(() => setChallenge(null), Math.max(0, ms));
+    return () => clearTimeout(t);
+  }, [challenge]);
+
+  async function start() {
+    if (!asg) return;
+    setBusy(true); setError("");
+    try {
+      const r = await api.post<{ sessionId: string }>("/attendx/sessions", { classId: asg.classId, sectionId: asg.sectionId, academicYearId: asg.academicYearId });
+      setSessionId(r.sessionId); setResults(null); setLive(null); setChallenge(null);
+    } catch (e) { setError(msg(e)); } finally { setBusy(false); }
+  }
+
+  async function launch(kind: "CODE" | "PING") {
+    if (!sessionId) return;
+    setBusy(true); setError("");
+    try {
+      const r = await api.post<{ code: string; closesAt: string }>(`/attendx/sessions/${sessionId}/checks`, { kind, durationSec: 30 });
+      setChallenge({ ...r, kind });
+    } catch (e) { setError(msg(e)); } finally { setBusy(false); }
+  }
+
+  async function close() {
+    if (!sessionId) return;
+    if (!window.confirm("Attendance band karein? Iske baad naye scan nahi liye jayenge.")) return;
+    setBusy(true); setError("");
+    try {
+      await api.post(`/attendx/sessions/${sessionId}/close`);
+      setResults(await api.get<ResultRow[]>(`/attendx/sessions/${sessionId}/results`));
+      setChallenge(null);
+    } catch (e) { setError(msg(e)); } finally { setBusy(false); }
+  }
+
+  async function confirmAll() {
+    if (!sessionId) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const r = await api.post<{ confirmed: number; stillInReview: number }>(`/attendx/sessions/${sessionId}/confirm`);
+      setNotice(`${r.confirmed} confirm hue. ${r.stillInReview} abhi aapke review mein hain.`);
+      setResults(await api.get<ResultRow[]>(`/attendx/sessions/${sessionId}/results`));
+    } catch (e) { setError(msg(e)); } finally { setBusy(false); }
+  }
+
+  async function decide(studentId: string, status: "PRESENT" | "ABSENT" | "LATE" | "LEAVE") {
+    if (!sessionId) return;
+    const reason = window.prompt("Kaaran likhiye (zaroori hai, audit log mein jata hai):", status === "PRESENT" ? "Teacher ne class mein dekha" : "");
+    if (!reason || reason.trim().length < 3) return;
+    setError("");
+    try {
+      await api.put(`/attendx/sessions/${sessionId}/students/${studentId}/decision`, { status, reason: reason.trim() });
+      setResults(await api.get<ResultRow[]>(`/attendx/sessions/${sessionId}/results`));
+    } catch (e) { setError(msg(e)); }
+  }
+
+  const counts = useMemo(() => {
+    const total = live?.students.length ?? 0;
+    const checkedIn = live?.students.filter((s) => s.checksPassed > 0).length ?? 0;
+    return { total, checkedIn };
+  }, [live]);
+  const reviewLeft = results?.filter((r) => !r.finalStatus && r.proposedStatus === "REVIEW").length ?? 0;
+
+  return (
+    <TeacherShell navItems={TEACHER_NAV} loginPath="/teacher/login" allowedRoles={["TEACHER"]} portalLabel="Teacher Portal" title="Smart Attendance">
+      <div className="mx-auto max-w-3xl space-y-4 p-4">
+        {error && <div className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+        {notice && <div className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</div>}
+
+        {/* 1. Choose class and start */}
+        {!sessionId && (
+          <div className={card}>
+            {assignments === null ? <Loader2 className="h-5 w-5 animate-spin text-portal" /> : assignments.length === 0 ? (
+              <p className="text-slate-600">Aapko koi class assign nahi hui hai. Admin se assign karwaiye.</p>
+            ) : (
+              <>
+                <label className="mb-1 block text-sm font-medium text-slate-700">Class aur subject</label>
+                <select className={field} value={asgId} onChange={(e) => setAsgId(e.target.value)}>
+                  {assignments.map((a) => <option key={a.id} value={a.id}>{label(a)}</option>)}
+                </select>
+                <button className={`${btn} mt-4 w-full`} disabled={busy || !asg} onClick={start}>
+                  {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Radio className="h-5 w-5" />} START ATTENDANCE
+                </button>
+                <p className="mt-3 text-xs text-slate-500">Sirf wahi students gine jayenge jinka phone office mein link ho chuka hai.</p>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* 2. Live session */}
+        {sessionId && !closed && (
+          <>
+            <QrPanel sessionId={sessionId} />
+            <div className={`${card} flex items-center justify-between`}>
+              <div><p className="text-sm text-slate-500">Check-in ho chuke</p><p className="text-3xl font-bold text-slate-900">{counts.checkedIn}<span className="text-lg font-medium text-slate-400"> / {counts.total}</span></p></div>
+              <button className={btnGhost} onClick={refreshLive}>Refresh</button>
+            </div>
+            {challenge && (
+              <div className="rounded-3xl border-2 border-portal bg-blue-50 p-5 text-center">
+                <p className="text-sm font-medium text-blue-900">{challenge.kind === "CODE" ? "Room code" : "Re-ping code"}: class ko ye dikhaiye (board ya projector)</p>
+                <p className="my-2 select-all font-mono text-6xl font-bold tracking-[0.3em] text-blue-900">{challenge.code}</p>
+                <p className="text-sm text-blue-800">Bacha hua time: <Countdown until={challenge.closesAt} /></p>
+              </div>
+            )}
+            <div className="grid grid-cols-2 gap-3">
+              <button className={btn} disabled={busy} onClick={() => launch("CODE")}><ShieldQuestion className="h-5 w-5" /> Room code</button>
+              <button className={btnGhost} disabled={busy} onClick={() => launch("PING")}>Re-ping</button>
+            </div>
+            <p className="text-xs text-slate-500">Class ke beech mein 2-3 baar re-ping chalaiye. Jo student scan ke baad nikal gaya, wo review mein aayega.</p>
+            <button className={`${btn} w-full bg-red-600 hover:bg-red-700`} disabled={busy} onClick={close}><Square className="h-4 w-4" /> Close attendance</button>
+            {live && (
+              <div className={card}>
+                <p className="mb-2 text-sm font-semibold text-slate-700">Students</p>
+                <ul className="divide-y divide-slate-100">
+                  {live.students.map((s) => (
+                    <li key={s.studentId} className="flex items-center justify-between py-2 text-sm">
+                      <span>{s.rollNumber}. {s.name}</span>
+                      <span className={s.checksPassed > 0 ? "text-emerald-600" : "text-slate-400"}>{s.checksPassed}/{s.checksTotal}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </>
+        )}
+
+        {/* 3. Results: the teacher decides */}
+        {sessionId && closed && results && (
+          <>
+            <div className={card}>
+              <p className="font-semibold text-slate-900">Result: aapka faisla final hai</p>
+              <p className="mt-1 text-sm text-slate-600">System sirf suggest karta hai. REVIEW wale students ko khud dekhkar Present ya Absent chuniye.</p>
+              <button className={`${btn} mt-3 w-full`} disabled={busy} onClick={confirmAll}>Present/Absent suggestions confirm karein</button>
+              {reviewLeft > 0 && <p className="mt-2 text-sm text-amber-700">{reviewLeft} student(s) ka review baaki hai.</p>}
+            </div>
+            <div className={card}>
+              <ul className="divide-y divide-slate-100">
+                {results.map((r) => (
+                  <li key={r.studentId} className="py-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-medium text-slate-900">{r.rollNumber}. {r.name}</span>
+                      {r.finalStatus ? (
+                        <span className="rounded-full bg-slate-900 px-2.5 py-0.5 text-xs font-semibold text-white">{r.finalStatus}</span>
+                      ) : (
+                        <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${PROPOSED_STYLE[r.proposedStatus]}`}>{r.proposedStatus} (suggestion)</span>
+                      )}
+                    </div>
+                    {r.flags.length > 0 && <p className="mt-1 text-xs text-amber-700">{r.flags.map((f) => FLAG_TEXT[f] ?? f).join(" · ")}</p>}
+                    <div className="mt-2 flex gap-2">
+                      {(["PRESENT", "ABSENT", "LATE", "LEAVE"] as const).map((s) => (
+                        <button key={s} onClick={() => decide(r.studentId, s)} className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${r.finalStatus === s ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 text-slate-700"}`}>{s[0] + s.slice(1).toLowerCase()}</button>
+                      ))}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <button className={btnGhost} onClick={() => { setSessionId(null); setResults(null); setNotice(""); }}>Nayi attendance shuru karein</button>
+          </>
+        )}
+      </div>
+    </TeacherShell>
+  );
+}

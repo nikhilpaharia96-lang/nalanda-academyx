@@ -28,5 +28,15 @@ Weights: INITIAL 1, CODE 2, PING 1. `score = weighted passes / total weight`. PR
 A friend inside the room relaying the QR and code live, and a student lending their bound phone.
 Mitigations: short windows, random checks, teacher spot roll-call, review queue.
 
+## Screens (apps/web)
+- Admin: `/admin/attendx` creates a one-time phone-link code for a student (hand it over in person).
+- Student: `/student/attendx` links the phone with that code, then shows open checks: scan the QR or type the room code.
+- Teacher: `/teacher/attendx` starts a session, shows the rotating QR, launches room-code/re-ping checks, closes, and decides.
+
+## Local testing
+Camera and the device key need a secure context: use `http://localhost` on the same computer, or an https tunnel for a real phone.
+Without a camera, open "Camera nahi chal raha?" on the student page and paste the token from the teacher page ("Testing: token text").
+Use two different browser profiles (or one normal and one incognito-free profile) so teacher and student sessions don't overwrite each other.
+
 ## Not built yet
-Teacher/student UI in `apps/web`, pair/cluster analytics, retention job for nonces, writing confirmed results into the daily `attendance` table.
+Pair/cluster analytics, retention job for nonces, writing confirmed results into the daily `attendance` table.

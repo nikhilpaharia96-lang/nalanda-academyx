@@ -1,9 +1,10 @@
-import { LayoutDashboard, User, ClipboardCheck, Wallet, Award, Bell as BellIcon, FileText, Settings, Megaphone, CalendarDays, ShoppingCart, CalendarClock, BookOpen, NotebookPen, CalendarOff, Bus, FileBadge } from "lucide-react";
+import { ScanLine, LayoutDashboard, User, ClipboardCheck, Wallet, Award, Bell as BellIcon, FileText, Settings, Megaphone, CalendarDays, ShoppingCart, CalendarClock, BookOpen, NotebookPen, CalendarOff, Bus, FileBadge } from "lucide-react";
 
 export const STUDENT_NAV = [
   { href: "/student/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/student/profile", label: "Profile", icon: User },
   { href: "/student/attendance", label: "Attendance", icon: ClipboardCheck },
+  { href: "/student/attendx", label: "Smart Attendance", icon: ScanLine },
   { href: "/student/fees", label: "Fees & Payments", icon: Wallet },
   { href: "/student/timetable", label: "Timetable", icon: CalendarClock },
   { href: "/student/homework", label: "Homework", icon: NotebookPen },
