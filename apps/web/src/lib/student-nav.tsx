@@ -13,7 +13,7 @@ export const STUDENT_NAV = [
   { href: "/student/certificates", label: "Certificates", icon: FileBadge },
   { href: "/student/library", label: "Library", icon: BookOpen },
   { href: "/student/results", label: "Results", icon: Award },
-  { href: "/student/store", label: "School Store", icon: ShoppingCart, CalendarClock, BookOpen, NotebookPen, CalendarOff, Bus, FileBadge },
+  { href: "/student/store", label: "School Store", icon: ShoppingCart },
   { href: "/student/notices", label: "Notices", icon: Megaphone },
   { href: "/student/events", label: "Events", icon: CalendarDays },
   { href: "/student/notifications", label: "Notifications", icon: BellIcon },

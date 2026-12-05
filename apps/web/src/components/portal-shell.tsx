@@ -7,6 +7,9 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { LogOut, Loader2, Menu, X } from "lucide-react";
 
+/** Items pinned to the phone tab bar, in order. Anything not found falls back to the first nav items. */
+const TAB_LABELS = ["Dashboard", "Attendance", "Fees & Payments", "Results"];
+
 interface NavItem {
   href: string;
   label: string;
@@ -33,7 +36,7 @@ function SidebarContents({
         <Image src="/images/brand/nalanda-academy-logo.webp" alt="Nalanda Academy" width={28} height={28} className="h-7 w-7 shrink-0 object-contain" />
         <div>
           <div className="font-display text-sm font-bold leading-tight">Nalanda Cloud</div>
-          <div className="text-[10px] uppercase tracking-widest text-gold">{portalLabel}</div>
+          <div className="text-xs text-gold">{portalLabel}</div>
         </div>
       </div>
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
@@ -46,8 +49,8 @@ function SidebarContents({
               href={item.href}
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
-              className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm transition ${
-                active ? "bg-academic text-white" : "text-neutral-300 hover:bg-white/5 hover:text-white"
+              className={`flex items-center gap-3 rounded-control px-3 py-2.5 text-sm font-medium transition ${
+                active ? "margin-rule bg-white/10 text-white" : "text-neutral-300 hover:bg-white/5 hover:text-white"
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" />
@@ -86,6 +89,11 @@ export function PortalShell({
   const { user, loading } = useAuth();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const pathname = usePathname();
+  const tabs = (() => {
+    const picked = TAB_LABELS.map((l) => navItems.find((n) => n.label === l)).filter((n): n is NavItem => Boolean(n));
+    return picked.length >= 3 ? picked : navItems.slice(0, 4);
+  })();
 
   useEffect(() => {
     if (loading) return;
@@ -147,7 +155,30 @@ export function PortalShell({
         </div>
       )}
 
-      <main className="flex-1 overflow-y-auto pt-14 md:pt-0">{children}</main>
+      <main className="min-w-0 flex-1 overflow-y-auto pb-24 pt-14 md:pb-0 md:pt-0">{children}</main>
+
+      {/* Phone tab bar: the four things parents open most, plus the full menu */}
+      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 flex bg-navy text-neutral-300 md:hidden" aria-label="Primary">
+        {tabs.map((item) => {
+          const active = pathname.startsWith(item.href);
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={`m-1 flex flex-1 flex-col items-center gap-1 rounded-control py-1.5 text-xs font-medium ${active ? "bg-white/15 text-white" : ""}`}
+            >
+              <Icon className="h-5 w-5" />
+              {item.label === "Fees & Payments" ? "Fees" : item.label}
+            </Link>
+          );
+        })}
+        <button onClick={() => setMobileOpen(true)} className="m-1 flex flex-1 flex-col items-center gap-1 rounded-control py-1.5 text-xs font-medium">
+          <Menu className="h-5 w-5" />
+          Menu
+        </button>
+      </nav>
     </div>
   );
 }

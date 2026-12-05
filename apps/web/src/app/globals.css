@@ -3,11 +3,8 @@
 @tailwind utilities;
 
 :root {
-  /* Google Fonts (Plus Jakarta Sans / Inter / IBM Plex Mono) aren't reachable
-     from this sandbox's network, so local dev falls back to close-matching
-     system stacks. In a normal environment, swap back to `next/font/google`
-     in layout.tsx to self-host the exact faces the design calls for. */
-  --font-display: "Segoe UI", "Avenir Next", ui-sans-serif, system-ui, sans-serif;
+  /* --font-sans is set by next/font (Figtree) in layout.tsx; these are the
+     fallbacks if the font ever fails to load. */
   --font-sans: ui-sans-serif, system-ui, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Code", monospace;
 }
@@ -18,11 +15,32 @@ html {
 
 body {
   @apply bg-neutral-100 text-navy antialiased;
+  font-family: var(--font-sans);
+  /* Roll numbers, fees and marks should line up in columns. */
+  font-variant-numeric: tabular-nums;
 }
 
-/* Signature: a faint horizontal-rule "ledger" texture recalling a school
-   attendance register / fee ledger — the record-keeping thread that runs
-   through the whole platform. Used sparingly behind hero/stat panels only. */
+h1, h2, h3 {
+  letter-spacing: -0.01em;
+}
+
+/* The register's margin line: a thin gold rule that marks "you are here"
+   (active nav item, page header). Used for orientation, not decoration. */
+.margin-rule {
+  position: relative;
+}
+.margin-rule::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: #C9A227;
+}
+
+/* Faint ruled-paper texture, used sparingly behind hero panels. */
 .ledger-bg {
   background-image: repeating-linear-gradient(
     to bottom,
@@ -30,6 +48,11 @@ body {
     transparent 27px,
     rgba(11, 31, 58, 0.06) 28px
   );
+}
+
+/* Keeps the sticky action bar clear of the phone's home indicator. */
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
 
 @media (prefers-reduced-motion: reduce) {

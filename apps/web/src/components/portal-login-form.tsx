@@ -54,7 +54,7 @@ export function PortalLoginForm({
           <ArrowLeft className="h-4 w-4" /> Back to website
         </Link>
 
-        <div className="overflow-hidden rounded-3xl bg-white shadow-2xl">
+        <div className="overflow-hidden rounded-surface bg-white shadow-2xl">
           {/* Header */}
           <div className="bg-portal px-6 pb-6 pt-7 text-center text-white">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-md">

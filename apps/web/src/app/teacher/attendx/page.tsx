@@ -17,7 +17,7 @@ interface ActiveSession { sessionId?: string; classId?: string; sectionId?: stri
 interface Live { status: string; pingsPending: number; checks: { id: string; kind: string; closesAt: string }[]; students: { studentId: string; name: string; rollNumber: string; checksPassed: number; checksTotal: number }[] }
 interface ResultRow { studentId: string; name: string; rollNumber: string; proposedStatus: "PRESENT" | "ABSENT" | "REVIEW"; score: number; flags: string[]; finalStatus: string | null; finalReason: string | null }
 
-const card = "rounded-3xl border border-slate-200 bg-white p-4 shadow-sm";
+const card = "rounded-surface border border-slate-200 bg-white p-4 shadow-sm";
 const field = "w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-portal";
 const btn = "inline-flex items-center justify-center gap-2 rounded-xl bg-portal px-4 py-3 text-base font-semibold text-white transition hover:bg-blue-600 disabled:opacity-50";
 const btnGhost = "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-semibold text-slate-800 transition hover:bg-slate-50 disabled:opacity-50";
@@ -287,7 +287,7 @@ export default function TeacherAttendxPage() {
           <>
             <DisplayPanel sessionId={sessionId} />
             {(live?.pingsPending ?? 0) > 0 && (
-              <button onClick={() => launch("PING")} disabled={busy} className="w-full animate-pulse rounded-3xl border-2 border-amber-400 bg-amber-50 p-4 text-left">
+              <button onClick={() => launch("PING")} disabled={busy} className="w-full animate-pulse rounded-surface border-2 border-amber-400 bg-amber-50 p-4 text-left">
                 <p className="font-semibold text-amber-900">Ab Re-ping chalane ka waqt hai</p>
                 <p className="text-sm text-amber-800">Beech mein nikal jaane wale students isi se pakde jaate hain. Yahan dabaiye, code board par dikhaiye.</p>
               </button>
@@ -300,7 +300,7 @@ export default function TeacherAttendxPage() {
               </div>
             </div>
             {challenge && (
-              <div className="rounded-3xl border-2 border-portal bg-blue-50 p-5 text-center">
+              <div className="rounded-surface border-2 border-portal bg-blue-50 p-5 text-center">
                 <p className="text-sm font-medium text-blue-900">{challenge.kind === "CODE" ? "Room code" : "Re-ping code"}: class ko ye dikhaiye (board ya projector)</p>
                 <p className="my-2 select-all font-mono text-6xl font-bold tracking-[0.3em] text-blue-900">{challenge.code}</p>
                 <p className="text-sm text-blue-800">Bacha hua time: <Countdown until={challenge.closesAt} /></p>
@@ -338,7 +338,7 @@ export default function TeacherAttendxPage() {
               {reviewLeft > 0 && <p className="mt-2 text-sm text-amber-700">{reviewLeft} student(s) ka review baaki hai.</p>}
             </div>
             {pingsRun === 0 && (
-              <div className="rounded-3xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Is session mein ek bhi re-ping nahi hua, isliye jo student scan ke baad beech mein nikal gaye wo system se pakde nahi gaye. Agli baar 2 re-ping chalaiye.</div>
+              <div className="rounded-surface border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Is session mein ek bhi re-ping nahi hua, isliye jo student scan ke baad beech mein nikal gaye wo system se pakde nahi gaye. Agli baar 2 re-ping chalaiye.</div>
             )}
             {pairs.length > 0 && (
               <div className={card}>

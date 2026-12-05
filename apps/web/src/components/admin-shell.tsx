@@ -55,14 +55,14 @@ function NavLink({
       href={href}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
-      className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${indent ? "pl-9" : ""} ${
-        active ? "bg-white text-portal-dark shadow-sm" : "text-blue-100 hover:bg-white/10 hover:text-white"
+      className={`flex items-center gap-3 rounded-control px-3 py-2.5 text-sm font-medium transition ${indent ? "pl-9" : ""} ${
+        active ? "margin-rule bg-white/10 text-white" : "text-blue-100/80 hover:bg-white/5 hover:text-white"
       }`}
     >
       {Icon && <Icon className="h-4 w-4 shrink-0" />}
       <span className="flex-1 truncate">{label}</span>
       {comingSoon && (
-        <span className="flex shrink-0 items-center gap-1 rounded-full bg-white/15 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wide text-blue-100">
+        <span className="flex shrink-0 items-center gap-1 rounded-full bg-white/15 px-1.5 py-0.5 text-[10px] font-medium text-blue-100">
           <Clock3 className="h-2.5 w-2.5" />
           Soon
         </span>
@@ -112,8 +112,8 @@ function AdminNav({ onNavigate, groups }: { onNavigate?: () => void; groups: Adm
               type="button"
               onClick={() => toggleGroup(group.label)}
               aria-expanded={isOpen}
-              className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition ${
-                active ? "bg-white/10 text-white" : "text-blue-100 hover:bg-white/10 hover:text-white"
+              className={`flex w-full items-center gap-3 rounded-control px-3 py-2.5 text-left text-sm font-medium transition ${
+                active ? "text-white" : "text-blue-100/80 hover:bg-white/5 hover:text-white"
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" />
@@ -154,7 +154,7 @@ function SidebarContents({ onNavigate }: { onNavigate?: () => void }) {
         <Image src="/images/brand/nalanda-academy-logo.webp" alt="Nalanda Academy" width={28} height={28} className="h-7 w-7 shrink-0 object-contain" />
         <div>
           <div className="font-display text-sm font-bold leading-tight text-white">Nalanda Cloud</div>
-          <div className="text-[10px] uppercase tracking-widest text-blue-200">{user?.role === "ACCOUNTANT" ? "Accounts Portal" : "Admin Portal"}</div>
+          <div className="text-xs text-blue-200/80">{user?.role === "ACCOUNTANT" ? "Accounts Portal" : "Admin Portal"}</div>
         </div>
       </div>
       <AdminNav onNavigate={onNavigate} groups={navForRole(user?.role)} />
@@ -162,7 +162,7 @@ function SidebarContents({ onNavigate }: { onNavigate?: () => void }) {
         <div className="mb-2 truncate px-2 text-xs text-blue-200">{user?.email}</div>
         <button
           onClick={() => logout()}
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-blue-100 transition hover:bg-white/10 hover:text-white"
+          className="flex w-full items-center gap-3 rounded-control px-3 py-2.5 text-sm text-blue-100 transition hover:bg-white/10 hover:text-white"
         >
           <LogOut className="h-4 w-4" />
           Sign out
@@ -229,7 +229,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <Menu className="h-6 w-6" />
           </button>
           <div className="min-w-0 flex-1">
-            <p className="hidden text-[10px] font-semibold uppercase tracking-widest text-portal md:block">{user.role === "ACCOUNTANT" ? "Accounts Portal" : "Admin Portal"}</p>
+            <p className="hidden text-xs font-medium text-slate-500 md:block">{user.role === "ACCOUNTANT" ? "Accounts Portal" : "Admin Portal"}</p>
             <h2 className="truncate font-display text-lg font-bold text-portal-dark sm:text-xl">{pageTitle}</h2>
           </div>
           <span title={user.email} className="flex h-10 w-10 items-center justify-center rounded-full bg-portal text-sm font-bold text-white ring-2 ring-portal-soft">
@@ -241,7 +241,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Bottom tab bar (mobile) */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 flex bg-portal-dark text-blue-200 md:hidden" aria-label="Primary">
+      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 flex bg-portal-dark text-blue-200 md:hidden" aria-label="Primary">
         {tabs.map((t) => {
           const active = isGroupActive(t.group, pathname);
           const Icon = t.icon;
@@ -250,14 +250,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               key={t.label}
               href={t.href}
               aria-current={active ? "page" : undefined}
-              className={`m-1 flex flex-1 flex-col items-center gap-1 rounded-xl py-1.5 text-[11px] font-medium ${active ? "bg-portal-soft text-portal-dark" : ""}`}
+              className={`m-1 flex flex-1 flex-col items-center gap-1 rounded-control py-1.5 text-xs font-medium ${active ? "bg-white/15 text-white" : "text-blue-200/80"}`}
             >
               <Icon className="h-5 w-5" />
               {t.label}
             </Link>
           );
         })}
-        <button onClick={() => setMobileOpen(true)} className="m-1 flex flex-1 flex-col items-center gap-1 rounded-xl py-1.5 text-[11px] font-medium">
+        <button onClick={() => setMobileOpen(true)} className="m-1 flex flex-1 flex-col items-center gap-1 rounded-control py-1.5 text-xs font-medium text-blue-200/80">
           <Menu className="h-5 w-5" />
           Menu
         </button>

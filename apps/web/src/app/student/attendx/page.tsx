@@ -12,7 +12,7 @@ import { CheckCircle2, Loader2, ScanLine, Smartphone, X } from "lucide-react";
 interface MyResult { sessionId: string; date: string; status: string | null; reason: string | null; awaitingTeacher: boolean }
 interface OpenCheck { sessionId: string; checkId: string; kind: "INITIAL" | "CODE" | "PING"; closesAt: string; needsQr: boolean; needsCode: boolean }
 
-const card = "rounded-3xl border border-slate-200 bg-white p-4 shadow-sm";
+const card = "rounded-surface border border-slate-200 bg-white p-4 shadow-sm";
 const field = "w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-lg text-slate-900 outline-none focus:border-portal";
 const btn = "inline-flex w-full items-center justify-center gap-2 rounded-xl bg-portal px-4 py-3 text-base font-semibold text-white transition hover:bg-blue-600 disabled:opacity-50";
 const msg = (e: unknown, fallback = "Kuch galat hua") => (e instanceof ApiError ? e.message : fallback);
@@ -61,7 +61,7 @@ function Scanner({ onToken, onClose }: { onToken: (t: string) => void; onClose: 
     <div className="fixed inset-0 z-50 flex flex-col bg-black">
       <button onClick={onClose} className="absolute right-4 top-4 z-10 rounded-full bg-white/20 p-2 text-white"><X className="h-6 w-6" /></button>
       <video ref={videoRef} className="h-full w-full object-cover" playsInline muted />
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center"><div className="h-64 w-64 rounded-3xl border-4 border-white/80" /></div>
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center"><div className="h-64 w-64 rounded-surface border-4 border-white/80" /></div>
       <p className="absolute bottom-10 w-full px-6 text-center text-white">{error || "Teacher ke screen par QR ko is square mein rakhiye"}</p>
     </div>
   );

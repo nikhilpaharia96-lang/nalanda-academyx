@@ -104,17 +104,15 @@ export default function StudentDashboardPage() {
   return (
     <StudentShell navItems={STUDENT_NAV} loginPath="/student/login" allowedRoles={["STUDENT"]} portalLabel="Student Portal">
       <div className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
-        {/* Welcome banner */}
-        <section className="relative overflow-hidden rounded-3xl bg-portal p-6 text-white shadow-md">
-          <div className="relative z-10 max-w-[65%]">
-            <h2 className="font-display text-xl font-bold leading-tight sm:text-3xl">
-              Welcome back, {profile ? profile.name.replace("(DEMO) ", "") : "Student"}!
-            </h2>
-            <p className="mt-3 text-sm text-blue-100 sm:text-base">Current date - {formatLongDate(today)}</p>
-            <p className="text-sm text-blue-100 sm:text-base">Nalanda Academy Student Portal</p>
-          </div>
-          <StudentIllustration />
-        </section>
+        <header>
+          <h2 className="font-display text-2xl font-extrabold text-navy sm:text-3xl">
+            Hello, {profile ? profile.name.replace("(DEMO) ", "").split(" ")[0] : "there"}
+          </h2>
+          <p className="mt-1 text-sm text-slate-600">
+            {today.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}
+            {profile ? ` · Roll ${profile.rollNumber}` : ""}
+          </p>
+        </header>
 
         {message && (
           <div className={`rounded-2xl px-4 py-3 text-sm ${message.type === "success" ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`} role="status">
@@ -123,14 +121,14 @@ export default function StudentDashboardPage() {
         )}
 
         {/* Attendance */}
-        <section className="rounded-3xl bg-white p-5 shadow-sm">
-          <h3 className="font-display text-xl font-bold text-slate-900">Attendance</h3>
+        <section className="rounded-surface border border-rule bg-white p-5 shadow-surface">
+          <h3 className="font-display text-lg font-extrabold text-navy">Attendance</h3>
           <div className="mt-4 flex items-center gap-5">
             <AttendanceRing percentage={pct} />
             <dl className="flex-1 space-y-3 text-base">
               <div className="flex items-center justify-between">
                 <dt className="flex items-center gap-2 text-slate-700">
-                  <span className="h-3 w-3 rounded-full bg-portal" /> Total Days:
+                  <span className="h-3 w-3 rounded-full bg-neutral-300" /> School days:
                 </dt>
                 <dd className="font-bold text-slate-900">{attendance ? attendance.summary.total : "—"}</dd>
               </div>
@@ -145,8 +143,8 @@ export default function StudentDashboardPage() {
         </section>
 
         {/* Fees */}
-        <section className="rounded-3xl bg-white p-5 shadow-sm">
-          <h3 className="font-display text-xl font-bold text-slate-900">Fees &amp; Payments</h3>
+        <section className="rounded-surface border border-rule bg-white p-5 shadow-surface">
+          <h3 className="font-display text-lg font-extrabold text-navy">Fees &amp; Payments</h3>
           {!fees ? (
             <div className="mt-4 flex items-center gap-2 text-slate-500">
               <Loader2 className="h-4 w-4 animate-spin" /> Loading…
@@ -161,10 +159,10 @@ export default function StudentDashboardPage() {
               <button
                 onClick={handlePay}
                 disabled={paying}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-portal bg-portal-soft px-4 py-3 text-base font-semibold text-portal-dark transition hover:bg-blue-100 disabled:opacity-60"
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-control bg-academic px-4 py-3 text-base font-bold text-white transition hover:bg-academic-light disabled:opacity-60"
               >
                 {paying ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                Pay Online with Razorpay
+                Pay now
               </button>
               <Link href="/student/fees" className="mt-3 block text-center text-sm font-medium text-portal hover:underline">
                 View all fees &amp; receipts
@@ -172,7 +170,7 @@ export default function StudentDashboardPage() {
             </>
           ) : (
             <>
-              <p className="mt-3 font-display text-3xl font-extrabold text-emerald-600">All caught up</p>
+              <p className="mt-3 font-display text-3xl font-extrabold text-present">All caught up</p>
               <p className="mt-1 text-slate-500">No pending fees right now.</p>
               <Link href="/student/fees" className="mt-3 block text-sm font-medium text-portal hover:underline">
                 View payment history
@@ -182,8 +180,8 @@ export default function StudentDashboardPage() {
         </section>
 
         {/* Latest notices */}
-        <section className="rounded-3xl bg-white p-5 shadow-sm">
-          <h3 className="font-display text-xl font-bold text-slate-900">Latest Notices</h3>
+        <section className="rounded-surface border border-rule bg-white p-5 shadow-surface">
+          <h3 className="font-display text-lg font-extrabold text-navy">Latest Notices</h3>
           {!notices && (
             <div className="mt-4 flex items-center gap-2 text-slate-500">
               <Loader2 className="h-4 w-4 animate-spin" /> Loading…
@@ -218,13 +216,13 @@ function AttendanceRing({ percentage }: { percentage: number | null }) {
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#E2E8F0" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#E4E8EE" strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="#0E6FDC"
+          stroke={value >= 75 ? "#0F8A5F" : value >= 60 ? "#B7791F" : "#C8372D"}
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={c}
@@ -251,27 +249,5 @@ function DateChip({ iso }: { iso: string }) {
       <span className="text-base font-bold">{d.getDate()}</span>
       <span className="text-xs">{d.toLocaleDateString("en-US", { month: "short" })}</span>
     </span>
-  );
-}
-
-/** Simple original illustration of a student with books, used in the banner. */
-function StudentIllustration() {
-  return (
-    <svg viewBox="0 0 160 160" className="absolute bottom-0 right-3 h-36 w-36 sm:h-44 sm:w-44" aria-hidden="true">
-      <circle cx="86" cy="70" r="58" fill="#3B8BEA" opacity="0.55" />
-      <rect x="18" y="132" width="52" height="8" rx="2" fill="#E5484D" />
-      <rect x="14" y="124" width="52" height="8" rx="2" fill="#F8FAFC" />
-      <rect x="20" y="116" width="46" height="8" rx="2" fill="#F5C451" />
-      <path d="M52 160c0-30 14-48 36-48s36 18 36 48z" fill="#1D3A73" />
-      <path d="M78 112l10 14 10-14z" fill="#F8FAFC" />
-      <rect x="80" y="96" width="16" height="18" rx="6" fill="#F6B58A" />
-      <circle cx="88" cy="76" r="22" fill="#F6B58A" />
-      <path d="M66 74c-2-22 14-34 30-30 12 3 18 14 16 28-6-8-14-12-26-12-8 0-14 6-20 14z" fill="#1B2440" />
-      <circle cx="80" cy="78" r="2.4" fill="#1B2440" />
-      <circle cx="96" cy="78" r="2.4" fill="#1B2440" />
-      <path d="M81 87q7 6 14 0" stroke="#1B2440" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-      <rect x="116" y="74" width="26" height="34" rx="3" fill="#F5C451" transform="rotate(14 129 91)" />
-      <path d="M62 112q-14-14-8-34" stroke="#F6B58A" strokeWidth="9" fill="none" strokeLinecap="round" />
-    </svg>
   );
 }

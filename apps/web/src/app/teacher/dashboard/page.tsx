@@ -6,7 +6,7 @@ import { TeacherShell } from "@/components/teacher-shell";
 import { TEACHER_NAV } from "@/lib/teacher-nav";
 import { useAuth } from "@/lib/auth-context";
 import { api } from "@/lib/api-client";
-import { BookOpen, ChevronRight, ClipboardCheck, NotebookPen, CalendarOff, Wallet, Loader2, Layers, GraduationCap } from "lucide-react";
+import { CalendarOff, ChevronRight, ClipboardCheck, Loader2, NotebookPen, QrCode, Wallet } from "lucide-react";
 
 interface Assignment {
   id: string;
@@ -19,15 +19,16 @@ interface ClassRow { id: string; name: string }
 interface SectionRow { id: string; name: string; classId: string }
 interface TeacherProfile { name: string; subject: string | null; department: string | null }
 
-const QUICK_ACTIONS = [
-  { href: "/teacher/attendance", label: "Attendance", icon: ClipboardCheck },
+const SHORTCUTS = [
   { href: "/teacher/homework", label: "Homework", icon: NotebookPen },
-  { href: "/teacher/leave", label: "Leave", icon: CalendarOff },
+  { href: "/teacher/leave", label: "Leave requests", icon: CalendarOff },
+  { href: "/teacher/attendx", label: "Smart attendance", icon: QrCode },
   { href: "/teacher/payslips", label: "Payslips", icon: Wallet },
 ];
 
-function formatLongDate(d: Date) {
-  return d.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric", year: "numeric" });
+function greeting(d: Date) {
+  const h = d.getHours();
+  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 }
 
 export default function TeacherDashboardPage() {
@@ -44,82 +45,102 @@ export default function TeacherDashboardPage() {
       api.get<Assignment[]>(`/teachers/${user.profileId}/assignments`),
       api.get<ClassRow[]>("/classes"),
       api.get<SectionRow[]>("/sections"),
-    ]).then(([a, c, s]) => {
-      setAssignments(a);
-      setClasses(c);
-      setSections(s);
-    });
+    ])
+      .then(([a, c, s]) => {
+        setAssignments(a);
+        setClasses(c);
+        setSections(s);
+      })
+      .catch(() => setAssignments([]));
   }, [user?.profileId]);
 
   const className = (id: string) => classes.find((c) => c.id === id)?.name ?? id;
   const sectionName = (id: string) => sections.find((s) => s.id === id)?.name ?? id;
 
-  const classCount = assignments ? new Set(assignments.map((a) => `${a.classId}:${a.sectionId}`)).size : null;
-  const subjectCount = assignments ? new Set(assignments.map((a) => a.subject)).size : null;
+  // Group by class + section so a teacher who teaches two subjects to 10-A sees one row, with both subjects.
+  const rows = (() => {
+    const map = new Map<string, { classId: string; sectionId: string; subjects: string[] }>();
+    for (const a of assignments ?? []) {
+      const key = `${a.classId}:${a.sectionId}`;
+      const row = map.get(key) ?? { classId: a.classId, sectionId: a.sectionId, subjects: [] };
+      if (!row.subjects.includes(a.subject)) row.subjects.push(a.subject);
+      map.set(key, row);
+    }
+    return Array.from(map.values());
+  })();
+
+  const now = new Date();
+  const first = profile ? profile.name.replace("(DEMO) ", "").split(" ")[0] : "";
+  const role = [profile?.subject, profile?.department].filter(Boolean).join(" · ");
 
   return (
     <TeacherShell navItems={TEACHER_NAV} loginPath="/teacher/login" allowedRoles={["TEACHER"]} portalLabel="Teacher Portal">
-      <div className="mx-auto max-w-4xl space-y-4 p-4 sm:p-6">
-        {/* Welcome banner */}
-        <section className="relative overflow-hidden rounded-3xl bg-portal p-6 text-white shadow-md">
-          <div className="relative z-10 max-w-[75%]">
-            <h2 className="font-display text-xl font-bold leading-tight sm:text-3xl">
-              Welcome back, {profile ? profile.name.replace("(DEMO) ", "") : "Teacher"}!
-            </h2>
-            <p className="mt-3 text-sm text-blue-100 sm:text-base">{formatLongDate(new Date())}</p>
-            <p className="text-sm text-blue-100 sm:text-base">
-              {[profile?.subject, profile?.department].filter(Boolean).join(" · ") || "Nalanda Academy Teacher Portal"}
-            </p>
+      <div className="mx-auto max-w-3xl space-y-5 px-4 py-5 sm:px-6">
+        <header>
+          <h2 className="font-display text-2xl font-extrabold text-navy sm:text-3xl">
+            {greeting(now)}
+            {first ? `, ${first}` : ""}
+          </h2>
+          <p className="mt-1 text-sm text-slate-600">
+            {now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}
+            {role ? ` · ${role}` : ""}
+          </p>
+        </header>
+
+        {/* The one thing most teachers open this for */}
+        <section aria-labelledby="classes-heading" className="overflow-hidden rounded-surface border border-rule bg-white shadow-surface">
+          <div className="flex items-center gap-2 border-b border-rule px-4 py-3">
+            <ClipboardCheck className="h-5 w-5 text-academic" />
+            <h3 id="classes-heading" className="font-display text-lg font-extrabold text-navy">
+              Take attendance
+            </h3>
           </div>
-          <GraduationCap className="absolute -bottom-3 right-3 h-28 w-28 text-white/15 sm:h-40 sm:w-40" aria-hidden="true" />
-        </section>
-
-        {/* Stats */}
-        <section className="grid grid-cols-2 gap-4">
-          <StatCard icon={Layers} label="Classes" value={classCount} />
-          <StatCard icon={BookOpen} label="Subjects" value={subjectCount} />
-        </section>
-
-        {/* Quick actions */}
-        <section className="rounded-3xl bg-white p-5 shadow-sm">
-          <h3 className="font-display text-xl font-bold text-slate-900">Quick actions</h3>
-          <div className="mt-4 grid grid-cols-4 gap-3">
-            {QUICK_ACTIONS.map(({ href, label, icon: Icon }) => (
-              <Link key={href} href={href} className="flex flex-col items-center gap-2 rounded-2xl bg-portal-soft px-1 py-3 text-center text-xs font-medium text-portal-dark transition hover:bg-blue-100 sm:text-sm">
-                <Icon className="h-6 w-6" />
-                {label}
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* Assigned classes */}
-        <section className="rounded-3xl bg-white p-5 shadow-sm">
-          <h3 className="font-display text-xl font-bold text-slate-900">Your assigned classes</h3>
 
           {!assignments && (
-            <div className="mt-4 flex items-center gap-2 text-slate-500">
-              <Loader2 className="h-4 w-4 animate-spin" /> Loading…
-            </div>
+            <p role="status" className="flex items-center gap-2 px-4 py-5 text-sm text-slate-500">
+              <Loader2 className="h-4 w-4 animate-spin" /> Loading your classes…
+            </p>
+          )}
+          {assignments && rows.length === 0 && (
+            <p className="px-4 py-6 text-sm text-slate-500">
+              No classes assigned yet. Ask the school admin to assign you a class, section and subject.
+            </p>
           )}
 
-          {assignments && assignments.length === 0 && (
-            <p className="mt-3 text-sm text-slate-500">You have no class assignments yet. Contact the school admin to be assigned to a class and section.</p>
-          )}
-
-          <ul className="mt-2 divide-y divide-slate-200">
-            {assignments?.map((a) => (
-              <li key={a.id}>
-                <Link href={`/teacher/attendance?classId=${a.classId}&sectionId=${a.sectionId}`} className="flex items-center justify-between gap-3 py-3.5">
-                  <div className="min-w-0">
-                    <p className="truncate text-base font-semibold text-slate-900">
-                      {className(a.classId)} — {sectionName(a.sectionId)}
+          <ul className="divide-y divide-rule">
+            {rows.map((r) => (
+              <li key={`${r.classId}:${r.sectionId}`}>
+                <Link
+                  href={`/teacher/attendance?classId=${r.classId}&sectionId=${r.sectionId}`}
+                  className="flex items-center gap-3 px-4 py-4 transition hover:bg-portal-soft/60"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-lg font-extrabold text-navy">
+                      {className(r.classId)} — {sectionName(r.sectionId)}
                     </p>
-                    <p className="text-sm text-slate-500">{a.subject}</p>
+                    <p className="truncate text-sm text-slate-500">{r.subjects.join(", ")}</p>
                   </div>
-                  <span className="flex shrink-0 items-center gap-1 rounded-xl bg-portal-soft px-3 py-2 text-xs font-semibold text-portal-dark">
-                    Take attendance <ChevronRight className="h-4 w-4" />
+                  <span className="flex shrink-0 items-center gap-1 rounded-control bg-navy px-3.5 py-2.5 text-sm font-bold text-white">
+                    Open register <ChevronRight className="h-4 w-4" />
                   </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-label="Shortcuts">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {SHORTCUTS.map(({ href, label, icon: Icon }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  className="flex h-full items-center gap-3 rounded-surface border border-rule bg-white px-3.5 py-3.5 text-sm font-semibold text-navy shadow-surface transition hover:border-academic/40"
+                >
+                  <span className="rounded-control bg-portal-soft p-2 text-academic">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  {label}
                 </Link>
               </li>
             ))}
@@ -127,19 +148,5 @@ export default function TeacherDashboardPage() {
         </section>
       </div>
     </TeacherShell>
-  );
-}
-
-function StatCard({ icon: Icon, label, value }: { icon: React.ComponentType<{ className?: string }>; label: string; value: number | null }) {
-  return (
-    <div className="rounded-3xl bg-white p-5 shadow-sm">
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-slate-500">{label}</span>
-        <span className="rounded-xl bg-portal-soft p-2 text-portal">
-          <Icon className="h-4 w-4" />
-        </span>
-      </div>
-      <p className="mt-2 font-display text-4xl font-extrabold text-slate-900">{value ?? "—"}</p>
-    </div>
   );
 }
