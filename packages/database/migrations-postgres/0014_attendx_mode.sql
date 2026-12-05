@@ -1,0 +1,1 @@
+ALTER TABLE "attx_sessions" ADD COLUMN IF NOT EXISTS "mode" text DEFAULT 'CODE' NOT NULL;

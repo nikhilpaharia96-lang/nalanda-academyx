@@ -55,3 +55,24 @@ export function verifyQrToken(
 export function codeDigest(secret: string, checkId: string, code: string): string {
   return createHmac("sha256", secret).update(`code:${checkId}:${code.trim().toUpperCase()}`).digest("base64url");
 }
+
+/** Rotating room code shown on the board/projector. Stateless: the same (secret, session, slot) always gives the same code. */
+export function rotatingCode(secret: string, sessionId: string, slot: number, length = 5): string {
+  const h = createHmac("sha256", secret).update(`rcode:${sessionId}:${slot}`).digest();
+  let out = "";
+  for (let i = 0; i < length; i++) out += ALPHABET[h[i] % ALPHABET.length];
+  return out;
+}
+
+export type CodeVerdict = { ok: true; slotAge: number } | { ok: false };
+
+/** Accepts the current slot and up to `maxSlotAge` older ones. Checks every slot so timing does not reveal which one was close. */
+export function verifyRotatingCode(secret: string, sessionId: string, input: string, nowMs: number, intervalSec: number, maxSlotAge: number): CodeVerdict {
+  const given = (input ?? "").trim().toUpperCase();
+  const cur = currentSlot(nowMs, intervalSec);
+  let match = -1;
+  for (let age = 0; age <= maxSlotAge; age++) {
+    if (safeEqual(rotatingCode(secret, sessionId, cur - age), given) && match < 0) match = age;
+  }
+  return match < 0 ? { ok: false } : { ok: true, slotAge: match };
+}

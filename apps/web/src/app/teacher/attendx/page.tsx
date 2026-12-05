@@ -1,17 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { TeacherShell } from "@/components/teacher-shell";
 import { TEACHER_NAV } from "@/lib/teacher-nav";
 import { useAuth } from "@/lib/auth-context";
 import { api, ApiError } from "@/lib/api-client";
-import { Loader2, Radio, ShieldQuestion, Square } from "lucide-react";
+import { Clock, Loader2, Maximize2, Radio, ShieldQuestion, Square, X } from "lucide-react";
 
 interface Assignment { id: string; classId: string; sectionId: string; subject: string; academicYearId: string }
 interface ClassRow { id: string; name: string }
 interface SectionRow { id: string; name: string; classId: string }
-interface Qr { token: string; slot: number; intervalSec: number; expiresInMs: number }
+interface Display { mode: "CODE" | "QR"; code: string | null; token: string | null; intervalSec: number; expiresInMs: number; firstCheckClosesAt: string | null }
+interface ActiveSession { sessionId?: string; classId?: string; sectionId?: string; mode?: "CODE" | "QR" }
 interface Live { status: string; checks: { id: string; kind: string; closesAt: string }[]; students: { studentId: string; name: string; rollNumber: string; checksPassed: number; checksTotal: number }[] }
 interface ResultRow { studentId: string; name: string; rollNumber: string; proposedStatus: "PRESENT" | "ABSENT" | "REVIEW"; score: number; flags: string[]; finalStatus: string | null; finalReason: string | null }
 
@@ -34,39 +35,73 @@ const PROPOSED_STYLE: Record<string, string> = {
 
 const msg = (e: unknown, fallback = "Kuch galat hua") => (e instanceof ApiError ? e.message : fallback);
 
-/** The rotating QR. Fetches a new token just before the current one expires. */
-function QrPanel({ sessionId }: { sessionId: string }) {
-  const [qr, setQr] = useState<Qr | null>(null);
+/** What the class sees: a big rotating code (students type it from their seats) or a rotating QR (projector).
+ * The "Projector view" button makes it fullscreen so the back bench can read it. Nobody has to come to the teacher. */
+function DisplayPanel({ sessionId }: { sessionId: string }) {
+  const [d, setD] = useState<Display | null>(null);
   const [img, setImg] = useState("");
   const [error, setError] = useState("");
+  const [full, setFull] = useState(false);
+  const [left, setLeft] = useState(0);
+  const expiresAt = useRef(0);
 
   useEffect(() => {
     let stop = false;
     let timer: ReturnType<typeof setTimeout>;
     async function tick() {
       try {
-        const q = await api.get<Qr>(`/attendx/sessions/${sessionId}/qr`);
+        const r = await api.get<Display>(`/attendx/sessions/${sessionId}/display`);
         if (stop) return;
-        setQr(q);
+        setD(r);
         setError("");
-        setImg(await QRCode.toDataURL(q.token, { margin: 1, width: 520, errorCorrectionLevel: "M" }));
-        timer = setTimeout(tick, Math.max(500, q.expiresInMs - 300));
+        expiresAt.current = Date.now() + r.expiresInMs;
+        if (r.token) setImg(await QRCode.toDataURL(r.token, { margin: 1, width: 640, errorCorrectionLevel: "M" }));
+        timer = setTimeout(tick, Math.max(500, r.expiresInMs - 300));
       } catch (e) {
-        if (!stop) { setError(msg(e, "QR load nahi hua")); timer = setTimeout(tick, 3000); }
+        if (!stop) { setError(msg(e, "Display load nahi hua")); timer = setTimeout(tick, 3000); }
       }
     }
     tick();
     return () => { stop = true; clearTimeout(timer); };
   }, [sessionId]);
 
+  useEffect(() => {
+    const t = setInterval(() => setLeft(Math.max(0, Math.ceil((expiresAt.current - Date.now()) / 1000))), 250);
+    return () => clearInterval(t);
+  }, []);
+
+  const isCode = d?.mode === "CODE";
+  const hint = isCode
+    ? `Ye code har ${d?.intervalSec ?? 30} second mein badalta hai. Board/projector par dikhaiye. Students apni seat se type karenge, kisi ko paas aane ki zaroorat nahi.`
+    : `Ye QR har ${d?.intervalSec ?? 10} second mein badalta hai. Projector par dikhaiye taaki piche se bhi scan ho sake.`;
+
   return (
-    <div className={`${card} text-center`}>
-      {img ? <img src={img} alt="Attendance QR" className="mx-auto w-full max-w-sm rounded-2xl" /> : <Loader2 className="mx-auto h-8 w-8 animate-spin text-portal" />}
-      <p className="mt-2 text-sm text-slate-600">Ye QR har {qr?.intervalSec ?? 10} second mein badalta hai. Class ko dikhaiye, screenshot kaam nahi karega.</p>
-      {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
-      {/* Token as text, for desktop testing without a camera. */}
-      {qr && <details className="mt-2 text-left text-xs text-slate-500"><summary className="cursor-pointer">Testing: token text</summary><code className="break-all select-all">{qr.token}</code></details>}
-    </div>
+    <>
+      <div className={`${card} text-center`}>
+        {!d ? <Loader2 className="mx-auto h-8 w-8 animate-spin text-portal" /> : isCode ? (
+          <p className="select-all font-mono text-6xl font-bold tracking-[0.25em] text-slate-900 sm:text-7xl">{d.code}</p>
+        ) : (
+          img && <img src={img} alt="Attendance QR" className="mx-auto w-full max-w-sm rounded-2xl" />
+        )}
+        <div className="mx-auto mt-3 h-1.5 w-full max-w-sm overflow-hidden rounded-full bg-slate-100">
+          <div className="h-full bg-portal transition-all duration-300" style={{ width: `${Math.min(100, (left / (d?.intervalSec ?? 30)) * 100)}%` }} />
+        </div>
+        <p className="mt-2 text-sm text-slate-600">{hint}</p>
+        {d?.firstCheckClosesAt && <p className="mt-1 text-xs text-slate-500">Pehla check-in band hoga: <Countdown until={d.firstCheckClosesAt} /></p>}
+        {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+        <button className={`${btnGhost} mt-3`} onClick={() => setFull(true)} disabled={!d}><Maximize2 className="h-4 w-4" /> Projector view</button>
+        {d?.token && <details className="mt-2 text-left text-xs text-slate-500"><summary className="cursor-pointer">Testing: token text</summary><code className="break-all select-all">{d.token}</code></details>}
+      </div>
+      {full && d && (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white p-4">
+          <button className="absolute right-4 top-4 rounded-full bg-slate-100 p-3" onClick={() => setFull(false)} aria-label="Close"><X className="h-6 w-6" /></button>
+          {isCode ? <p className="select-none font-mono text-[20vw] font-bold leading-none tracking-[0.12em] text-slate-900">{d.code}</p>
+            : img && <img src={img} alt="Attendance QR" className="max-h-[75vmin] max-w-[75vmin]" />}
+          <div className="mt-6 h-2 w-3/4 max-w-xl overflow-hidden rounded-full bg-slate-100"><div className="h-full bg-portal transition-all duration-300" style={{ width: `${Math.min(100, (left / d.intervalSec) * 100)}%` }} /></div>
+          <p className="mt-3 text-lg text-slate-600">{isCode ? "Apne phone mein ye code daaliye" : "Apne phone se QR scan kijiye"}</p>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -85,6 +120,7 @@ export default function TeacherAttendxPage() {
   const [classes, setClasses] = useState<ClassRow[]>([]);
   const [sections, setSections] = useState<SectionRow[]>([]);
   const [asgId, setAsgId] = useState("");
+  const [mode, setMode] = useState<"CODE" | "QR">("CODE");
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [live, setLive] = useState<Live | null>(null);
   const [challenge, setChallenge] = useState<{ code: string; closesAt: string; kind: string } | null>(null);
@@ -97,7 +133,17 @@ export default function TeacherAttendxPage() {
   useEffect(() => {
     if (!user?.profileId) return;
     Promise.all([api.get<Assignment[]>(`/teachers/${user.profileId}/assignments`), api.get<ClassRow[]>("/classes"), api.get<SectionRow[]>("/sections")])
-      .then(([a, c, s]) => { setAssignments(a); setClasses(c); setSections(s); setAsgId(a[0]?.id ?? ""); })
+      .then(async ([a, c, s]) => {
+        setAssignments(a); setClasses(c); setSections(s); setAsgId(a[0]?.id ?? "");
+        // Page was refreshed or reopened mid-class: pick the open session back up instead of getting stuck.
+        const act = await api.get<ActiveSession>("/attendx/sessions/active").catch(() => null);
+        if (act?.sessionId) {
+          setSessionId(act.sessionId);
+          if (act.mode) setMode(act.mode);
+          const match = a.find((x) => x.classId === act.classId && x.sectionId === act.sectionId);
+          if (match) setAsgId(match.id);
+        }
+      })
       .catch(() => setAssignments([]));
   }, [user?.profileId]);
 
@@ -128,7 +174,7 @@ export default function TeacherAttendxPage() {
     if (!asg) return;
     setBusy(true); setError("");
     try {
-      const r = await api.post<{ sessionId: string }>("/attendx/sessions", { classId: asg.classId, sectionId: asg.sectionId, academicYearId: asg.academicYearId });
+      const r = await api.post<{ sessionId: string }>("/attendx/sessions", { classId: asg.classId, sectionId: asg.sectionId, academicYearId: asg.academicYearId, mode });
       setSessionId(r.sessionId); setResults(null); setLive(null); setChallenge(null);
     } catch (e) { setError(msg(e)); } finally { setBusy(false); }
   }
@@ -151,6 +197,15 @@ export default function TeacherAttendxPage() {
       setResults(await api.get<ResultRow[]>(`/attendx/sessions/${sessionId}/results`));
       setChallenge(null);
     } catch (e) { setError(msg(e)); } finally { setBusy(false); }
+  }
+
+  async function extend() {
+    if (!sessionId) return;
+    setError(""); setNotice("");
+    try {
+      await api.post(`/attendx/sessions/${sessionId}/extend`, { minutes: 5 });
+      setNotice("Late aane wale students ke liye 5 minute aur khule hain.");
+    } catch (e) { setError(msg(e)); }
   }
 
   async function confirmAll() {
@@ -198,6 +253,13 @@ export default function TeacherAttendxPage() {
                 <select className={field} value={asgId} onChange={(e) => setAsgId(e.target.value)}>
                   {assignments.map((a) => <option key={a.id} value={a.id}>{label(a)}</option>)}
                 </select>
+                <label className="mb-1 mt-4 block text-sm font-medium text-slate-700">Check-in ka tareeka</label>
+                <div className="grid grid-cols-2 gap-2">
+                  {([["CODE", "Code (seat se)"], ["QR", "QR (projector)"]] as const).map(([m, l]) => (
+                    <button key={m} type="button" onClick={() => setMode(m)} className={`rounded-xl border px-3 py-2.5 text-sm font-semibold ${mode === m ? "border-portal bg-blue-50 text-portal" : "border-slate-300 text-slate-700"}`}>{l}</button>
+                  ))}
+                </div>
+                <p className="mt-2 text-xs text-slate-500">{mode === "CODE" ? "Recommended: students apni seat se board/projector ka code type karte hain. Teacher ke paas bheed nahi lagti." : "Sirf tab chuniye jab bada projector/TV ho. Chhote phone screen par sab paas aayenge."}</p>
                 <button className={`${btn} mt-4 w-full`} disabled={busy || !asg} onClick={start}>
                   {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Radio className="h-5 w-5" />} START ATTENDANCE
                 </button>
@@ -210,10 +272,13 @@ export default function TeacherAttendxPage() {
         {/* 2. Live session */}
         {sessionId && !closed && (
           <>
-            <QrPanel sessionId={sessionId} />
+            <DisplayPanel sessionId={sessionId} />
             <div className={`${card} flex items-center justify-between`}>
               <div><p className="text-sm text-slate-500">Check-in ho chuke</p><p className="text-3xl font-bold text-slate-900">{counts.checkedIn}<span className="text-lg font-medium text-slate-400"> / {counts.total}</span></p></div>
-              <button className={btnGhost} onClick={refreshLive}>Refresh</button>
+              <div className="flex gap-2">
+                <button className={btnGhost} onClick={extend}><Clock className="h-4 w-4" /> Late +5 min</button>
+                <button className={btnGhost} onClick={refreshLive}>Refresh</button>
+              </div>
             </div>
             {challenge && (
               <div className="rounded-3xl border-2 border-portal bg-blue-50 p-5 text-center">

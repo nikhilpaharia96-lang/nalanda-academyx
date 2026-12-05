@@ -1,5 +1,5 @@
 import { webcrypto } from "node:crypto";
-import { codeDigest, currentSlot, generateCode, qrToken, verifyQrToken } from "./crypto-tokens";
+import { codeDigest, currentSlot, generateCode, qrToken, rotatingCode, verifyQrToken, verifyRotatingCode } from "./crypto-tokens";
 import { isValidP256PublicKey, signaturePayload, verifySignature } from "./device-signature";
 import { CHECK_WEIGHTS, scoreStudent, type CheckInput } from "./scoring";
 
@@ -127,5 +127,36 @@ describe("AttendX scoring", () => {
 
   it("counts a late-network resubmit as half credit", () => {
     expect(scoreStudent([checks[0]], { i: "LATE_OK" }, ["LATE_NETWORK"], 0.75).proposed).toBe("REVIEW");
+  });
+});
+
+describe("rotating room code (seat check-in, no crowd at the teacher)", () => {
+  const now = 1_700_000_000_000;
+  const interval = 30;
+  const slot = currentSlot(now, interval);
+
+  it("is stable inside a slot and changes between slots, sessions and secrets", () => {
+    expect(rotatingCode(SECRET, SESSION, slot)).toBe(rotatingCode(SECRET, SESSION, slot));
+    expect(rotatingCode(SECRET, SESSION, slot)).not.toBe(rotatingCode(SECRET, SESSION, slot + 1));
+    expect(rotatingCode(SECRET, SESSION, slot)).not.toBe(rotatingCode(SECRET, "sess-2", slot));
+    expect(rotatingCode(SECRET, SESSION, slot)).not.toBe(rotatingCode("other", SESSION, slot));
+    expect(/^[A-HJKMNP-Z2-9]{5}$/.test(rotatingCode(SECRET, SESSION, slot))).toBe(true);
+  });
+
+  it("accepts the current code, any case, with stray spaces", () => {
+    const code = rotatingCode(SECRET, SESSION, slot);
+    expect(verifyRotatingCode(SECRET, SESSION, ` ${code.toLowerCase()} `, now, interval, 2)).toEqual({ ok: true, slotAge: 0 });
+  });
+
+  it("accepts a code up to two slots old (slow typing) but not older", () => {
+    expect(verifyRotatingCode(SECRET, SESSION, rotatingCode(SECRET, SESSION, slot - 1), now, interval, 2)).toEqual({ ok: true, slotAge: 1 });
+    expect(verifyRotatingCode(SECRET, SESSION, rotatingCode(SECRET, SESSION, slot - 2), now, interval, 2)).toEqual({ ok: true, slotAge: 2 });
+    expect(verifyRotatingCode(SECRET, SESSION, rotatingCode(SECRET, SESSION, slot - 3), now, interval, 2).ok).toBe(false);
+  });
+
+  it("rejects a future code, a code from another session, and garbage", () => {
+    expect(verifyRotatingCode(SECRET, SESSION, rotatingCode(SECRET, SESSION, slot + 1), now, interval, 2).ok).toBe(false);
+    expect(verifyRotatingCode(SECRET, SESSION, rotatingCode(SECRET, "sess-2", slot), now, interval, 2).ok).toBe(false);
+    for (const bad of ["", "AAAAA", "12", "A".repeat(40)]) expect(verifyRotatingCode(SECRET, SESSION, bad, now, interval, 2).ok).toBe(false);
   });
 });

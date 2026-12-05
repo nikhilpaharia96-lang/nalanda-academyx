@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  HttpException,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -11,6 +12,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { db, schema } from "@nalanda/database";
 import type {
   AttendxDecisionDto,
+  ExtendWindowDto,
   LaunchCheckDto,
   StartAttendxSessionDto,
   SubmitCheckDto,
@@ -19,12 +21,16 @@ import { AuditService } from "../../common/audit.service";
 import { OwnershipService } from "../../common/ownership.service";
 import { toFriendlyConflictError } from "../../common/db-errors";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user";
-import { codeDigest, currentSlot, generateCode, qrToken, safeEqual, sha256, verifyQrToken } from "./crypto-tokens";
+import { codeDigest, currentSlot, generateCode, qrToken, rotatingCode, safeEqual, sha256, verifyQrToken, verifyRotatingCode } from "./crypto-tokens";
 import { isValidP256PublicKey, signaturePayload, verifySignature } from "./device-signature";
 import { CHECK_WEIGHTS, scoreStudent, type CheckInput, type Outcome } from "./scoring";
 
 const NONCE_TTL_MS = 30_000;
 const MAX_ATTEMPTS_PER_CHECK = 3;
+const MAX_ATTEMPTS_INITIAL = 5; // a genuine student can mistype a code on the first check
+const CODE_LATE_MAX_SLOT_AGE = 2; // typing from a seat: current + 2 older code slots (60 s at 30 s slots)
+const STALE_SESSION_MS = 3 * 3600 * 1000; // a session left open this long is closed automatically when the teacher starts a new one
+const STUDENT_CALLS_PER_MIN = 60; // per student, replaces the per-IP limit (a whole class can share one IP)
 const LATE_NETWORK_MAX_SLOT_AGE = 6; // a resubmit after a bad connection: up to 6 slots (60 s at 10 s slots)
 const FAST_SCAN_MS = 500; // under this after a slot starts looks automated; a soft signal only
 const BINDING_CODE_TTL_MS = 7 * 24 * 3600 * 1000;
@@ -36,6 +42,7 @@ type Check = typeof schema.attxChecks.$inferSelect;
 
 @Injectable()
 export class AttendxService {
+  private readonly calls = new Map<string, number[]>();
   constructor(
     private readonly auditService: AuditService,
     private readonly ownershipService: OwnershipService,
@@ -101,11 +108,17 @@ export class AttendxService {
       .select()
       .from(schema.attxSessions)
       .where(and(eq(schema.attxSessions.teacherId, user.profileId!), eq(schema.attxSessions.classId, dto.classId), eq(schema.attxSessions.sectionId, dto.sectionId), eq(schema.attxSessions.status, "OPEN")));
-    if (open) throw new ConflictException("You already have an open attendance session for this class");
+    if (open) {
+      if (Date.now() - Date.parse(open.startedAt) < STALE_SESSION_MS) {
+        throw new ConflictException("Is class ka ek attendance session abhi khula hai. Use resume karein ya close karein.");
+      }
+      await this.closeSession(open.id, user); // forgotten from an earlier period: close it so the teacher is not stuck
+    }
 
     const now = Date.now();
     const sessionId = randomUUID();
     const initialCheckId = randomUUID();
+    const interval = dto.qrIntervalSec ?? (dto.mode === "CODE" ? 30 : 10);
     await db.insert(schema.attxSessions).values({
       id: sessionId,
       teacherId: user.profileId!,
@@ -115,7 +128,8 @@ export class AttendxService {
       subjectId: dto.subjectId,
       startedAt: iso(now),
       status: "OPEN",
-      qrIntervalSec: dto.qrIntervalSec,
+      mode: dto.mode,
+      qrIntervalSec: interval,
       minScore: dto.minScore,
     });
     await db.insert(schema.attxSessionSecrets).values({ sessionId, qrSecret: randomBytes(32).toString("base64url") });
@@ -127,7 +141,7 @@ export class AttendxService {
       opensAt: iso(now),
       closesAt: iso(now + dto.initialWindowSec * 1000),
     });
-    return { sessionId, initialCheckId, qrIntervalSec: dto.qrIntervalSec };
+    return { sessionId, initialCheckId, mode: dto.mode, intervalSec: interval };
   }
 
   /** Current rotating QR token. Only the session's teacher (or an admin) can fetch it; students never see this endpoint. */
@@ -143,6 +157,21 @@ export class AttendxService {
       intervalSec: session.qrIntervalSec,
       expiresInMs: (slot + 1) * session.qrIntervalSec * 1000 - now,
     };
+  }
+
+  /** What the teacher shows the class right now: a rotating code (CODE mode) or a rotating QR token (QR mode). */
+  async getDisplay(sessionId: string, user: AuthenticatedUser) {
+    const session = await this.loadSession(sessionId, user);
+    if (session.status !== "OPEN") throw new BadRequestException("Session is closed");
+    const secret = await this.secretFor(sessionId);
+    const now = Date.now();
+    const slot = currentSlot(now, session.qrIntervalSec);
+    const expiresInMs = (slot + 1) * session.qrIntervalSec * 1000 - now;
+    const [initial] = await db.select().from(schema.attxChecks).where(and(eq(schema.attxChecks.sessionId, sessionId), eq(schema.attxChecks.kind, "INITIAL")));
+    const base = { mode: session.mode, slot, intervalSec: session.qrIntervalSec, expiresInMs, firstCheckClosesAt: initial?.closesAt ?? null };
+    return session.mode === "CODE"
+      ? { ...base, code: rotatingCode(secret, sessionId, slot), token: null }
+      : { ...base, token: qrToken(secret, sessionId, slot), code: null };
   }
 
   /** Teacher presses Challenge or a re-ping. The room code is returned once, to the teacher, to show in the room. */
@@ -287,10 +316,11 @@ export class AttendxService {
   /** Open checks for the signed-in student's class. Never returns secrets, codes or other students. */
   async openChecks(user: AuthenticatedUser) {
     const studentId = this.requireStudent(user);
+    this.limit(user.sub);
     const student = await this.getActiveStudent(studentId);
     const now = iso(Date.now());
     const rows = await db
-      .select({ check: schema.attxChecks, sessionId: schema.attxSessions.id })
+      .select({ check: schema.attxChecks, sessionId: schema.attxSessions.id, mode: schema.attxSessions.mode })
       .from(schema.attxChecks)
       .innerJoin(schema.attxSessions, eq(schema.attxSessions.id, schema.attxChecks.sessionId))
       .where(
@@ -306,12 +336,13 @@ export class AttendxService {
     const doneIds = new Set(done.map((d) => d.checkId));
     return rows
       .filter((r) => !doneIds.has(r.check.id))
-      .map((r) => ({ sessionId: r.sessionId, checkId: r.check.id, kind: r.check.kind, closesAt: r.check.closesAt, needsQr: r.check.kind === "INITIAL", needsCode: r.check.kind !== "INITIAL" }));
+      .map((r) => ({ sessionId: r.sessionId, checkId: r.check.id, kind: r.check.kind, closesAt: r.check.closesAt, needsQr: r.check.kind === "INITIAL" && r.mode === "QR", needsCode: !(r.check.kind === "INITIAL" && r.mode === "QR") }));
   }
 
   /** One-time nonce for a check. Capped per (check, student): this is the attempt limit against code guessing. */
   async requestNonce(checkId: string, user: AuthenticatedUser) {
     const studentId = this.requireStudent(user);
+    this.limit(user.sub);
     const { check } = await this.loadOpenCheckForStudent(checkId, studentId);
     await this.requireActiveDevice(studentId);
 
@@ -322,7 +353,7 @@ export class AttendxService {
       .select({ n: sql<number>`count(*)` })
       .from(schema.attxNonces)
       .where(and(eq(schema.attxNonces.checkId, checkId), eq(schema.attxNonces.studentId, studentId)));
-    if (Number(n) >= MAX_ATTEMPTS_PER_CHECK) throw new ForbiddenException("Too many attempts for this check. Ask your teacher.");
+    if (Number(n) >= (check.kind === "INITIAL" ? MAX_ATTEMPTS_INITIAL : MAX_ATTEMPTS_PER_CHECK)) throw new ForbiddenException("Too many attempts for this check. Ask your teacher.");
 
     const nonce = randomBytes(18).toString("base64url");
     const expiresAt = iso(Math.min(Date.now() + NONCE_TTL_MS, Date.parse(check.closesAt) + 5_000));
@@ -333,6 +364,7 @@ export class AttendxService {
   /** Verifies and records one check response. Every flag and outcome is computed here, never taken from the client. */
   async submit(checkId: string, dto: SubmitCheckDto, user: AuthenticatedUser) {
     const studentId = this.requireStudent(user);
+    this.limit(user.sub);
     const { check, session } = await this.loadOpenCheckForStudent(checkId, studentId);
     const nowMs = Date.now();
 
@@ -365,7 +397,17 @@ export class AttendxService {
     let latencyMs: number | null = null;
     let slot: number | null = null;
 
-    if (check.kind === "INITIAL") {
+    if (check.kind === "INITIAL" && session.mode === "CODE") {
+      const verdict = verifyRotatingCode(secret, session.id, dto.answer ?? "", nowMs, session.qrIntervalSec, CODE_LATE_MAX_SLOT_AGE);
+      if (!verdict.ok) {
+        await markNonce("WRONG_CODE");
+        throw new BadRequestException("Code galat ya purana hai. Board par abhi ka code dekhiye.");
+      }
+      if (verdict.slotAge > 1) {
+        outcome = "LATE_OK";
+        flags.push("LATE_NETWORK");
+      }
+    } else if (check.kind === "INITIAL") {
       const verdict = verifyQrToken(secret, session.id, dto.qrToken ?? "", nowMs, session.qrIntervalSec, LATE_NETWORK_MAX_SLOT_AGE);
       if (!verdict.ok) {
         await markNonce("BAD_QR");
@@ -406,7 +448,58 @@ export class AttendxService {
     return { status: "RECORDED" as const, outcome };
   }
 
+  // ------------------------------------------------------------------ resume, late entry, history
+
+  /** The teacher's currently open session, so a refreshed page can pick up where it left off. */
+  async activeSession(user: AuthenticatedUser) {
+    if (user.role !== "TEACHER") throw new ForbiddenException();
+    const rows = await db
+      .select()
+      .from(schema.attxSessions)
+      .where(and(eq(schema.attxSessions.teacherId, user.profileId!), eq(schema.attxSessions.status, "OPEN")))
+      .orderBy(sql`${schema.attxSessions.startedAt} desc`);
+    const s = rows[0];
+    if (!s) return null;
+    return { sessionId: s.id, classId: s.classId, sectionId: s.sectionId, mode: s.mode, startedAt: s.startedAt, intervalSec: s.qrIntervalSec };
+  }
+
+  /** Late students: pushes the first check's closing time forward. Only the session's teacher (or an admin). */
+  async extendWindow(sessionId: string, dto: ExtendWindowDto, user: AuthenticatedUser) {
+    const session = await this.loadSession(sessionId, user);
+    if (session.status !== "OPEN") throw new BadRequestException("Session is closed");
+    const [initial] = await db.select().from(schema.attxChecks).where(and(eq(schema.attxChecks.sessionId, sessionId), eq(schema.attxChecks.kind, "INITIAL")));
+    if (!initial) throw new NotFoundException("Check not found");
+    const closesAt = iso(Math.max(Date.parse(initial.closesAt), Date.now()) + dto.minutes * 60_000);
+    await db.update(schema.attxChecks).set({ closesAt, updatedAt: iso(Date.now()) }).where(eq(schema.attxChecks.id, initial.id));
+    await this.auditService.log({ userId: user.sub, action: "ATTENDX_EXTEND_WINDOW", entity: "AttxSession", entityId: sessionId, description: `Extended first check by ${dto.minutes} min` });
+    return { closesAt };
+  }
+
+  /** A student's own finished sessions. Shows only the teacher's final decision, never system flags or suggestions. */
+  async myResults(user: AuthenticatedUser) {
+    const studentId = this.requireStudent(user);
+    this.limit(user.sub);
+    const rows = await db
+      .select({ r: schema.attxResults, startedAt: schema.attxSessions.startedAt })
+      .from(schema.attxResults)
+      .innerJoin(schema.attxSessions, eq(schema.attxSessions.id, schema.attxResults.sessionId))
+      .where(eq(schema.attxResults.studentId, studentId))
+      .orderBy(sql`${schema.attxSessions.startedAt} desc`)
+      .limit(20);
+    return rows.map(({ r, startedAt }) => ({ sessionId: r.sessionId, date: startedAt, status: r.finalStatus, reason: r.finalStatus ? r.finalReason : null, awaitingTeacher: !r.finalStatus }));
+  }
+
   // ------------------------------------------------------------------ helpers
+
+  /** Small per-user limiter. A class can share one IP (college Wi-Fi, mobile NAT), so limits are per signed-in student. */
+  private limit(userId: string) {
+    const now = Date.now();
+    const recent = (this.calls.get(userId) ?? []).filter((t) => now - t < 60_000);
+    if (recent.length >= STUDENT_CALLS_PER_MIN) throw new HttpException("Bahut zyada requests. Thodi der ruk kar dobara try karein.", 429);
+    recent.push(now);
+    this.calls.set(userId, recent);
+    if (this.calls.size > 5000) for (const [k, v] of this.calls) if (v.every((t) => now - t >= 60_000)) this.calls.delete(k);
+  }
 
   private requireStudent(user: AuthenticatedUser): string {
     if (user.role !== "STUDENT" || !user.profileId) throw new ForbiddenException();

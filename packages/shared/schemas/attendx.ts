@@ -15,7 +15,9 @@ export const startAttendxSessionSchema = z.object({
   sectionId: z.string().min(1),
   academicYearId: z.string().min(1),
   subjectId: z.string().min(1).optional(),
-  qrIntervalSec: z.number().int().min(5).max(30).default(10),
+  // CODE = students type a rotating code from their seats (no crowd at the teacher). QR = scan from a projector.
+  mode: z.enum(["CODE", "QR"]).default("CODE"),
+  qrIntervalSec: z.number().int().min(5).max(60).optional(),
   minScore: z.number().min(0.5).max(1).default(0.75),
   initialWindowSec: z.number().int().min(60).max(900).default(300),
 });
@@ -40,3 +42,6 @@ export const attendxDecisionSchema = z.object({
   reason: z.string().trim().min(3).max(300),
 });
 export type AttendxDecisionDto = z.infer<typeof attendxDecisionSchema>;
+
+export const extendWindowSchema = z.object({ minutes: z.number().int().min(1).max(15).default(5) });
+export type ExtendWindowDto = z.infer<typeof extendWindowSchema>;

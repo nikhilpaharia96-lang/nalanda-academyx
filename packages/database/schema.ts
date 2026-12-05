@@ -1300,6 +1300,7 @@ export const attxSessions = sqliteTable("attx_sessions", {
   startedAt: text("started_at").notNull(),
   endedAt: text("ended_at"),
   status: text("status").notNull(), // OPEN | CLOSED
+  mode: text("mode").notNull().default("CODE"), // CODE (type a rotating code from your seat) | QR (scan a QR)
   qrIntervalSec: integer("qr_interval_sec").notNull(),
   minScore: real("min_score").notNull(),
   ...timestamps,

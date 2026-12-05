@@ -9,6 +9,7 @@ import { api, ApiError } from "@/lib/api-client";
 import { deviceSupported, getOrCreateDeviceKey, markBound, sign, signaturePayload } from "@/lib/attendx-device";
 import { CheckCircle2, Loader2, ScanLine, Smartphone, X } from "lucide-react";
 
+interface MyResult { sessionId: string; date: string; status: string | null; reason: string | null; awaitingTeacher: boolean }
 interface OpenCheck { sessionId: string; checkId: string; kind: "INITIAL" | "CODE" | "PING"; closesAt: string; needsQr: boolean; needsCode: boolean }
 
 const card = "rounded-3xl border border-slate-200 bg-white p-4 shadow-sm";
@@ -79,6 +80,7 @@ export default function StudentAttendxPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState<string[]>([]);
+  const [mine, setMine] = useState<MyResult[]>([]);
 
   useEffect(() => {
     if (!studentId) return;
@@ -89,12 +91,25 @@ export default function StudentAttendxPage() {
   const loadChecks = useCallback(async () => {
     try { setChecks(await api.get<OpenCheck[]>("/attendx/checks/open")); } catch { /* keep last */ }
   }, []);
+  const loadMine = useCallback(async () => {
+    try { setMine(await api.get<MyResult[]>("/attendx/me/results")); } catch { /* optional */ }
+  }, []);
+
+  // Poll gently: random jitter so a whole class does not hit the server in the same second, and only while this tab is visible.
   useEffect(() => {
     if (!bound) return;
-    loadChecks();
-    const t = setInterval(loadChecks, 4000);
-    return () => clearInterval(t);
-  }, [bound, loadChecks]);
+    let stop = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const loop = async () => {
+      if (!document.hidden) await loadChecks();
+      if (!stop) timer = setTimeout(loop, 4000 + Math.random() * 2500);
+    };
+    loop();
+    loadMine();
+    const onVisible = () => { if (!document.hidden) { loadChecks(); loadMine(); } };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { stop = true; clearTimeout(timer); document.removeEventListener("visibilitychange", onVisible); };
+  }, [bound, loadChecks, loadMine]);
 
   async function bind() {
     setBusy(true); setError("");
@@ -117,6 +132,7 @@ export default function StudentAttendxPage() {
       if (r.status === "ALREADY_RECORDED") setError("Ye pehle se darj hai.");
       setAnswers((a) => ({ ...a, [check.checkId]: "" }));
       loadChecks();
+      loadMine();
     } catch (e) {
       const m = msg(e);
       if (e instanceof ApiError && e.status === 403 && /bound device/i.test(m)) { await markBound(studentId, false); setBound(false); }
@@ -158,7 +174,7 @@ export default function StudentAttendxPage() {
 
             {pending.map((c) => (
               <div key={c.checkId} className={card}>
-                <p className="mb-2 font-semibold text-slate-900">{c.kind === "INITIAL" ? "Attendance: QR scan karein" : c.kind === "CODE" ? "Room code daaliye" : "Re-ping: code daaliye"}</p>
+                <p className="mb-2 font-semibold text-slate-900">{c.needsQr ? "Attendance: QR scan karein" : c.kind === "INITIAL" ? "Attendance: class ka code daaliye" : c.kind === "CODE" ? "Room code daaliye" : "Re-ping: code daaliye"}</p>
                 {c.needsQr ? (
                   <>
                     <button className={btn} disabled={busy} onClick={() => setScanFor(c)}><ScanLine className="h-5 w-5" /> Scan QR</button>
@@ -170,7 +186,7 @@ export default function StudentAttendxPage() {
                   </>
                 ) : (
                   <>
-                    <p className="mb-2 text-sm text-slate-600">Teacher board/projector par jo code dikha rahe hain wo likhiye.</p>
+                    <p className="mb-2 text-sm text-slate-600">Board ya projector par jo code dikh raha hai wo apni seat se hi likhiye. Teacher ke paas jaane ki zaroorat nahi. Code badal jaye to naya wala likhiye.</p>
                     <input className={`${field} text-center font-mono uppercase tracking-[0.4em]`} maxLength={8} value={answers[c.checkId] ?? ""} onChange={(e) => setAnswers((a) => ({ ...a, [c.checkId]: e.target.value }))} />
                     <button className={`${btn} mt-3`} disabled={busy || (answers[c.checkId] ?? "").trim().length < 3} onClick={() => submit(c, { answer: answers[c.checkId] })}>
                       {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Submit
@@ -179,6 +195,20 @@ export default function StudentAttendxPage() {
                 )}
               </div>
             ))}
+            {mine.length > 0 && (
+              <div className={card}>
+                <p className="mb-2 text-sm font-semibold text-slate-700">Aapke pichle attendance</p>
+                <ul className="divide-y divide-slate-100 text-sm">
+                  {mine.map((m) => (
+                    <li key={m.sessionId} className="flex items-center justify-between py-2">
+                      <span className="text-slate-600">{new Date(m.date).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</span>
+                      {m.awaitingTeacher ? <span className="text-amber-700">Teacher dekh rahe hain</span> : <span className={m.status === "ABSENT" ? "font-semibold text-red-600" : "font-semibold text-emerald-600"}>{m.status}</span>}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-xs text-slate-400">Galat lage to apne teacher se baat kijiye. Antim faisla teacher ka hota hai.</p>
+              </div>
+            )}
             <p className="text-center text-xs text-slate-400">Ye phone aapke account se linked hai. Phone badla ho to office se naya code lijiye.</p>
           </>
         )}

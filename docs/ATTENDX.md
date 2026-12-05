@@ -13,6 +13,18 @@ Additive module. The daily `attendance` table and `/attendance/*` routes are unc
 4. **Decision:** `GET results`, `POST confirm` (accepts PRESENT/ABSENT proposals; REVIEW rows are never auto-confirmed),
    `PUT /sessions/:id/students/:studentId/decision` (reason required, audit-logged). The teacher's `finalStatus` is the authority.
 
+## No crowd at the teacher
+Default mode is **CODE**: the teacher shows a big rotating code (changes every 30 s, "Projector view" goes fullscreen) and students type it
+from their own seats. QR mode is optional for rooms with a projector. A code from the last 2 slots is accepted so slow typing is not punished.
+A new student phone is never needed near the teacher, and nobody touches the teacher's phone: every change needs the teacher's login and is audit-logged.
+
+## Class-wide failure points that were fixed
+- The app-wide rate limit is per IP; a whole class can share one IP, so AttendX is limited per signed-in student instead (`SkipThrottle` + service limiter).
+- Phones poll with random jitter and only while the tab is visible.
+- A refreshed teacher page resumes the open session (`GET /attendx/sessions/active`); a session left open for 3+ hours is auto-closed when the teacher starts a new one.
+- "Late +5 min" (`POST /attendx/sessions/:id/extend`) for students who arrive late.
+- Students see their own final results (`GET /attendx/me/results`), never system flags.
+
 ## Design rules
 - Client sends evidence only. Student id comes from the JWT; outcome, flags, time are computed on the server.
 - QR and GPS are **not** proof of presence. GPS is not used at all. QR only feeds the score.

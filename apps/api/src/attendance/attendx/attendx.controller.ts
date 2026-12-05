@@ -1,8 +1,9 @@
 import { Body, Controller, Get, Param, Post, Put, UseGuards } from "@nestjs/common";
-import { Throttle } from "@nestjs/throttler";
+import { SkipThrottle, Throttle } from "@nestjs/throttler";
 import {
   attendxDecisionSchema,
   bindDeviceSchema,
+  extendWindowSchema,
   issueBindingCodeSchema,
   launchCheckSchema,
   startAttendxSessionSchema,
@@ -17,6 +18,9 @@ import { ZodValidationPipe } from "../../common/pipes/zod-validation.pipe";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user";
 
 /** AttendX: proxy-resistant, session-based attendance. Every route names its roles; ownership is enforced in the service. */
+// The app-wide limit is per IP. A whole class can share one IP (college Wi-Fi, one mobile tower), so a per-IP
+// limit would lock out every student at once. AttendX is limited per signed-in student inside the service instead.
+@SkipThrottle()
 @Controller("attendx")
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class AttendxController {
@@ -32,7 +36,8 @@ export class AttendxController {
   // ---- student: bind own device with an in-person code
   @Post("bind")
   @Roles("STUDENT")
-  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @SkipThrottle({ default: false })
+  @Throttle({ default: { limit: 40, ttl: 60_000 } }) // office binding sessions share one IP; 40/min still stops guessing
   bind(@Body(new ZodValidationPipe(bindDeviceSchema)) dto: any, @CurrentUser() user: AuthenticatedUser) {
     return this.attendx.bindDevice(dto, user);
   }
@@ -42,6 +47,24 @@ export class AttendxController {
   @Roles("TEACHER")
   start(@Body(new ZodValidationPipe(startAttendxSessionSchema)) dto: any, @CurrentUser() user: AuthenticatedUser) {
     return this.attendx.startSession(dto, user);
+  }
+
+  @Get("sessions/active")
+  @Roles("TEACHER")
+  active(@CurrentUser() user: AuthenticatedUser) {
+    return this.attendx.activeSession(user);
+  }
+
+  @Get("sessions/:id/display")
+  @Roles("TEACHER", "SUPER_ADMIN", "ADMIN")
+  display(@Param("id") id: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.attendx.getDisplay(id, user);
+  }
+
+  @Post("sessions/:id/extend")
+  @Roles("TEACHER", "SUPER_ADMIN", "ADMIN")
+  extend(@Param("id") id: string, @Body(new ZodValidationPipe(extendWindowSchema)) dto: any, @CurrentUser() user: AuthenticatedUser) {
+    return this.attendx.extendWindow(id, dto, user);
   }
 
   @Get("sessions/:id/qr")
@@ -92,6 +115,12 @@ export class AttendxController {
   }
 
   // ---- student: checks
+  @Get("me/results")
+  @Roles("STUDENT")
+  myResults(@CurrentUser() user: AuthenticatedUser) {
+    return this.attendx.myResults(user);
+  }
+
   @Get("checks/open")
   @Roles("STUDENT")
   openChecks(@CurrentUser() user: AuthenticatedUser) {
@@ -100,14 +129,12 @@ export class AttendxController {
 
   @Post("checks/:id/nonce")
   @Roles("STUDENT")
-  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   nonce(@Param("id") id: string, @CurrentUser() user: AuthenticatedUser) {
     return this.attendx.requestNonce(id, user);
   }
 
   @Post("checks/:id/submit")
   @Roles("STUDENT")
-  @Throttle({ default: { limit: 10, ttl: 60_000 } })
   submit(@Param("id") id: string, @Body(new ZodValidationPipe(submitCheckSchema)) dto: any, @CurrentUser() user: AuthenticatedUser) {
     return this.attendx.submit(id, dto, user);
   }
