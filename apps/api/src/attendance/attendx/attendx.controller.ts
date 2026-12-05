@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Put, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Put, Query, UseGuards } from "@nestjs/common";
 import { SkipThrottle, Throttle } from "@nestjs/throttler";
 import {
   attendxDecisionSchema,
@@ -115,6 +115,12 @@ export class AttendxController {
   }
 
   // ---- student: checks
+  @Get("analytics/follow-pairs")
+  @Roles("TEACHER", "SUPER_ADMIN", "ADMIN")
+  followPairs(@Query("classId") classId: string, @Query("sectionId") sectionId: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.attendx.followPairsReport(classId, sectionId, user);
+  }
+
   @Get("me/results")
   @Roles("STUDENT")
   myResults(@CurrentUser() user: AuthenticatedUser) {

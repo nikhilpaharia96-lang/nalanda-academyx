@@ -76,3 +76,18 @@ export function verifyRotatingCode(secret: string, sessionId: string, input: str
   }
   return match < 0 ? { ok: false } : { ok: true, slotAge: match };
 }
+
+/**
+ * Minutes after the session start at which a re-ping is due. Derived from the session secret, so nothing is stored
+ * and the times are unpredictable to students. One per equal slice of the window, so they are never bunched.
+ */
+export function pingDueOffsetsMin(secret: string, sessionId: string, count = 2, fromMin = 8, toMin = 36): number[] {
+  const h = createHmac("sha256", secret).update(`ping:${sessionId}`).digest();
+  const slice = (toMin - fromMin) / count;
+  const out: number[] = [];
+  for (let i = 0; i < count; i++) {
+    const r = (h[i * 2] * 256 + h[i * 2 + 1]) / 65536;
+    out.push(fromMin + Math.floor(i * slice) + Math.floor(r * slice));
+  }
+  return out;
+}

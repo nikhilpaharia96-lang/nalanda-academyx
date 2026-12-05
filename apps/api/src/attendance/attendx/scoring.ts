@@ -13,6 +13,9 @@ export interface CheckInput { id: string; kind: CheckKind; weight: number }
 export const CHECK_WEIGHTS: Record<CheckKind, number> = { INITIAL: 1, CODE: 2, PING: 1 };
 const OUTCOME_VALUE: Record<Outcome, number> = { PASS: 1, LATE_OK: 0.5, MISSED: 0 };
 
+/** Flags that are strong enough that a student is never proposed PRESENT while they are set. */
+export const STRONG_FLAGS = ["SHARED_BROWSER"];
+
 export interface ScoreResult { proposed: Proposed; score: number; flags: string[] }
 
 export function scoreStudent(
@@ -33,7 +36,7 @@ export function scoreStudent(
 
   let proposed: Proposed;
   if (!anySignal) proposed = "ABSENT"; // nothing at all reached the server
-  else if (initialValid && score >= minScore && unique.length < 2) proposed = "PRESENT";
+  else if (initialValid && score >= minScore && unique.length < 2 && !unique.some((f) => STRONG_FLAGS.includes(f))) proposed = "PRESENT";
   else proposed = "REVIEW";
   return { proposed, score, flags: unique };
 }

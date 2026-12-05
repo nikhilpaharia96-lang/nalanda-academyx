@@ -8,6 +8,7 @@ export const issueBindingCodeSchema = z.object({ studentId: z.string().min(1) })
 export const bindDeviceSchema = z.object({
   code: z.string().trim().min(6).max(16),
   publicKey: z.string().min(60).max(400), // base64 SPKI, ECDSA P-256
+  browserId: z.string().min(16).max(64).optional(), // random id kept in this browser; lets us notice two accounts on one phone
 });
 
 export const startAttendxSessionSchema = z.object({

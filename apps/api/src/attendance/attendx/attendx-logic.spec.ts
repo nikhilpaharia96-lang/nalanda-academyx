@@ -1,5 +1,6 @@
 import { webcrypto } from "node:crypto";
-import { codeDigest, currentSlot, generateCode, qrToken, rotatingCode, verifyQrToken, verifyRotatingCode } from "./crypto-tokens";
+import { codeDigest, currentSlot, generateCode, qrToken, pingDueOffsetsMin, rotatingCode, verifyQrToken, verifyRotatingCode } from "./crypto-tokens";
+import { findFollowPairs } from "./peer-analysis";
 import { isValidP256PublicKey, signaturePayload, verifySignature } from "./device-signature";
 import { CHECK_WEIGHTS, scoreStudent, type CheckInput } from "./scoring";
 
@@ -158,5 +159,58 @@ describe("rotating room code (seat check-in, no crowd at the teacher)", () => {
     expect(verifyRotatingCode(SECRET, SESSION, rotatingCode(SECRET, SESSION, slot + 1), now, interval, 2).ok).toBe(false);
     expect(verifyRotatingCode(SECRET, SESSION, rotatingCode(SECRET, "sess-2", slot), now, interval, 2).ok).toBe(false);
     for (const bad of ["", "AAAAA", "12", "A".repeat(40)]) expect(verifyRotatingCode(SECRET, SESSION, bad, now, interval, 2).ok).toBe(false);
+  });
+});
+
+describe("random re-ping times", () => {
+  it("are deterministic per session, inside the window, increasing, and differ between sessions", () => {
+    const a = pingDueOffsetsMin(SECRET, "s1");
+    expect(a).toEqual(pingDueOffsetsMin(SECRET, "s1"));
+    expect(a.length).toBe(2);
+    for (const m of a) expect(m >= 8 && m < 36).toBe(true);
+    expect(a[0] < a[1]).toBe(true);
+    const others = ["s2", "s3", "s4", "s5", "s6"].map((id) => pingDueOffsetsMin(SECRET, id).join(","));
+    expect(new Set([a.join(","), ...others]).size > 1).toBe(true);
+  });
+});
+
+describe("relay hints (follow pairs)", () => {
+  const T = 1_700_000_000_000;
+  // student B always submits 8 s after student A; everyone else is spread out at random-ish gaps
+  const session = (i: number) => [
+    { studentId: "A", atMs: T + i * 1000 },
+    { studentId: "B", atMs: T + i * 1000 + 8000 },
+    { studentId: "C", atMs: T + i * 1000 + 60_000 },
+    { studentId: "D", atMs: T + i * 1000 + 61_000 + i * 7000 },
+  ];
+
+  it("flags a follower who trails the same leader in enough sessions", () => {
+    const pairs = findFollowPairs([1, 2, 3, 4, 5].map(session));
+    expect(pairs.some((p) => p.follower === "B" && p.leader === "A" && p.sessions === 5)).toBe(true);
+  });
+
+  it("does not flag a pair seen in too few sessions", () => {
+    expect(findFollowPairs([1, 2].map(session)).length).toBe(0);
+  });
+
+  it("ignores near-simultaneous submissions (two people reading the same board)", () => {
+    const together = (i: number) => [{ studentId: "A", atMs: T + i }, { studentId: "B", atMs: T + i + 1000 }];
+    expect(findFollowPairs([1, 2, 3, 4, 5, 6].map(together)).length).toBe(0);
+  });
+
+  it("ignores long gaps", () => {
+    const far = (i: number) => [{ studentId: "A", atMs: T + i }, { studentId: "B", atMs: T + i + 120_000 }];
+    expect(findFollowPairs([1, 2, 3, 4, 5, 6].map(far)).length).toBe(0);
+  });
+});
+
+describe("strong flags", () => {
+  const checks: CheckInput[] = [{ id: "i", kind: "INITIAL", weight: 1 }, { id: "c", kind: "CODE", weight: 2 }];
+  it("never proposes PRESENT while two accounts share one browser", () => {
+    expect(scoreStudent(checks, { i: "PASS", c: "PASS" }, [], 0.75).proposed).toBe("PRESENT");
+    expect(scoreStudent(checks, { i: "PASS", c: "PASS" }, ["SHARED_BROWSER"], 0.75).proposed).toBe("REVIEW");
+  });
+  it("a single weak flag such as FOLLOWS_PEER does not downgrade by itself", () => {
+    expect(scoreStudent(checks, { i: "PASS", c: "PASS" }, ["FOLLOWS_PEER"], 0.75).proposed).toBe("PRESENT");
   });
 });

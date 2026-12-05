@@ -11,9 +11,10 @@ import { Clock, Loader2, Maximize2, Radio, ShieldQuestion, Square, X } from "luc
 interface Assignment { id: string; classId: string; sectionId: string; subject: string; academicYearId: string }
 interface ClassRow { id: string; name: string }
 interface SectionRow { id: string; name: string; classId: string }
-interface Display { mode: "CODE" | "QR"; code: string | null; token: string | null; intervalSec: number; expiresInMs: number; firstCheckClosesAt: string | null }
+interface Display { mode: "CODE" | "QR"; code: string | null; token: string | null; intervalSec: number; expiresInMs: number; firstCheckClosesAt: string | null; firstCheckOpen: boolean }
+interface PairRow { follower: { id: string; name: string; rollNumber: string }; leader: { id: string; name: string; rollNumber: string }; sessions: number }
 interface ActiveSession { sessionId?: string; classId?: string; sectionId?: string; mode?: "CODE" | "QR" }
-interface Live { status: string; checks: { id: string; kind: string; closesAt: string }[]; students: { studentId: string; name: string; rollNumber: string; checksPassed: number; checksTotal: number }[] }
+interface Live { status: string; pingsPending: number; checks: { id: string; kind: string; closesAt: string }[]; students: { studentId: string; name: string; rollNumber: string; checksPassed: number; checksTotal: number }[] }
 interface ResultRow { studentId: string; name: string; rollNumber: string; proposedStatus: "PRESENT" | "ABSENT" | "REVIEW"; score: number; flags: string[]; finalStatus: string | null; finalReason: string | null }
 
 const card = "rounded-3xl border border-slate-200 bg-white p-4 shadow-sm";
@@ -26,6 +27,8 @@ const FLAG_TEXT: Record<string, string> = {
   LATE_NETWORK: "Slow network se late bheja",
   MANY_WRONG_CODES: "Galat code kai baar",
   SHARED_CLUSTER: "Kai accounts ek jaise",
+  FOLLOWS_PEER: "Aksar kisi ek student ke turant baad bhejta hai",
+  SHARED_BROWSER: "Ek hi phone/browser se do accounts",
 };
 const PROPOSED_STYLE: Record<string, string> = {
   PRESENT: "bg-emerald-50 text-emerald-700",
@@ -78,7 +81,9 @@ function DisplayPanel({ sessionId }: { sessionId: string }) {
   return (
     <>
       <div className={`${card} text-center`}>
-        {!d ? <Loader2 className="mx-auto h-8 w-8 animate-spin text-portal" /> : isCode ? (
+        {!d ? <Loader2 className="mx-auto h-8 w-8 animate-spin text-portal" /> : !d.firstCheckOpen ? (
+          <p className="py-6 text-base text-slate-700">Pehla check-in band ho chuka hai, isliye code chhupa diya gaya hai. Late students ke liye "Late +5 min" dabaiye, ya beech mein Re-ping chalaiye.</p>
+        ) : isCode ? (
           <p className="select-all font-mono text-6xl font-bold tracking-[0.25em] text-slate-900 sm:text-7xl">{d.code}</p>
         ) : (
           img && <img src={img} alt="Attendance QR" className="mx-auto w-full max-w-sm rounded-2xl" />
@@ -89,10 +94,10 @@ function DisplayPanel({ sessionId }: { sessionId: string }) {
         <p className="mt-2 text-sm text-slate-600">{hint}</p>
         {d?.firstCheckClosesAt && <p className="mt-1 text-xs text-slate-500">Pehla check-in band hoga: <Countdown until={d.firstCheckClosesAt} /></p>}
         {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
-        <button className={`${btnGhost} mt-3`} onClick={() => setFull(true)} disabled={!d}><Maximize2 className="h-4 w-4" /> Projector view</button>
+        <button className={`${btnGhost} mt-3`} onClick={() => setFull(true)} disabled={!d || !d.firstCheckOpen}><Maximize2 className="h-4 w-4" /> Projector view</button>
         {d?.token && <details className="mt-2 text-left text-xs text-slate-500"><summary className="cursor-pointer">Testing: token text</summary><code className="break-all select-all">{d.token}</code></details>}
       </div>
-      {full && d && (
+      {full && d && d.firstCheckOpen && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white p-4">
           <button className="absolute right-4 top-4 rounded-full bg-slate-100 p-3" onClick={() => setFull(false)} aria-label="Close"><X className="h-6 w-6" /></button>
           {isCode ? <p className="select-none font-mono text-[20vw] font-bold leading-none tracking-[0.12em] text-slate-900">{d.code}</p>
@@ -125,6 +130,8 @@ export default function TeacherAttendxPage() {
   const [live, setLive] = useState<Live | null>(null);
   const [challenge, setChallenge] = useState<{ code: string; closesAt: string; kind: string } | null>(null);
   const [results, setResults] = useState<ResultRow[] | null>(null);
+  const [pairs, setPairs] = useState<PairRow[]>([]);
+  const [pingsRun, setPingsRun] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -162,6 +169,10 @@ export default function TeacherAttendxPage() {
     return () => clearInterval(t);
   }, [sessionId, closed, refreshLive]);
 
+  // Buzz the teacher's phone once when a re-ping becomes due.
+  const due = live?.pingsPending ?? 0;
+  useEffect(() => { if (due > 0 && typeof navigator !== "undefined") navigator.vibrate?.([200, 100, 200]); }, [due]);
+
   // Hide the room code when its window is over.
   useEffect(() => {
     if (!challenge) return;
@@ -193,8 +204,10 @@ export default function TeacherAttendxPage() {
     if (!window.confirm("Attendance band karein? Iske baad naye scan nahi liye jayenge.")) return;
     setBusy(true); setError("");
     try {
+      setPingsRun(live?.checks.filter((c) => c.kind === "PING").length ?? 0);
       await api.post(`/attendx/sessions/${sessionId}/close`);
       setResults(await api.get<ResultRow[]>(`/attendx/sessions/${sessionId}/results`));
+      if (asg) setPairs(await api.get<PairRow[]>(`/attendx/analytics/follow-pairs?classId=${asg.classId}&sectionId=${asg.sectionId}`).catch(() => []));
       setChallenge(null);
     } catch (e) { setError(msg(e)); } finally { setBusy(false); }
   }
@@ -273,6 +286,12 @@ export default function TeacherAttendxPage() {
         {sessionId && !closed && (
           <>
             <DisplayPanel sessionId={sessionId} />
+            {(live?.pingsPending ?? 0) > 0 && (
+              <button onClick={() => launch("PING")} disabled={busy} className="w-full animate-pulse rounded-3xl border-2 border-amber-400 bg-amber-50 p-4 text-left">
+                <p className="font-semibold text-amber-900">Ab Re-ping chalane ka waqt hai</p>
+                <p className="text-sm text-amber-800">Beech mein nikal jaane wale students isi se pakde jaate hain. Yahan dabaiye, code board par dikhaiye.</p>
+              </button>
+            )}
             <div className={`${card} flex items-center justify-between`}>
               <div><p className="text-sm text-slate-500">Check-in ho chuke</p><p className="text-3xl font-bold text-slate-900">{counts.checkedIn}<span className="text-lg font-medium text-slate-400"> / {counts.total}</span></p></div>
               <div className="flex gap-2">
@@ -318,6 +337,18 @@ export default function TeacherAttendxPage() {
               <button className={`${btn} mt-3 w-full`} disabled={busy} onClick={confirmAll}>Present/Absent suggestions confirm karein</button>
               {reviewLeft > 0 && <p className="mt-2 text-sm text-amber-700">{reviewLeft} student(s) ka review baaki hai.</p>}
             </div>
+            {pingsRun === 0 && (
+              <div className="rounded-3xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Is session mein ek bhi re-ping nahi hua, isliye jo student scan ke baad beech mein nikal gaye wo system se pakde nahi gaye. Agli baar 2 re-ping chalaiye.</div>
+            )}
+            {pairs.length > 0 && (
+              <div className={card}>
+                <p className="font-semibold text-slate-900">Spot-check ke liye (sirf andaza)</p>
+                <p className="mb-2 text-xs text-slate-500">Ye students pichhli classes mein aksar ek ke turant baad attendance lagate hain. Paas baithne wale dost bhi aisa karte hain, isliye ise saboot na maaniye. Bas class mein naam bolkar dekh lijiye.</p>
+                <ul className="space-y-1 text-sm text-slate-800">
+                  {pairs.slice(0, 6).map((p) => <li key={p.follower.id + p.leader.id}>{p.follower.name} aksar {p.leader.name} ke baad ({p.sessions} baar)</li>)}
+                </ul>
+              </div>
+            )}
             <div className={card}>
               <ul className="divide-y divide-slate-100">
                 {results.map((r) => (
@@ -340,7 +371,7 @@ export default function TeacherAttendxPage() {
                 ))}
               </ul>
             </div>
-            <button className={btnGhost} onClick={() => { setSessionId(null); setResults(null); setNotice(""); }}>Nayi attendance shuru karein</button>
+            <button className={btnGhost} onClick={() => { setSessionId(null); setResults(null); setPairs([]); setNotice(""); }}>Nayi attendance shuru karein</button>
           </>
         )}
       </div>

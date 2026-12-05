@@ -7,7 +7,7 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from "@nestjs/common";
-import { and, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, lte, ne, sql } from "drizzle-orm";
 import { randomBytes, randomUUID } from "node:crypto";
 import { db, schema } from "@nalanda/database";
 import type {
@@ -21,14 +21,15 @@ import { AuditService } from "../../common/audit.service";
 import { OwnershipService } from "../../common/ownership.service";
 import { toFriendlyConflictError } from "../../common/db-errors";
 import type { AuthenticatedUser } from "../../common/types/authenticated-user";
-import { codeDigest, currentSlot, generateCode, qrToken, rotatingCode, safeEqual, sha256, verifyQrToken, verifyRotatingCode } from "./crypto-tokens";
+import { codeDigest, currentSlot, generateCode, qrToken, pingDueOffsetsMin, rotatingCode, safeEqual, sha256, verifyQrToken, verifyRotatingCode } from "./crypto-tokens";
+import { findFollowPairs, type Submission } from "./peer-analysis";
 import { isValidP256PublicKey, signaturePayload, verifySignature } from "./device-signature";
 import { CHECK_WEIGHTS, scoreStudent, type CheckInput, type Outcome } from "./scoring";
 
 const NONCE_TTL_MS = 30_000;
 const MAX_ATTEMPTS_PER_CHECK = 3;
 const MAX_ATTEMPTS_INITIAL = 5; // a genuine student can mistype a code on the first check
-const CODE_LATE_MAX_SLOT_AGE = 2; // typing from a seat: current + 2 older code slots (60 s at 30 s slots)
+const CODE_LATE_MAX_SLOT_AGE = 1; // typing from a seat: the current code plus the one before it (about 40 s at 20 s slots). Short, because a code is easy to forward.
 const STALE_SESSION_MS = 3 * 3600 * 1000; // a session left open this long is closed automatically when the teacher starts a new one
 const STUDENT_CALLS_PER_MIN = 60; // per student, replaces the per-IP limit (a whole class can share one IP)
 const LATE_NETWORK_MAX_SLOT_AGE = 6; // a resubmit after a bad connection: up to 6 slots (60 s at 10 s slots)
@@ -68,7 +69,7 @@ export class AttendxService {
   }
 
   /** Registers the student's device key. Only possible with a valid, unused, unexpired code issued for this student. */
-  async bindDevice(dto: { code: string; publicKey: string }, user: AuthenticatedUser) {
+  async bindDevice(dto: { code: string; publicKey: string; browserId?: string }, user: AuthenticatedUser) {
     const studentId = this.requireStudent(user);
     const fail = () => new BadRequestException("Invalid or expired binding code"); // one message for every failure: no oracle
     if (!isValidP256PublicKey(dto.publicKey)) throw new BadRequestException("Unsupported device key");
@@ -89,12 +90,16 @@ export class AttendxService {
 
     const now = iso(Date.now());
     await db.update(schema.attxDevices).set({ revokedAt: now }).where(and(eq(schema.attxDevices.studentId, studentId), isNull(schema.attxDevices.revokedAt)));
+    const browserHash = dto.browserId ? sha256(`attxb:${dto.browserId}`) : null;
+    const sharedWith = browserHash
+      ? (await db.select().from(schema.attxDevices).where(and(eq(schema.attxDevices.browserHash, browserHash), ne(schema.attxDevices.studentId, studentId), isNull(schema.attxDevices.revokedAt)))).length
+      : 0;
     try {
-      await db.insert(schema.attxDevices).values({ studentId, publicKey: dto.publicKey, boundAt: now });
+      await db.insert(schema.attxDevices).values({ studentId, publicKey: dto.publicKey, boundAt: now, browserHash });
     } catch (err) {
       throw toFriendlyConflictError(err, "device key");
     }
-    await this.auditService.log({ userId: user.sub, action: "ATTENDX_DEVICE_BOUND", entity: "AttxDevice", entityId: studentId, description: "Device bound via binding code" });
+    await this.auditService.log({ userId: user.sub, action: "ATTENDX_DEVICE_BOUND", entity: "AttxDevice", entityId: studentId, description: `Device bound via binding code${sharedWith ? ` (this browser is already linked to ${sharedWith} other student(s))` : ""}` });
     return { bound: true };
   }
 
@@ -118,7 +123,7 @@ export class AttendxService {
     const now = Date.now();
     const sessionId = randomUUID();
     const initialCheckId = randomUUID();
-    const interval = dto.qrIntervalSec ?? (dto.mode === "CODE" ? 30 : 10);
+    const interval = dto.qrIntervalSec ?? (dto.mode === "CODE" ? 20 : 10);
     await db.insert(schema.attxSessions).values({
       id: sessionId,
       teacherId: user.profileId!,
@@ -168,7 +173,10 @@ export class AttendxService {
     const slot = currentSlot(now, session.qrIntervalSec);
     const expiresInMs = (slot + 1) * session.qrIntervalSec * 1000 - now;
     const [initial] = await db.select().from(schema.attxChecks).where(and(eq(schema.attxChecks.sessionId, sessionId), eq(schema.attxChecks.kind, "INITIAL")));
-    const base = { mode: session.mode, slot, intervalSec: session.qrIntervalSec, expiresInMs, firstCheckClosesAt: initial?.closesAt ?? null };
+    const firstCheckOpen = !!initial && Date.parse(initial.closesAt) > now;
+    const base = { mode: session.mode, slot, intervalSec: session.qrIntervalSec, expiresInMs, firstCheckClosesAt: initial?.closesAt ?? null, firstCheckOpen };
+    // Once the first check is closed the code opens nothing, so do not keep it on a screen the door or a window can see.
+    if (!firstCheckOpen) return { ...base, code: null, token: null };
     return session.mode === "CODE"
       ? { ...base, code: rotatingCode(secret, sessionId, slot), token: null }
       : { ...base, token: qrToken(secret, sessionId, slot), code: null };
@@ -199,10 +207,15 @@ export class AttendxService {
     const checks = await db.select().from(schema.attxChecks).where(eq(schema.attxChecks.sessionId, sessionId));
     const responses = await db.select().from(schema.attxResponses).where(eq(schema.attxResponses.sessionId, sessionId));
     const students = await this.activeStudents(session);
+    const secret = await this.secretFor(sessionId);
+    const due = pingDueOffsetsMin(secret, sessionId).filter((m) => Date.now() >= Date.parse(session.startedAt) + m * 60_000).length;
+    const launched = checks.filter((c) => c.kind === "PING").length;
     const passed = new Map<string, number>();
     for (const r of responses) passed.set(r.studentId, (passed.get(r.studentId) ?? 0) + 1);
     return {
       status: session.status,
+      // Re-pings that are due (at random times the students cannot predict) but the teacher has not launched yet.
+      pingsPending: session.status === "OPEN" ? Math.max(0, due - launched) : 0,
       checks: checks.map((c) => ({ id: c.id, kind: c.kind, opensAt: c.opensAt, closesAt: c.closesAt })),
       students: students.map((s) => ({ studentId: s.id, name: s.name, rollNumber: s.rollNumber, checksPassed: passed.get(s.id) ?? 0, checksTotal: checks.length })),
     };
@@ -231,6 +244,8 @@ export class AttendxService {
       ? await db.select().from(schema.attxNonces).where(inArray(schema.attxNonces.checkId, checks.map((c) => c.id)))
       : [];
 
+    const followers = new Set((await this.followPairs(session.classId, session.sectionId)).map((p) => p.follower));
+    const sharedBrowser = await this.sharedBrowserStudents(responses.map((r) => r.studentId));
     const students = await this.activeStudents(session);
     for (const s of students) {
       const mine = responses.filter((r) => r.studentId === s.id);
@@ -241,6 +256,8 @@ export class AttendxService {
         for (const f of JSON.parse(r.flags) as string[]) flags.push(f);
       }
       if (nonces.filter((n) => n.studentId === s.id && n.result === "WRONG_CODE").length >= 2) flags.push("MANY_WRONG_CODES");
+      if (mine.length > 0 && followers.has(s.id)) flags.push("FOLLOWS_PEER");
+      if (mine.length > 0 && sharedBrowser.has(s.id)) flags.push("SHARED_BROWSER");
       const result = scoreStudent(checkInputs, outcomes, flags, session.minScore);
       await db
         .insert(schema.attxResults)
@@ -374,6 +391,12 @@ export class AttendxService {
       .from(schema.attxNonces)
       .where(and(eq(schema.attxNonces.nonce, dto.nonce), eq(schema.attxNonces.checkId, checkId), eq(schema.attxNonces.studentId, studentId)));
     if (!nonceRow || nonceRow.expiresAt < iso(nowMs)) throw new UnauthorizedException("Invalid or expired request");
+    // The cap is also enforced here: a student firing many nonce requests in parallel must not get extra guesses.
+    const [{ bad }] = await db
+      .select({ bad: sql<number>`count(*)` })
+      .from(schema.attxNonces)
+      .where(and(eq(schema.attxNonces.checkId, checkId), eq(schema.attxNonces.studentId, studentId), inArray(schema.attxNonces.result, ["WRONG_CODE", "BAD_QR", "BAD_SIGNATURE"])));
+    if (Number(bad) >= (check.kind === "INITIAL" ? MAX_ATTEMPTS_INITIAL : MAX_ATTEMPTS_PER_CHECK)) throw new ForbiddenException("Too many attempts for this check. Ask your teacher.");
     const claimed = await db
       .update(schema.attxNonces)
       .set({ usedAt: iso(nowMs), updatedAt: iso(nowMs) })
@@ -487,6 +510,63 @@ export class AttendxService {
       .orderBy(sql`${schema.attxSessions.startedAt} desc`)
       .limit(20);
     return rows.map(({ r, startedAt }) => ({ sessionId: r.sessionId, date: startedAt, status: r.finalStatus, reason: r.finalStatus ? r.finalReason : null, awaitingTeacher: !r.finalStatus }));
+  }
+
+  // ------------------------------------------------------------------ relay hints
+
+  /** Students who keep submitting right after the same classmate (last 10 sessions of this class). A hint, never proof. */
+  private async followPairs(classId: string, sectionId: string) {
+    const sessions = await db
+      .select({ id: schema.attxSessions.id })
+      .from(schema.attxSessions)
+      .where(and(eq(schema.attxSessions.classId, classId), eq(schema.attxSessions.sectionId, sectionId)))
+      .orderBy(sql`${schema.attxSessions.startedAt} desc`)
+      .limit(10);
+    if (sessions.length === 0) return [];
+    const rows = await db
+      .select({ sessionId: schema.attxResponses.sessionId, studentId: schema.attxResponses.studentId, at: schema.attxResponses.submittedAt })
+      .from(schema.attxResponses)
+      .innerJoin(schema.attxChecks, eq(schema.attxChecks.id, schema.attxResponses.checkId))
+      .where(and(inArray(schema.attxResponses.sessionId, sessions.map((x) => x.id)), eq(schema.attxChecks.kind, "INITIAL")));
+    const bySession = new Map<string, Submission[]>();
+    for (const r of rows) {
+      const list = bySession.get(r.sessionId) ?? [];
+      list.push({ studentId: r.studentId, atMs: Date.parse(r.at) });
+      bySession.set(r.sessionId, list);
+    }
+    return findFollowPairs([...bySession.values()]);
+  }
+
+  /** Students among these whose phone-browser is linked to another student in the same list (one phone, two accounts). */
+  private async sharedBrowserStudents(studentIds: string[]): Promise<Set<string>> {
+    const ids = [...new Set(studentIds)];
+    if (ids.length < 2) return new Set();
+    const devices = await db.select().from(schema.attxDevices).where(and(inArray(schema.attxDevices.studentId, ids), isNull(schema.attxDevices.revokedAt)));
+    const byHash = new Map<string, Set<string>>();
+    for (const d of devices) {
+      if (!d.browserHash) continue;
+      const group = byHash.get(d.browserHash) ?? new Set<string>();
+      group.add(d.studentId);
+      byHash.set(d.browserHash, group);
+    }
+    const out = new Set<string>();
+    for (const group of byHash.values()) if (group.size >= 2) group.forEach((id) => out.add(id));
+    return out;
+  }
+
+  /** For the teacher's spot check: pairs that often submit one right after the other. Names are for the teacher only. */
+  async followPairsReport(classId: string, sectionId: string, user: AuthenticatedUser) {
+    if (user.role === "TEACHER") await this.ownershipService.assertTeacherAssignedToClass(classId, sectionId, user);
+    else if (user.role !== "SUPER_ADMIN" && user.role !== "ADMIN") throw new ForbiddenException();
+    const pairs = await this.followPairs(classId, sectionId);
+    if (pairs.length === 0) return [];
+    const ids = [...new Set(pairs.flatMap((p) => [p.follower, p.leader]))];
+    const rows = await db.select().from(schema.students).where(inArray(schema.students.id, ids));
+    const who = (id: string) => {
+      const r = rows.find((x) => x.id === id);
+      return { id, name: r?.name ?? "?", rollNumber: r?.rollNumber ?? "" };
+    };
+    return pairs.map((p) => ({ follower: who(p.follower), leader: who(p.leader), sessions: p.sessions }));
   }
 
   // ------------------------------------------------------------------ helpers

@@ -15,7 +15,7 @@ Additive module. The daily `attendance` table and `/attendance/*` routes are unc
 
 ## No crowd at the teacher
 Default mode is **CODE**: the teacher shows a big rotating code (changes every 30 s, "Projector view" goes fullscreen) and students type it
-from their own seats. QR mode is optional for rooms with a projector. A code from the last 2 slots is accepted so slow typing is not punished.
+from their own seats. QR mode is optional for rooms with a projector. The code changes every 20 s and the last slot is also accepted (about 40 s) so slow typing is not punished.
 A new student phone is never needed near the teacher, and nobody touches the teacher's phone: every change needs the teacher's login and is audit-logged.
 
 ## Class-wide failure points that were fixed
@@ -24,6 +24,19 @@ A new student phone is never needed near the teacher, and nobody touches the tea
 - A refreshed teacher page resumes the open session (`GET /attendx/sessions/active`); a session left open for 3+ hours is auto-closed when the teacher starts a new one.
 - "Late +5 min" (`POST /attendx/sessions/:id/extend`) for students who arrive late.
 - Students see their own final results (`GET /attendx/me/results`), never system flags.
+
+## Round 2: how a student can cheat, and what was done
+| Cheat | What stops it now | What is left |
+| --- | --- | --- |
+| Forward the code on WhatsApp (easier than a QR) | Code lives ~40 s; hidden once the first window closes; random re-pings; follow-pair hint for the teacher | A friend inside who forwards live. Software cannot remove this; the teacher's spot check can |
+| Leave after the first check | Re-pings are due at random times (stateless, from the session secret); teacher's phone buzzes and shows a banner; results warn if no re-ping ran | Teacher ignoring the banner |
+| Two accounts on one phone | Per-browser id stored at binding; both accounts are marked SHARED_BROWSER and never proposed PRESENT | Clearing site data or using a second browser profile |
+| Guess the room code | 5 tries per check per student, re-checked at submit time, parallel requests do not add guesses | Nothing practical (31^5 codes) |
+| Share the bound phone | Teacher spot check, review queue | Cannot be solved without hardware-backed fingerprint/PIN (see next step) |
+| Edit the page JS to export the device key | Nothing in a plain browser; the key is only as safe as the browser | WebAuthn/passkeys with fingerprint would fix this and phone lending |
+
+Soft flags: FAST_SCAN, LATE_NETWORK, MANY_WRONG_CODES, FOLLOWS_PEER (hints only); SHARED_BROWSER is strong (never PRESENT).
+`GET /attendx/analytics/follow-pairs?classId&sectionId` lists classmates who often submit right after the same classmate. Hint only: desk-mates do it too.
 
 ## Design rules
 - Client sends evidence only. Student id comes from the JWT; outcome, flags, time are computed on the server.

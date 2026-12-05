@@ -6,7 +6,7 @@ import { StudentShell } from "@/components/student-shell";
 import { STUDENT_NAV } from "@/lib/student-nav";
 import { useAuth } from "@/lib/auth-context";
 import { api, ApiError } from "@/lib/api-client";
-import { deviceSupported, getOrCreateDeviceKey, markBound, sign, signaturePayload } from "@/lib/attendx-device";
+import { deviceSupported, getBrowserId, getOrCreateDeviceKey, markBound, sign, signaturePayload } from "@/lib/attendx-device";
 import { CheckCircle2, Loader2, ScanLine, Smartphone, X } from "lucide-react";
 
 interface MyResult { sessionId: string; date: string; status: string | null; reason: string | null; awaitingTeacher: boolean }
@@ -115,7 +115,7 @@ export default function StudentAttendxPage() {
     setBusy(true); setError("");
     try {
       const k = await getOrCreateDeviceKey(studentId);
-      await api.post("/attendx/bind", { code: bindCode.trim().toUpperCase(), publicKey: k.publicKeyB64 });
+      await api.post("/attendx/bind", { code: bindCode.trim().toUpperCase(), publicKey: k.publicKeyB64, browserId: getBrowserId() });
       await markBound(studentId, true);
       setBound(true); setBindCode("");
     } catch (e) { setError(msg(e)); } finally { setBusy(false); }

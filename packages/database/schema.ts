@@ -1272,6 +1272,7 @@ export const attxDevices = sqliteTable("attx_devices", {
   publicKey: text("public_key").notNull(), // base64 SPKI DER, ECDSA P-256
   boundAt: text("bound_at").notNull(),
   revokedAt: text("revoked_at"),
+  browserHash: text("browser_hash"), // hash of a random per-browser id; two accounts on one browser share it
   ...timestamps,
 }, (t) => ({
   keyUnique: uniqueIndex("attx_devices_key_unique").on(t.publicKey), // a key can never serve two accounts

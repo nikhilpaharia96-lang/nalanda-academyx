@@ -6,7 +6,8 @@
 
 const DB_NAME = "attendx";
 const STORE = "keys";
-const KEY_ID = "device-key";
+const LEGACY_KEY_ID = "device-key";
+const keyId = (studentId: string) => `device-key:${studentId}`;
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -45,18 +46,21 @@ interface StoredKey { privateKey: CryptoKey; publicKeyB64: string; bound: boolea
 
 /** Returns this browser's key, creating it on first use. Keys are tied to a student id so two accounts never share one. */
 export async function getOrCreateDeviceKey(studentId: string): Promise<StoredKey> {
-  const existing = await idbGet<StoredKey>(KEY_ID);
-  if (existing && existing.studentId === studentId) return existing;
+  const existing = await idbGet<StoredKey>(keyId(studentId));
+  if (existing) return existing;
+  // Earlier builds kept one key for the whole browser. Keep it if it belongs to this student.
+  const legacy = await idbGet<StoredKey>(LEGACY_KEY_ID);
+  if (legacy && legacy.studentId === studentId) { await idbPut(keyId(studentId), legacy); return legacy; }
   const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, ["sign", "verify"]);
   const spki = await crypto.subtle.exportKey("spki", pair.publicKey);
   const stored: StoredKey = { privateKey: pair.privateKey, publicKeyB64: b64(spki), bound: false, studentId };
-  await idbPut(KEY_ID, stored);
+  await idbPut(keyId(studentId), stored);
   return stored;
 }
 
 export async function markBound(studentId: string, bound: boolean) {
   const k = await getOrCreateDeviceKey(studentId);
-  await idbPut(KEY_ID, { ...k, bound });
+  await idbPut(keyId(studentId), { ...k, bound });
 }
 
 /** Must match signaturePayload() in apps/api/src/attendance/attendx/device-signature.ts exactly. */
@@ -68,4 +72,15 @@ export async function sign(studentId: string, payload: string): Promise<string> 
   const k = await getOrCreateDeviceKey(studentId);
   const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, k.privateKey, new TextEncoder().encode(payload));
   return b64(sig);
+}
+
+/** Random id that lives in this browser only. Not a hardware id: it just lets the server notice two accounts on one phone. */
+export function getBrowserId(): string {
+  try {
+    let id = localStorage.getItem("attx-browser-id");
+    if (!id || id.length < 16) { id = crypto.randomUUID(); localStorage.setItem("attx-browser-id", id); }
+    return id;
+  } catch {
+    return crypto.randomUUID();
+  }
 }
