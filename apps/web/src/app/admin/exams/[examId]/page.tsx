@@ -57,6 +57,9 @@ export default function AdminExamDetailPage() {
   const [rows, setRows] = useState<Record<string, RowState>>({});
   const [search, setSearch] = useState("");
   const [loadingRoster, setLoadingRoster] = useState(false);
+  const [rosterError, setRosterError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveOk, setSaveOk] = useState(false);
@@ -67,19 +70,29 @@ export default function AdminExamDetailPage() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionBusy, setActionBusy] = useState(false);
 
+  const errMsg = (e: unknown, fallback: string) =>
+    e instanceof ApiError ? `${e.message} (${e.status})` : e instanceof Error && e.message ? `${fallback}: ${e.message}` : fallback;
+
   const loadExam = () => api.get<ExamDetail>(`/exams/${examId}`).then(setExam);
 
   useEffect(() => {
-    loadExam();
-    api.get<Subject[]>("/subjects").then(setAllSubjects);
+    setLoadError(null);
+    loadExam().catch((e) => setLoadError(errMsg(e, "Could not load this exam")));
+    api
+      .get<Subject[]>("/subjects")
+      .then((r) => setAllSubjects(Array.isArray(r) ? r : []))
+      .catch((e) => setLoadError(errMsg(e, "Could not load subjects")));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [examId]);
+  }, [examId, reloadKey]);
 
   useEffect(() => {
     if (!exam) return;
-    api.get<ClassSubjectLink[]>(`/class-subjects?classId=${exam.classId}`).then(setClassSubjects);
+    api
+      .get<ClassSubjectLink[]>(`/class-subjects?classId=${exam.classId}`)
+      .then((r) => setClassSubjects(Array.isArray(r) ? r : []))
+      .catch((e) => setLoadError(errMsg(e, "Could not load class subjects")));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [exam?.classId]);
+  }, [exam?.classId, reloadKey]);
 
   const availableSubjects = classSubjects.length > 0 ? classSubjects.map((cs) => cs.subject).filter((s): s is Subject => !!s) : allSubjects;
 
@@ -89,13 +102,15 @@ export default function AdminExamDetailPage() {
       return;
     }
     setLoadingRoster(true);
+    setRosterError(null);
     setSaveOk(false);
     api
       .get<RosterResponse>(`/exams/${examId}/roster?subjectId=${subjectId}`)
       .then((r) => {
-        setRoster(r);
+        const students = Array.isArray(r?.students) ? r.students : [];
+        setRoster({ ...r, students });
         const initial: Record<string, RowState> = {};
-        for (const s of r.students) {
+        for (const s of students) {
           initial[s.studentId] = {
             maxMarks: String(s.maxMarks ?? r.suggestedMaxMarks),
             passMarks: String(s.passMarks ?? r.suggestedPassMarks),
@@ -105,8 +120,13 @@ export default function AdminExamDetailPage() {
         }
         setRows(initial);
       })
+      .catch((e) => {
+        setRoster(null);
+        setRosterError(errMsg(e, "Could not load students"));
+      })
       .finally(() => setLoadingRoster(false));
-  }, [subjectId, examId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subjectId, examId, reloadKey]);
 
   const filteredStudents = useMemo(() => {
     if (!roster) return [];
@@ -190,6 +210,20 @@ export default function AdminExamDetailPage() {
       setActionBusy(false);
     }
   };
+
+  if (!exam && loadError) {
+    return (
+      <AdminShell>
+        <div className="mx-auto max-w-md py-24 text-center">
+          <p className="mb-3 text-sm text-red-600">{loadError}</p>
+          <button onClick={() => setReloadKey((k) => k + 1)} className="rounded-md bg-academic px-4 py-2 text-sm font-medium text-white hover:bg-academic-light">
+            Retry
+          </button>
+          <p className="mt-3 text-xs text-neutral-400">The server may be waking up — wait about a minute and retry.</p>
+        </div>
+      </AdminShell>
+    );
+  }
 
   if (!exam) {
     return (
@@ -285,6 +319,23 @@ export default function AdminExamDetailPage() {
           )}
         </div>
 
+        {(loadError || rosterError) && (
+          <div className="mb-4 flex flex-wrap items-center gap-3 rounded-md border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700">
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span>{rosterError || loadError}</span>
+            <button onClick={() => setReloadKey((k) => k + 1)} className="rounded border border-red-300 px-2 py-0.5 text-xs font-medium hover:bg-red-100">
+              Retry
+            </button>
+          </div>
+        )}
+
+        {!loadingRoster && roster && roster.students.length === 0 && (
+          <p className="mb-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-800">
+            No active students found in {exam.className}
+            {exam.sectionName ? ` — ${exam.sectionName}` : ""}. Check that students are marked ACTIVE in the Students page.
+          </p>
+        )}
+
         {loadingRoster && (
           <div className="flex items-center gap-2 py-10 text-neutral-500">
             <Loader2 className="h-4 w-4 animate-spin" /> Loading students…
@@ -374,7 +425,7 @@ export default function AdminExamDetailPage() {
           </div>
         )}
 
-        {!loadingRoster && !roster && <p className="text-sm text-neutral-400">Select a subject above to enter or review marks.</p>}
+        {!loadingRoster && !roster && !rosterError && <p className="text-sm text-neutral-400">Select a subject above to enter or review marks.</p>}
       </div>
 
       {confirmPublish && (
