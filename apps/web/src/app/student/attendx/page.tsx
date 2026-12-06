@@ -15,7 +15,7 @@ interface OpenCheck { sessionId: string; checkId: string; kind: "INITIAL" | "COD
 const card = "rounded-surface border border-slate-200 bg-white p-4 shadow-sm";
 const field = "w-full rounded-surface border border-slate-300 bg-white px-3 py-3 text-lg text-slate-900 outline-none focus:border-portal";
 const btn = "inline-flex w-full items-center justify-center gap-2 rounded-surface bg-portal px-4 py-3 text-base font-semibold text-white transition hover:bg-blue-600 disabled:opacity-50";
-const msg = (e: unknown, fallback = "Kuch galat hua") => (e instanceof ApiError ? e.message : fallback);
+const msg = (e: unknown, fallback = "Something went wrong") => (e instanceof ApiError ? e.message : fallback);
 
 /** Opens the rear camera and reports the first QR it can read. */
 function Scanner({ onToken, onClose }: { onToken: (t: string) => void; onClose: () => void }) {
@@ -49,7 +49,7 @@ function Scanner({ onToken, onClose }: { onToken: (t: string) => void; onClose: 
         };
         loop();
       } catch {
-        setError("Camera nahi khul paya. Browser mein camera ki permission dijiye (https ya localhost zaroori hai).");
+        setError("Could not open the camera. Allow camera access in your browser (https or localhost is required).");
       }
     }
     start();
@@ -62,7 +62,7 @@ function Scanner({ onToken, onClose }: { onToken: (t: string) => void; onClose: 
       <button onClick={onClose} className="absolute right-4 top-4 z-10 rounded-full bg-white/20 p-2 text-white"><X className="h-6 w-6" /></button>
       <video ref={videoRef} className="h-full w-full object-cover" playsInline muted />
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center"><div className="h-64 w-64 rounded-surface border-4 border-white/80" /></div>
-      <p className="absolute bottom-10 w-full px-6 text-center text-white">{error || "Teacher ke screen par QR ko is square mein rakhiye"}</p>
+      <p className="absolute bottom-10 w-full px-6 text-center text-white">{error || "Place the QR on the teacher's screen inside this square"}</p>
     </div>
   );
 }
@@ -129,7 +129,7 @@ export default function StudentAttendxPage() {
       const signature = await sign(studentId, signaturePayload({ checkId: check.checkId, nonce, ...input }));
       const r = await api.post<{ status: string }>(`/attendx/checks/${check.checkId}/submit`, { nonce, signature, ...input });
       setDone((d) => [...d, check.checkId]);
-      if (r.status === "ALREADY_RECORDED") setError("Ye pehle se darj hai.");
+      if (r.status === "ALREADY_RECORDED") setError("This is already recorded.");
       setAnswers((a) => ({ ...a, [check.checkId]: "" }));
       loadChecks();
       loadMine();
@@ -149,15 +149,15 @@ export default function StudentAttendxPage() {
         {error && <div className="rounded-surface bg-red-50 p-3 text-sm text-red-700">{error}</div>}
 
         {!supported && (
-          <div className={card}><p className="text-slate-700">Is browser mein secure device key nahi ban sakti. Site ko <b>https</b> par ya <b>localhost</b> par kholiye, aur private/incognito window mat use kijiye.</p></div>
+          <div className={card}><p className="text-slate-700">This browser cannot create a secure device key. Open the site on <b>https</b> or <b>localhost</b>, and do not use a private or incognito window.</p></div>
         )}
 
         {supported && bound === null && <Loader2 className="h-6 w-6 animate-spin text-portal" />}
 
         {supported && bound === false && (
           <div className={card}>
-            <div className="mb-2 flex items-center gap-2 font-semibold text-slate-900"><Smartphone className="h-5 w-5 text-portal" /> Is phone ko link karein</div>
-            <p className="mb-3 text-sm text-slate-600">Office/admin se 8 akshar ka code lijiye aur yahan daaliye. Ye ek baar ka kaam hai, sirf aapke apne phone par.</p>
+            <div className="mb-2 flex items-center gap-2 font-semibold text-slate-900"><Smartphone className="h-5 w-5 text-portal" /> Link this phone</div>
+            <p className="mb-3 text-sm text-slate-600">Get an 8-character code from the office or admin and enter it here. You do this once, on your own phone only.</p>
             <input className={`${field} text-center font-mono uppercase tracking-widest`} value={bindCode} maxLength={16} placeholder="CODE" onChange={(e) => setBindCode(e.target.value)} />
             <button className={`${btn} mt-3`} disabled={busy || bindCode.trim().length < 6} onClick={bind}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Link phone</button>
           </div>
@@ -168,25 +168,25 @@ export default function StudentAttendxPage() {
             {pending.length === 0 && (
               <div className={`${card} text-center text-slate-600`}>
                 <CheckCircle2 className="mx-auto mb-2 h-8 w-8 text-slate-300" />
-                {done.length > 0 ? "Aapka attendance darj ho gaya. Teacher agla check shuru kare to yahan dikhega." : "Abhi koi attendance check khula nahi hai. Teacher ke start karne par yahan apne aap dikhega."}
+                {done.length > 0 ? "Your attendance is recorded. The next check will appear here when the teacher starts it." : "No attendance check is open right now. It will appear here automatically when the teacher starts one."}
               </div>
             )}
 
             {pending.map((c) => (
               <div key={c.checkId} className={card}>
-                <p className="mb-2 font-semibold text-slate-900">{c.needsQr ? "Attendance: QR scan karein" : c.kind === "INITIAL" ? "Attendance: class ka code daaliye" : c.kind === "CODE" ? "Room code daaliye" : "Re-ping: code daaliye"}</p>
+                <p className="mb-2 font-semibold text-slate-900">{c.needsQr ? "Attendance: scan the QR" : c.kind === "INITIAL" ? "Attendance: enter the class code" : c.kind === "CODE" ? "Enter the room code" : "Re-ping: enter the code"}</p>
                 {c.needsQr ? (
                   <>
                     <button className={btn} disabled={busy} onClick={() => setScanFor(c)}><ScanLine className="h-5 w-5" /> Scan QR</button>
                     <details className="mt-3 text-sm text-slate-500">
-                      <summary className="cursor-pointer">Camera nahi chal raha? (testing)</summary>
-                      <input className={`${field} mt-2 text-sm`} placeholder="QR token paste karein" value={manualToken} onChange={(e) => setManualToken(e.target.value)} />
+                      <summary className="cursor-pointer">Camera not working? (testing)</summary>
+                      <input className={`${field} mt-2 text-sm`} placeholder="Paste the QR token" value={manualToken} onChange={(e) => setManualToken(e.target.value)} />
                       <button className={`${btn} mt-2`} disabled={busy || !manualToken.trim()} onClick={() => submit(c, { qrToken: manualToken.trim() })}>Submit token</button>
                     </details>
                   </>
                 ) : (
                   <>
-                    <p className="mb-2 text-sm text-slate-600">Board ya projector par jo code dikh raha hai wo apni seat se hi likhiye. Teacher ke paas jaane ki zaroorat nahi. Code badal jaye to naya wala likhiye.</p>
+                    <p className="mb-2 text-sm text-slate-600">Type the code shown on the board or projector from your own seat. You do not need to go to the teacher. If the code changes, enter the new one.</p>
                     <input className={`${field} text-center font-mono uppercase tracking-[0.4em]`} maxLength={8} value={answers[c.checkId] ?? ""} onChange={(e) => setAnswers((a) => ({ ...a, [c.checkId]: e.target.value }))} />
                     <button className={`${btn} mt-3`} disabled={busy || (answers[c.checkId] ?? "").trim().length < 3} onClick={() => submit(c, { answer: answers[c.checkId] })}>
                       {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Submit
@@ -202,14 +202,14 @@ export default function StudentAttendxPage() {
                   {mine.map((m) => (
                     <li key={m.sessionId} className="flex items-center justify-between py-2">
                       <span className="text-slate-600">{new Date(m.date).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</span>
-                      {m.awaitingTeacher ? <span className="text-amber-700">Teacher dekh rahe hain</span> : <span className={m.status === "ABSENT" ? "font-semibold text-red-600" : "font-semibold text-emerald-600"}>{m.status}</span>}
+                      {m.awaitingTeacher ? <span className="text-amber-700">Teacher is reviewing</span> : <span className={m.status === "ABSENT" ? "font-semibold text-red-600" : "font-semibold text-emerald-600"}>{m.status}</span>}
                     </li>
                   ))}
                 </ul>
-                <p className="mt-2 text-xs text-slate-400">Galat lage to apne teacher se baat kijiye. Antim faisla teacher ka hota hai.</p>
+                <p className="mt-2 text-xs text-slate-400">If something looks wrong, talk to your teacher. The teacher makes the final decision.</p>
               </div>
             )}
-            <p className="text-center text-xs text-slate-400">Ye phone aapke account se linked hai. Phone badla ho to office se naya code lijiye.</p>
+            <p className="text-center text-xs text-slate-400">This phone is linked to your account. If you change phones, get a new code from the office.</p>
           </>
         )}
       </div>

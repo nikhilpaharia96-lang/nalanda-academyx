@@ -115,7 +115,7 @@ export class AttendxService {
       .where(and(eq(schema.attxSessions.teacherId, user.profileId!), eq(schema.attxSessions.classId, dto.classId), eq(schema.attxSessions.sectionId, dto.sectionId), eq(schema.attxSessions.status, "OPEN")));
     if (open) {
       if (Date.now() - Date.parse(open.startedAt) < STALE_SESSION_MS) {
-        throw new ConflictException("Is class ka ek attendance session abhi khula hai. Use resume karein ya close karein.");
+        throw new ConflictException("An attendance session is already open for this class. Resume it or close it.");
       }
       await this.closeSession(open.id, user); // forgotten from an earlier period: close it so the teacher is not stuck
     }
@@ -424,7 +424,7 @@ export class AttendxService {
       const verdict = verifyRotatingCode(secret, session.id, dto.answer ?? "", nowMs, session.qrIntervalSec, CODE_LATE_MAX_SLOT_AGE);
       if (!verdict.ok) {
         await markNonce("WRONG_CODE");
-        throw new BadRequestException("Code galat ya purana hai. Board par abhi ka code dekhiye.");
+        throw new BadRequestException("The code is wrong or has expired. Check the current code on the board.");
       }
       if (verdict.slotAge > 1) {
         outcome = "LATE_OK";
@@ -575,7 +575,7 @@ export class AttendxService {
   private limit(userId: string) {
     const now = Date.now();
     const recent = (this.calls.get(userId) ?? []).filter((t) => now - t < 60_000);
-    if (recent.length >= STUDENT_CALLS_PER_MIN) throw new HttpException("Bahut zyada requests. Thodi der ruk kar dobara try karein.", 429);
+    if (recent.length >= STUDENT_CALLS_PER_MIN) throw new HttpException("Too many requests. Please wait a moment and try again.", 429);
     recent.push(now);
     this.calls.set(userId, recent);
     if (this.calls.size > 5000) for (const [k, v] of this.calls) if (v.every((t) => now - t >= 60_000)) this.calls.delete(k);

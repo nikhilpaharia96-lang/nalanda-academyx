@@ -38,7 +38,7 @@ export function PortalLoginForm({
     try {
       await login(email.trim(), password);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Kuch galat ho gaya. Please dobara try karein.");
+      setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -98,7 +98,7 @@ export function PortalLoginForm({
                   type={showPassword ? "text" : "password"}
                   required
                   autoComplete="current-password"
-                  placeholder="Apna password daalein"
+                  placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className={`${input} pr-12`}
@@ -130,7 +130,7 @@ export function PortalLoginForm({
               {submitting ? "Signing in…" : "Sign in"}
             </button>
 
-            <p className="text-center text-sm text-slate-500">Password bhool gaye? School admin se sampark karein.</p>
+            <p className="text-center text-sm text-slate-500">Forgot your password? Contact the school admin.</p>
           </form>
 
           {showPortalSwitcher && (

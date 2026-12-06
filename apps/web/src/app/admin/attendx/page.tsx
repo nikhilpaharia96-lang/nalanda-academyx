@@ -29,8 +29,8 @@ export default function AdminAttendxPage() {
       <PageHeader title="AttendX: link student phone" icon={KeyRound} />
       <div className="mx-auto max-w-xl space-y-4 p-6 md:p-8">
         <p className="text-sm text-neutral-600">
-          Ek student ka phone sirf ek baar, office mein aamne-saamne link hota hai. Code banao, student ko do, wo apne AttendX page par daalega.
-          Naya phone ho to naya code banao (purana phone apne aap hat jata hai).
+          A student&rsquo;s phone is linked once, in person at the office. Create a code, give it to the student, and they enter it on their AttendX page.
+          If the student gets a new phone, create a new code. The old phone is unlinked automatically.
         </p>
         {error && <ErrorBox message={error} />}
         <StudentPicker value={student} onPick={(s) => { setStudent(s); setIssued(null); }} />
@@ -39,7 +39,7 @@ export default function AdminAttendxPage() {
           <div className="rounded-surface border border-emerald-200 bg-emerald-50 p-5 text-center">
             <p className="text-sm text-emerald-800">Code for {issued.name}</p>
             <p className="my-2 select-all font-mono text-4xl font-bold tracking-widest text-emerald-900">{issued.code}</p>
-            <p className="text-xs text-emerald-700">Ye code sirf abhi dikh raha hai. Valid till {new Date(issued.expiresAt).toLocaleString()}. Ek baar use hone par bekaar.</p>
+            <p className="text-xs text-emerald-700">This code is shown only now. Valid till {new Date(issued.expiresAt).toLocaleString()}. It stops working after one use.</p>
           </div>
         )}
       </div>

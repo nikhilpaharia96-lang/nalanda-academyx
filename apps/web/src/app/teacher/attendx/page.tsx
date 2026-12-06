@@ -23,12 +23,12 @@ const btn = "inline-flex items-center justify-center gap-2 rounded-surface bg-po
 const btnGhost = "inline-flex items-center justify-center gap-2 rounded-surface border border-slate-300 bg-white px-4 py-3 text-base font-semibold text-slate-800 transition hover:bg-slate-50 disabled:opacity-50";
 
 const FLAG_TEXT: Record<string, string> = {
-  FAST_SCAN: "Bahut tez scan (bot jaisa)",
-  LATE_NETWORK: "Slow network se late bheja",
-  MANY_WRONG_CODES: "Galat code kai baar",
-  SHARED_CLUSTER: "Kai accounts ek jaise",
-  FOLLOWS_PEER: "Aksar kisi ek student ke turant baad bhejta hai",
-  SHARED_BROWSER: "Ek hi phone/browser se do accounts",
+  FAST_SCAN: "Very fast scan (looks automated)",
+  LATE_NETWORK: "Sent late because of a slow network",
+  MANY_WRONG_CODES: "Entered a wrong code several times",
+  SHARED_CLUSTER: "Several accounts behaved alike",
+  FOLLOWS_PEER: "Often checks in right after the same classmate",
+  SHARED_BROWSER: "Two accounts on one phone or browser",
 };
 const PROPOSED_STYLE: Record<string, string> = {
   PRESENT: "bg-emerald-50 text-emerald-700",
@@ -36,7 +36,7 @@ const PROPOSED_STYLE: Record<string, string> = {
   REVIEW: "bg-amber-50 text-amber-800",
 };
 
-const msg = (e: unknown, fallback = "Kuch galat hua") => (e instanceof ApiError ? e.message : fallback);
+const msg = (e: unknown, fallback = "Something went wrong") => (e instanceof ApiError ? e.message : fallback);
 
 /** What the class sees: a big rotating code (students type it from their seats) or a rotating QR (projector).
  * The "Projector view" button makes it fullscreen so the back bench can read it. Nobody has to come to the teacher. */
@@ -61,7 +61,7 @@ function DisplayPanel({ sessionId }: { sessionId: string }) {
         if (r.token) setImg(await QRCode.toDataURL(r.token, { margin: 1, width: 640, errorCorrectionLevel: "M" }));
         timer = setTimeout(tick, Math.max(500, r.expiresInMs - 300));
       } catch (e) {
-        if (!stop) { setError(msg(e, "Display load nahi hua")); timer = setTimeout(tick, 3000); }
+        if (!stop) { setError(msg(e, "Could not load the display")); timer = setTimeout(tick, 3000); }
       }
     }
     tick();
@@ -75,14 +75,14 @@ function DisplayPanel({ sessionId }: { sessionId: string }) {
 
   const isCode = d?.mode === "CODE";
   const hint = isCode
-    ? `Ye code har ${d?.intervalSec ?? 30} second mein badalta hai. Board/projector par dikhaiye. Students apni seat se type karenge, kisi ko paas aane ki zaroorat nahi.`
-    : `Ye QR har ${d?.intervalSec ?? 10} second mein badalta hai. Projector par dikhaiye taaki piche se bhi scan ho sake.`;
+    ? `This code changes every ${d?.intervalSec ?? 30} seconds. Show it on the board or projector. Students type it from their seats, so nobody needs to come to you.`
+    : `This QR changes every ${d?.intervalSec ?? 10} seconds. Show it on the projector so the back benches can scan it too.`;
 
   return (
     <>
       <div className={`${card} text-center`}>
         {!d ? <Loader2 className="mx-auto h-8 w-8 animate-spin text-portal" /> : !d.firstCheckOpen ? (
-          <p className="py-6 text-base text-slate-700">Pehla check-in band ho chuka hai, isliye code chhupa diya gaya hai. Late students ke liye &quot;Late +5 min&quot; dabaiye, ya beech mein Re-ping chalaiye.</p>
+          <p className="py-6 text-base text-slate-700">The first check-in has closed, so the code is hidden. Press &quot;Late +5 min&quot; for late students, or run a re-ping during the class.</p>
         ) : isCode ? (
           <p className="select-all font-mono text-6xl font-bold tracking-[0.25em] text-slate-900 sm:text-7xl">{d.code}</p>
         ) : (
@@ -103,7 +103,7 @@ function DisplayPanel({ sessionId }: { sessionId: string }) {
           {isCode ? <p className="select-none font-mono text-[20vw] font-bold leading-none tracking-[0.12em] text-slate-900">{d.code}</p>
             : img && <img src={img} alt="Attendance QR" className="max-h-[75vmin] max-w-[75vmin]" />}
           <div className="mt-6 h-2 w-3/4 max-w-xl overflow-hidden rounded-full bg-slate-100"><div className="h-full bg-portal transition-all duration-300" style={{ width: `${Math.min(100, (left / d.intervalSec) * 100)}%` }} /></div>
-          <p className="mt-3 text-lg text-slate-600">{isCode ? "Apne phone mein ye code daaliye" : "Apne phone se QR scan kijiye"}</p>
+          <p className="mt-3 text-lg text-slate-600">{isCode ? "Enter this code on your phone" : "Scan this QR with your phone"}</p>
         </div>
       )}
     </>
@@ -201,7 +201,7 @@ export default function TeacherAttendxPage() {
 
   async function close() {
     if (!sessionId) return;
-    if (!window.confirm("Attendance band karein? Iske baad naye scan nahi liye jayenge.")) return;
+    if (!window.confirm("Close attendance? New scans will not be accepted after this.")) return;
     setBusy(true); setError("");
     try {
       setPingsRun(live?.checks.filter((c) => c.kind === "PING").length ?? 0);
@@ -217,7 +217,7 @@ export default function TeacherAttendxPage() {
     setError(""); setNotice("");
     try {
       await api.post(`/attendx/sessions/${sessionId}/extend`, { minutes: 5 });
-      setNotice("Late aane wale students ke liye 5 minute aur khule hain.");
+      setNotice("Open for 5 more minutes for late students.");
     } catch (e) { setError(msg(e)); }
   }
 
@@ -226,14 +226,14 @@ export default function TeacherAttendxPage() {
     setBusy(true); setError(""); setNotice("");
     try {
       const r = await api.post<{ confirmed: number; stillInReview: number }>(`/attendx/sessions/${sessionId}/confirm`);
-      setNotice(`${r.confirmed} confirm hue. ${r.stillInReview} abhi aapke review mein hain.`);
+      setNotice(`${r.confirmed} confirmed. ${r.stillInReview} still need your review.`);
       setResults(await api.get<ResultRow[]>(`/attendx/sessions/${sessionId}/results`));
     } catch (e) { setError(msg(e)); } finally { setBusy(false); }
   }
 
   async function decide(studentId: string, status: "PRESENT" | "ABSENT" | "LATE" | "LEAVE") {
     if (!sessionId) return;
-    const reason = window.prompt("Kaaran likhiye (zaroori hai, audit log mein jata hai):", status === "PRESENT" ? "Teacher ne class mein dekha" : "");
+    const reason = window.prompt("Enter a reason (required, saved in the audit log):", status === "PRESENT" ? "Seen in class by the teacher" : "");
     if (!reason || reason.trim().length < 3) return;
     setError("");
     try {
@@ -259,24 +259,24 @@ export default function TeacherAttendxPage() {
         {!sessionId && (
           <div className={card}>
             {assignments === null ? <Loader2 className="h-5 w-5 animate-spin text-portal" /> : assignments.length === 0 ? (
-              <p className="text-slate-600">Aapko koi class assign nahi hui hai. Admin se assign karwaiye.</p>
+              <p className="text-slate-600">No class is assigned to you yet. Ask the admin to assign one.</p>
             ) : (
               <>
-                <label className="mb-1 block text-sm font-medium text-slate-700">Class aur subject</label>
+                <label className="mb-1 block text-sm font-medium text-slate-700">Class and subject</label>
                 <select className={field} value={asgId} onChange={(e) => setAsgId(e.target.value)}>
                   {assignments.map((a) => <option key={a.id} value={a.id}>{label(a)}</option>)}
                 </select>
-                <label className="mb-1 mt-4 block text-sm font-medium text-slate-700">Check-in ka tareeka</label>
+                <label className="mb-1 mt-4 block text-sm font-medium text-slate-700">Check-in method</label>
                 <div className="grid grid-cols-2 gap-2">
                   {([["CODE", "Code (seat se)"], ["QR", "QR (projector)"]] as const).map(([m, l]) => (
                     <button key={m} type="button" onClick={() => setMode(m)} className={`rounded-surface border px-3 py-2.5 text-sm font-semibold ${mode === m ? "border-portal bg-blue-50 text-portal" : "border-slate-300 text-slate-700"}`}>{l}</button>
                   ))}
                 </div>
-                <p className="mt-2 text-xs text-slate-500">{mode === "CODE" ? "Recommended: students apni seat se board/projector ka code type karte hain. Teacher ke paas bheed nahi lagti." : "Sirf tab chuniye jab bada projector/TV ho. Chhote phone screen par sab paas aayenge."}</p>
+                <p className="mt-2 text-xs text-slate-500">{mode === "CODE" ? "Recommended: students type the code from the board or projector at their seats, so there is no crowd around the teacher." : "Choose this only when you have a large projector or TV. On a small phone screen everyone has to crowd around."}</p>
                 <button className={`${btn} mt-4 w-full`} disabled={busy || !asg} onClick={start}>
                   {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Radio className="h-5 w-5" />} START ATTENDANCE
                 </button>
-                <p className="mt-3 text-xs text-slate-500">Sirf wahi students gine jayenge jinka phone office mein link ho chuka hai.</p>
+                <p className="mt-3 text-xs text-slate-500">Only students whose phone is already linked at the office are counted.</p>
               </>
             )}
           </div>
@@ -288,8 +288,8 @@ export default function TeacherAttendxPage() {
             <DisplayPanel sessionId={sessionId} />
             {(live?.pingsPending ?? 0) > 0 && (
               <button onClick={() => launch("PING")} disabled={busy} className="w-full animate-pulse rounded-surface border-2 border-amber-400 bg-amber-50 p-4 text-left">
-                <p className="font-semibold text-amber-900">Ab Re-ping chalane ka waqt hai</p>
-                <p className="text-sm text-amber-800">Beech mein nikal jaane wale students isi se pakde jaate hain. Yahan dabaiye, code board par dikhaiye.</p>
+                <p className="font-semibold text-amber-900">Time to run a re-ping</p>
+                <p className="text-sm text-amber-800">This catches students who leave after scanning. Press it here, then show the code on the board.</p>
               </button>
             )}
             <div className={`${card} flex items-center justify-between`}>
@@ -301,7 +301,7 @@ export default function TeacherAttendxPage() {
             </div>
             {challenge && (
               <div className="rounded-surface border-2 border-portal bg-blue-50 p-5 text-center">
-                <p className="text-sm font-medium text-blue-900">{challenge.kind === "CODE" ? "Room code" : "Re-ping code"}: class ko ye dikhaiye (board ya projector)</p>
+                <p className="text-sm font-medium text-blue-900">{challenge.kind === "CODE" ? "Room code" : "Re-ping code"}: show this to the class (board or projector)</p>
                 <p className="my-2 select-all font-mono text-6xl font-bold tracking-[0.3em] text-blue-900">{challenge.code}</p>
                 <p className="text-sm text-blue-800">Bacha hua time: <Countdown until={challenge.closesAt} /></p>
               </div>
@@ -310,7 +310,7 @@ export default function TeacherAttendxPage() {
               <button className={btn} disabled={busy} onClick={() => launch("CODE")}><ShieldQuestion className="h-5 w-5" /> Room code</button>
               <button className={btnGhost} disabled={busy} onClick={() => launch("PING")}>Re-ping</button>
             </div>
-            <p className="text-xs text-slate-500">Class ke beech mein 2-3 baar re-ping chalaiye. Jo student scan ke baad nikal gaya, wo review mein aayega.</p>
+            <p className="text-xs text-slate-500">Run a re-ping 2 or 3 times during the class. A student who leaves after scanning will show up for review.</p>
             <button className={`${btn} w-full bg-red-600 hover:bg-red-700`} disabled={busy} onClick={close}><Square className="h-4 w-4" /> Close attendance</button>
             {live && (
               <div className={card}>
@@ -332,18 +332,18 @@ export default function TeacherAttendxPage() {
         {sessionId && closed && results && (
           <>
             <div className={card}>
-              <p className="font-semibold text-slate-900">Result: aapka faisla final hai</p>
-              <p className="mt-1 text-sm text-slate-600">System sirf suggest karta hai. REVIEW wale students ko khud dekhkar Present ya Absent chuniye.</p>
-              <button className={`${btn} mt-3 w-full`} disabled={busy} onClick={confirmAll}>Present/Absent suggestions confirm karein</button>
-              {reviewLeft > 0 && <p className="mt-2 text-sm text-amber-700">{reviewLeft} student(s) ka review baaki hai.</p>}
+              <p className="font-semibold text-slate-900">Result: your decision is final</p>
+              <p className="mt-1 text-sm text-slate-600">The system only suggests. For students marked REVIEW, check them yourself and choose Present or Absent.</p>
+              <button className={`${btn} mt-3 w-full`} disabled={busy} onClick={confirmAll}>Confirm Present/Absent suggestions</button>
+              {reviewLeft > 0 && <p className="mt-2 text-sm text-amber-700">{reviewLeft} student(s) still need review.</p>}
             </div>
             {pingsRun === 0 && (
-              <div className="rounded-surface border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Is session mein ek bhi re-ping nahi hua, isliye jo student scan ke baad beech mein nikal gaye wo system se pakde nahi gaye. Agli baar 2 re-ping chalaiye.</div>
+              <div className="rounded-surface border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">No re-ping was run in this session, so students who left after scanning were not caught. Run 2 re-pings next time.</div>
             )}
             {pairs.length > 0 && (
               <div className={card}>
-                <p className="font-semibold text-slate-900">Spot-check ke liye (sirf andaza)</p>
-                <p className="mb-2 text-xs text-slate-500">Ye students pichhli classes mein aksar ek ke turant baad attendance lagate hain. Paas baithne wale dost bhi aisa karte hain, isliye ise saboot na maaniye. Bas class mein naam bolkar dekh lijiye.</p>
+                <p className="font-semibold text-slate-900">For a spot check (estimate only)</p>
+                <p className="mb-2 text-xs text-slate-500">These students often check in right after the same classmate in earlier classes. Friends sitting together also do this, so do not treat it as proof. Just call their names in class to confirm.</p>
                 <ul className="space-y-1 text-sm text-slate-800">
                   {pairs.slice(0, 6).map((p) => <li key={p.follower.id + p.leader.id}>{p.follower.name} aksar {p.leader.name} ke baad ({p.sessions} baar)</li>)}
                 </ul>
@@ -371,7 +371,7 @@ export default function TeacherAttendxPage() {
                 ))}
               </ul>
             </div>
-            <button className={btnGhost} onClick={() => { setSessionId(null); setResults(null); setPairs([]); setNotice(""); }}>Nayi attendance shuru karein</button>
+            <button className={btnGhost} onClick={() => { setSessionId(null); setResults(null); setPairs([]); setNotice(""); }}>Start new attendance</button>
           </>
         )}
       </div>
