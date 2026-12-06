@@ -47,7 +47,7 @@ export default function AdminStoreOrdersPage() {
         <h1 className="font-display text-2xl font-extrabold text-navy">Orders</h1>
       </div>
 
-      <div className="p-8">
+      <div className="p-4 sm:p-8">
         <div className="mb-4">
           <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-control border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic">
             <option value="">All Statuses</option>

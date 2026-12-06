@@ -222,7 +222,7 @@ export default function AdminAdmissionsPage() {
         <p className="mt-1 text-sm text-neutral-500">Enquiries submitted through the public-site &ldquo;Apply Now&rdquo; form appear here automatically.</p>
       </div>
 
-      <div className="p-8">
+      <div className="p-4 sm:p-8">
         <div className="mb-4">
           <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm">
             <option value="">All statuses</option>

@@ -372,7 +372,7 @@ export default function AdminFeesPage() {
         <h1 className="font-display text-2xl font-extrabold text-navy">Fee Structure</h1>
       </div>
 
-      <div className="p-8">
+      <div className="p-4 sm:p-8">
         {notice && <p className="mb-4 rounded-control bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700">{notice}</p>}
 
         <div className="mb-4 flex items-center justify-between gap-3">

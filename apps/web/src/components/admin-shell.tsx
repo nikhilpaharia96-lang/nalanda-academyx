@@ -15,20 +15,6 @@ function isGroupActive(group: AdminNavGroup, pathname: string): boolean {
 
 const BOTTOM_TAB_LABELS = ["Dashboard", "Students", "Fees & Payments", "Attendance"];
 
-/** Title for the top bar: the nav leaf (or group) whose href best matches the current path. */
-function titleForPath(groups: AdminNavGroup[], pathname: string): string {
-  let best: { label: string; len: number } | null = null;
-  const consider = (href: string | undefined, label: string) => {
-    if (!href) return;
-    if ((pathname === href || pathname.startsWith(href + "/")) && (!best || href.length > best.len)) best = { label, len: href.length };
-  };
-  for (const g of groups) {
-    consider(g.href, g.label);
-    for (const c of g.children ?? []) consider(c.href, c.label);
-  }
-  return (best as { label: string } | null)?.label ?? "Admin Portal";
-}
-
 function initials(email: string) {
   return (email.split("@")[0].split(/[._-]/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("") || "A");
 }
@@ -71,6 +57,28 @@ function NavLink({
   );
 }
 
+const SECTIONS: { title: string | null; labels: string[] }[] = [
+  { title: null, labels: ["Dashboard"] },
+  { title: "People", labels: ["Students", "Teachers", "Parents", "Staff Logins"] },
+  { title: "Every day", labels: ["Attendance", "AttendX Phone Link", "Timetable", "Homework", "Leave Requests"] },
+  { title: "Academics", labels: ["Classes & Departments", "Exams & Results", "Promotions", "Library", "Certificates"] },
+  { title: "Money", labels: ["Fees & Payments", "Payroll", "School Store"] },
+  { title: "Campus", labels: ["Transport", "Hostel", "Events", "Notices", "Documents"] },
+  { title: "School", labels: ["Reports", "Website Content", "Faculty (Website)", "Settings"] },
+];
+
+function sectionize(groups: AdminNavGroup[]) {
+  const used = new Set<string>();
+  const out = SECTIONS.map((s) => {
+    const items = s.labels.map((l) => groups.find((g) => g.label === l)).filter((g): g is AdminNavGroup => !!g);
+    items.forEach((g) => used.add(g.label));
+    return { title: s.title, items };
+  }).filter((s) => s.items.length > 0);
+  const rest = groups.filter((g) => !used.has(g.label));
+  if (rest.length) out.push({ title: "More", items: rest });
+  return out;
+}
+
 function AdminNav({ onNavigate, groups }: { onNavigate?: () => void; groups: AdminNavGroup[] }) {
   const pathname = usePathname();
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
@@ -84,8 +92,11 @@ function AdminNav({ onNavigate, groups }: { onNavigate?: () => void; groups: Adm
   const toggleGroup = (label: string) => setOpenGroups((prev) => ({ ...prev, [label]: !prev[label] }));
 
   return (
-    <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Admin navigation">
-      {groups.map((group) => {
+    <nav className="flex-1 overflow-y-auto px-3 pb-4 pt-3" aria-label="Admin navigation">
+      {sectionize(groups).map((section) => (
+        <div key={section.title ?? "top"} className="space-y-1">
+          {section.title && <p className="px-3 pb-1 pt-5 text-xs font-semibold text-blue-200/55">{section.title}</p>}
+          {section.items.map((group) => {
         const Icon = group.icon;
         const active = isGroupActive(group, pathname);
 
@@ -141,7 +152,9 @@ function AdminNav({ onNavigate, groups }: { onNavigate?: () => void; groups: Adm
             )}
           </div>
         );
-      })}
+          })}
+        </div>
+      ))}
     </nav>
   );
 }
@@ -210,7 +223,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }
 
   const groups = navForRole(user.role);
-  const pageTitle = titleForPath(groups, pathname);
   const tabs = BOTTOM_TAB_LABELS.map((label) => groups.find((g) => g.label === label))
     .filter((g): g is AdminNavGroup => !!g)
     .map((g) => ({ label: g.label === "Fees & Payments" ? "Fees" : g.label, icon: g.icon, href: g.href ?? g.children![0].href, group: g }));
@@ -224,13 +236,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar */}
-        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 shadow-sm">
+        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-rule bg-white px-4 py-3 md:justify-end md:py-2">
           <button onClick={() => setMobileOpen(true)} aria-label="Open menu" className="rounded-lg p-1.5 text-portal-dark hover:bg-slate-100 md:hidden">
             <Menu className="h-6 w-6" />
           </button>
           <div className="min-w-0 flex-1">
-            <p className="hidden text-xs font-medium text-slate-500 md:block">{user.role === "ACCOUNTANT" ? "Accounts Portal" : "Admin Portal"}</p>
-            <h2 className="truncate font-display text-lg font-bold text-portal-dark sm:text-xl">{pageTitle}</h2>
+            <h2 className="truncate font-display text-lg font-extrabold text-portal-dark md:hidden">Nalanda Cloud</h2>
           </div>
           <span title={user.email} className="flex h-10 w-10 items-center justify-center rounded-full bg-portal text-sm font-bold text-white ring-2 ring-portal-soft">
             {initials(user.email)}

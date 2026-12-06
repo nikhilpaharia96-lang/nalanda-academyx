@@ -67,7 +67,7 @@ export default function FeeReportsPage() {
         <h1 className="font-display text-2xl font-extrabold text-navy">Fee Reports</h1>
       </div>
 
-      <div className="p-8">
+      <div className="p-4 sm:p-8">
         <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3">
           <select value={academicYearId} onChange={(e) => setAcademicYearId(e.target.value)} className="rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm">
             <option value="">All academic years</option>

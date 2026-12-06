@@ -44,7 +44,7 @@ export default function AdminStoreSettingsPage() {
   if (!settings) {
     return (
       <AdminShell>
-        <div className="p-8 text-sm text-neutral-500">Loading…</div>
+        <div className="p-4 sm:p-8 text-sm text-neutral-500">Loading…</div>
       </AdminShell>
     );
   }

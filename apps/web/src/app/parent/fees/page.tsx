@@ -93,7 +93,7 @@ export default function ParentFeesPage() {
         <h1 className="font-display text-2xl font-extrabold text-navy">Fees &amp; Payments</h1>
       </div>
 
-      <div className="space-y-8 p-6 sm:p-8">
+      <div className="space-y-6 p-4 sm:p-8">
         <ChildSwitcher />
 
         {message && (

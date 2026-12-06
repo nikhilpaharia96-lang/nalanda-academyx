@@ -100,9 +100,9 @@ export default function AdminStudentsPage() {
         </div>
       </div>
 
-      <div className="p-8">
+      <div className="p-4 sm:p-8">
         <div className="mb-4 flex items-center gap-3">
-          <div className="relative w-72">
+          <div className="relative w-full sm:w-80">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
             <input
               value={search}
@@ -113,7 +113,46 @@ export default function AdminStudentsPage() {
           </div>
         </div>
 
-        <div className="overflow-x-auto rounded-control border border-rule bg-white shadow-sm">
+        {/* Phones: one card per student instead of a wide table */}
+        <div className="md:hidden">
+          {loading && (
+            <p role="status" className="flex items-center justify-center gap-2 py-10 text-sm text-neutral-500">
+              <Loader2 className="h-4 w-4 animate-spin" /> Loading students…
+            </p>
+          )}
+          {!loading && error && <p role="alert" className="rounded-control bg-absent-soft px-4 py-3 text-sm text-absent">{error}</p>}
+          {!loading && !error && result?.data.length === 0 && <p className="py-10 text-center text-sm text-neutral-500">No students found.</p>}
+          <ul className="space-y-3">
+            {!loading &&
+              !error &&
+              result?.data.map((s) => (
+                <li key={s.id} className="rounded-surface border border-rule bg-white p-4 shadow-surface">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate text-base font-bold text-navy">{s.name}</p>
+                      <p className="mt-0.5 text-sm text-neutral-500">
+                        Roll {s.rollNumber} · {s.studentId}
+                      </p>
+                    </div>
+                    <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${s.status === "ACTIVE" ? "bg-present-soft text-present" : "bg-neutral-100 text-neutral-600"}`}>
+                      {s.status.toLowerCase()}
+                    </span>
+                  </div>
+                  <div className="mt-3 flex gap-2">
+                    <button onClick={() => handleReset(s)} disabled={busyId === s.id} className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-control border border-rule text-sm font-semibold text-navy disabled:opacity-50">
+                      <KeyRound className="h-4 w-4" /> Reset password
+                    </button>
+                    <button onClick={() => handleToggleStatus(s)} disabled={busyId === s.id} className="flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-control border border-rule text-sm font-semibold text-navy disabled:opacity-50">
+                      {s.status === "ACTIVE" ? <Ban className="h-4 w-4" /> : <CheckCircle className="h-4 w-4" />}
+                      {s.status === "ACTIVE" ? "Deactivate" : "Activate"}
+                    </button>
+                  </div>
+                </li>
+              ))}
+          </ul>
+        </div>
+
+        <div className="hidden overflow-x-auto rounded-surface border border-rule bg-white shadow-surface md:block">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="border-b border-rule bg-neutral-50 text-xs text-neutral-500">
               <tr>
@@ -163,7 +202,7 @@ export default function AdminStudentsPage() {
                     <td className="px-5 py-3">
                       <span
                         className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                          s.status === "ACTIVE" ? "bg-emerald-50 text-emerald-700" : "bg-neutral-100 text-neutral-600"
+                          s.status === "ACTIVE" ? "bg-present-soft text-present" : "bg-neutral-100 text-neutral-600"
                         }`}
                       >
                         {s.status}

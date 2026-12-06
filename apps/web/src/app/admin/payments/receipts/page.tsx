@@ -88,7 +88,7 @@ export default function AdminReceiptsPage() {
         <h1 className="font-display text-2xl font-extrabold text-navy">Receipts</h1>
       </div>
 
-      <div className="p-8">
+      <div className="p-4 sm:p-8">
         <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-7">
           <div className="relative col-span-2">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />

@@ -30,7 +30,7 @@ export default function TeacherPayslipsPage() {
       <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
         <h1 className="font-display text-2xl font-extrabold text-navy">Payslips</h1>
       </div>
-      <div className="space-y-6 p-6 sm:p-8">
+      <div className="space-y-6 p-4 sm:p-8">
         {error && <ErrorBox message={error} />}
         <section>
           <p className="mb-2 text-sm font-semibold text-navy">Your payslips</p>

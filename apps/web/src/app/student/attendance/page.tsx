@@ -39,18 +39,31 @@ export default function StudentAttendancePage() {
       </div>
 
       <div className="p-4 sm:p-8">
-        <div className="mb-6 flex flex-wrap items-center gap-4">
+        <div className="mb-4 flex flex-wrap items-center gap-4">
           <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="rounded-control border border-neutral-300 px-3 py-2 text-sm" />
-          {data && (
-            <div className="flex gap-4 text-sm">
-              <span className="font-semibold text-navy">{data.summary.percentage != null ? `${data.summary.percentage}%` : "—"} this month</span>
-              <span className="text-emerald-700">{data.summary.present} present</span>
-              <span className="text-red-700">{data.summary.absent} absent</span>
-              <span className="text-amber-700">{data.summary.late} late</span>
-              <span className="text-neutral-500">{data.summary.leave} leave</span>
-            </div>
-          )}
         </div>
+
+        {data && (
+          <div className="mb-5">
+            <p className="mb-3 text-sm text-slate-600">
+              <span className="font-display text-3xl font-extrabold text-navy">{data.summary.percentage != null ? `${data.summary.percentage}%` : "—"}</span>{" "}
+              attendance this month
+            </p>
+            <dl className="grid grid-cols-4 gap-2 text-center">
+              {[
+                ["Present", data.summary.present, "bg-present-soft text-present"],
+                ["Absent", data.summary.absent, "bg-absent-soft text-absent"],
+                ["Late", data.summary.late, "bg-late-soft text-late"],
+                ["Leave", data.summary.leave, "bg-neutral-100 text-neutral-600"],
+              ].map(([label, value, tone]) => (
+                <div key={label as string} className={`rounded-control px-2 py-2.5 ${tone}`}>
+                  <dd className="text-xl font-extrabold">{value}</dd>
+                  <dt className="text-xs font-semibold">{label}</dt>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
 
         {!data && (
           <div className="flex items-center gap-2 text-neutral-500">
@@ -60,7 +73,7 @@ export default function StudentAttendancePage() {
 
         {data && data.records.length === 0 && <p className="text-sm text-neutral-500">No attendance records for this month.</p>}
 
-        <div className="overflow-hidden rounded-control border border-rule bg-white shadow-sm">
+        <div className={`overflow-hidden rounded-surface border border-rule bg-white shadow-surface ${data && data.records.length === 0 ? "hidden" : ""}`}>
           <table className="w-full text-left text-sm">
             <thead className="border-b border-rule bg-neutral-50 text-xs text-neutral-500">
               <tr>
