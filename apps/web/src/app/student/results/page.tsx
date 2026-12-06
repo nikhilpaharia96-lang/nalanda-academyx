@@ -42,12 +42,11 @@ export default function StudentResultsPage() {
 
   return (
     <StudentShell navItems={STUDENT_NAV} loginPath="/student/login" allowedRoles={["STUDENT"]} portalLabel="Student Portal">
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-6 py-6 sm:px-8">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">Student Portal</p>
-        <h1 className="font-display text-2xl font-bold text-navy">Results</h1>
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
+        <h1 className="font-display text-2xl font-extrabold text-navy">Results</h1>
       </div>
 
-      <div className="p-6 sm:p-8">
+      <div className="p-4 sm:p-8">
         <h2 className="mb-3 font-display text-lg font-semibold text-navy">My Examinations</h2>
 
         {!exams && (
@@ -57,7 +56,7 @@ export default function StudentResultsPage() {
         )}
 
         {exams && exams.length === 0 && (
-          <p className="mb-8 rounded-lg border border-neutral-200 bg-white p-6 text-sm text-neutral-500">
+          <p className="mb-8 rounded-control border border-rule bg-white p-6 text-sm text-neutral-500">
             No published examination results are available yet. Check back once your school publishes a result.
           </p>
         )}
@@ -66,13 +65,13 @@ export default function StudentResultsPage() {
           <div className="mb-10 space-y-6">
             {[...examsByYear.entries()].map(([year, yearExams]) => (
               <div key={year}>
-                <p className="mb-2 font-mono text-xs uppercase tracking-widest text-neutral-400">{year}</p>
+                <p className="mb-2 font-mono text-xs text-neutral-400">{year}</p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {yearExams.map((exam) => (
                     <Link
                       key={exam.id}
                       href={`/student/results/${exam.id}`}
-                      className="flex items-center justify-between rounded-lg border border-neutral-200 bg-white p-4 shadow-sm transition hover:border-academic hover:shadow-md"
+                      className="flex items-center justify-between rounded-control border border-rule bg-white p-4 shadow-sm transition hover:border-academic hover:shadow-md"
                     >
                       <div className="flex items-center gap-3">
                         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-academic/10">
@@ -99,14 +98,14 @@ export default function StudentResultsPage() {
           </div>
         )}
         {legacyResults && legacyResults.length === 0 && (
-          <p className="rounded-lg border border-neutral-200 bg-white p-6 text-sm text-neutral-500">Nothing to show here yet.</p>
+          <p className="rounded-control border border-rule bg-white p-6 text-sm text-neutral-500">Nothing to show here yet.</p>
         )}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {legacyResults?.map((r) => (
-            <div key={r.id} className="rounded-lg border border-neutral-200 bg-white p-5 shadow-sm">
+            <div key={r.id} className="rounded-control border border-rule bg-white p-5 shadow-sm">
               <div className="mb-2 flex items-center gap-2 text-gold-dark">
                 <Award className="h-4 w-4" />
-                {r.achievement && <span className="text-xs font-medium uppercase tracking-wide">{r.achievement}</span>}
+                {r.achievement && <span className="text-xs font-semibold">{r.achievement}</span>}
               </div>
               <p className="font-display text-3xl font-bold text-navy">{r.percentage}%</p>
               {r.grade && <p className="mt-1 text-sm text-neutral-500">Grade: {r.grade}</p>}

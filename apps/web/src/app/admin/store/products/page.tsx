@@ -61,12 +61,11 @@ export default function AdminStoreProductsPage() {
 
   return (
     <AdminShell>
-      <div className="ledger-bg flex items-center justify-between border-b border-neutral-200 bg-white px-8 py-6">
+      <div className="flex items-center justify-between border-b border-rule bg-white px-4 py-4 sm:px-8">
         <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-academic">School Store</p>
-          <h1 className="font-display text-2xl font-bold text-navy">Products</h1>
+          <h1 className="font-display text-2xl font-extrabold text-navy">Products</h1>
         </div>
-        <Link href="/admin/store/products/new" className="flex items-center gap-1.5 rounded-md bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy/90">
+        <Link href="/admin/store/products/new" className="flex items-center gap-1.5 rounded-control bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy/90">
           <Plus className="h-4 w-4" /> Add Product
         </Link>
       </div>
@@ -75,9 +74,9 @@ export default function AdminStoreProductsPage() {
         <div className="mb-4 flex flex-wrap gap-3">
           <div className="relative">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-neutral-400" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name or SKU" className="rounded-md border border-neutral-300 py-2 pl-9 pr-3 text-sm outline-none focus:border-academic" />
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search by name or SKU" className="rounded-control border border-neutral-300 py-2 pl-9 pr-3 text-sm outline-none focus:border-academic" />
           </div>
-          <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic">
+          <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="rounded-control border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic">
             <option value="">All Categories</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
@@ -85,7 +84,7 @@ export default function AdminStoreProductsPage() {
               </option>
             ))}
           </select>
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic">
+          <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-control border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic">
             <option value="">All Statuses</option>
             <option value="ACTIVE">Active</option>
             <option value="INACTIVE">Inactive</option>
@@ -93,7 +92,7 @@ export default function AdminStoreProductsPage() {
           </select>
         </div>
 
-        <div className="overflow-hidden rounded-lg border border-neutral-200 bg-white">
+        <div className="overflow-hidden rounded-control border border-rule bg-white">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-neutral-100 text-left text-xs uppercase text-neutral-500">

@@ -78,15 +78,14 @@ export default function AdminPaymentsPage() {
 
   return (
     <AdminShell>
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-8 py-6">
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
         <div className="flex items-center justify-between">
           <div>
-            <p className="font-mono text-xs uppercase tracking-widest text-academic">Fees & Payments</p>
-            <h1 className="font-display text-2xl font-bold text-navy">Payments</h1>
+            <h1 className="font-display text-2xl font-extrabold text-navy">Payments</h1>
           </div>
           <Link
             href="/admin/payments/receive"
-            className="flex items-center gap-1.5 rounded-md bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy/90"
+            className="flex items-center gap-1.5 rounded-control bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy/90"
           >
             <Wallet className="h-4 w-4" /> Receive Payment
           </Link>
@@ -101,10 +100,10 @@ export default function AdminPaymentsPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search student…"
-              className="w-full rounded-md border border-neutral-300 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-academic"
+              className="w-full rounded-control border border-neutral-300 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-academic"
             />
           </div>
-          <select value={classId} onChange={(e) => setClassId(e.target.value)} className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm">
+          <select value={classId} onChange={(e) => setClassId(e.target.value)} className="rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm">
             <option value="">All classes</option>
             {classes.map((c) => (
               <option key={c.id} value={c.id}>
@@ -112,7 +111,7 @@ export default function AdminPaymentsPage() {
               </option>
             ))}
           </select>
-          <select value={sectionId} onChange={(e) => setSectionId(e.target.value)} disabled={!classId} className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm disabled:bg-neutral-100">
+          <select value={sectionId} onChange={(e) => setSectionId(e.target.value)} disabled={!classId} className="rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm disabled:bg-neutral-100">
             <option value="">All sections</option>
             {sections.map((s) => (
               <option key={s.id} value={s.id}>
@@ -120,7 +119,7 @@ export default function AdminPaymentsPage() {
               </option>
             ))}
           </select>
-          <select value={feeType} onChange={(e) => setFeeType(e.target.value)} className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm">
+          <select value={feeType} onChange={(e) => setFeeType(e.target.value)} className="rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm">
             <option value="">All fee types</option>
             {FEE_TYPES.map((t) => (
               <option key={t} value={t}>
@@ -128,7 +127,7 @@ export default function AdminPaymentsPage() {
               </option>
             ))}
           </select>
-          <select value={method} onChange={(e) => setMethod(e.target.value)} className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm">
+          <select value={method} onChange={(e) => setMethod(e.target.value)} className="rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm">
             <option value="">All methods</option>
             <option value="RAZORPAY">Razorpay / Online</option>
             {OFFLINE_METHODS.map((m) => (
@@ -137,7 +136,7 @@ export default function AdminPaymentsPage() {
               </option>
             ))}
           </select>
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm">
+          <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm">
             <option value="">All statuses</option>
             {["PAID", "PENDING", "PROCESSING", "FAILED", "CANCELLED"].map((s) => (
               <option key={s} value={s}>
@@ -148,14 +147,14 @@ export default function AdminPaymentsPage() {
         </div>
         <div className="mb-4 flex items-center gap-2 text-sm text-neutral-500">
           From
-          <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="rounded-md border border-neutral-300 px-2 py-1.5 text-sm" />
+          <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="rounded-control border border-neutral-300 px-2 py-1.5 text-sm" />
           To
-          <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="rounded-md border border-neutral-300 px-2 py-1.5 text-sm" />
+          <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="rounded-control border border-neutral-300 px-2 py-1.5 text-sm" />
         </div>
 
-        <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-control border border-rule bg-white shadow-sm">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
+            <thead className="border-b border-rule bg-neutral-50 text-xs text-neutral-500">
               <tr>
                 <th className="px-5 py-3 font-medium">Student</th>
                 <th className="px-5 py-3 font-medium">Class</th>

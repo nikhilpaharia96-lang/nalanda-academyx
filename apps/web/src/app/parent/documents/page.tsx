@@ -22,12 +22,11 @@ export default function ParentDocumentsPage() {
 
   return (
     <PortalShell navItems={PARENT_NAV} loginPath="/parent/login" allowedRoles={["PARENT"]} portalLabel="Parent Portal">
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-6 py-6 sm:px-8">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">Parent Portal</p>
-        <h1 className="font-display text-2xl font-bold text-navy">Documents</h1>
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
+        <h1 className="font-display text-2xl font-extrabold text-navy">Documents</h1>
       </div>
 
-      <div className="p-6 sm:p-8">
+      <div className="p-4 sm:p-8">
         <ChildSwitcher />
 
         {selectedChildId && !documents && (
@@ -35,10 +34,10 @@ export default function ParentDocumentsPage() {
             <Loader2 className="h-4 w-4 animate-spin" /> Loading…
           </div>
         )}
-        {documents && documents.length === 0 && <p className="rounded-lg border border-neutral-200 bg-white p-6 text-sm text-neutral-500">No documents shared for this child yet.</p>}
+        {documents && documents.length === 0 && <p className="rounded-control border border-rule bg-white p-6 text-sm text-neutral-500">No documents shared for this child yet.</p>}
         <div className="space-y-2">
           {documents?.map((d) => (
-            <a key={d.id} href={d.fileUrl} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-lg border border-neutral-200 bg-white p-4 shadow-sm transition hover:border-academic">
+            <a key={d.id} href={d.fileUrl} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-control border border-rule bg-white p-4 shadow-sm transition hover:border-academic">
               <FileText className="h-5 w-5 text-academic" />
               <div className="flex-1">
                 <p className="text-sm font-medium text-navy">{d.name}</p>

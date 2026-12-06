@@ -136,10 +136,9 @@ export default function AdminExamsPage() {
 
   return (
     <AdminShell>
-      <div className="ledger-bg flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 bg-white px-6 py-6 md:px-8">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule bg-white px-4 py-4 md:px-8">
         <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-academic">Admin Portal</p>
-          <h1 className="font-display text-2xl font-bold text-navy">Exams &amp; Results</h1>
+          <h1 className="font-display text-2xl font-extrabold text-navy">Exams &amp; Results</h1>
         </div>
         <div className="flex gap-2">
           <button
@@ -147,7 +146,7 @@ export default function AdminExamsPage() {
               setShowManage("subjects");
               setManageError(null);
             }}
-            className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-navy transition hover:bg-neutral-50"
+            className="inline-flex items-center gap-2 rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-navy transition hover:bg-neutral-50"
           >
             <ClipboardList className="h-4 w-4" /> Subjects
           </button>
@@ -156,13 +155,13 @@ export default function AdminExamsPage() {
               setShowManage("types");
               setManageError(null);
             }}
-            className="inline-flex items-center gap-2 rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-navy transition hover:bg-neutral-50"
+            className="inline-flex items-center gap-2 rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-navy transition hover:bg-neutral-50"
           >
             <Settings2 className="h-4 w-4" /> Exam Types
           </button>
           <button
             onClick={openCreate}
-            className="inline-flex items-center gap-2 rounded-md bg-academic px-4 py-2 text-sm font-medium text-white transition hover:bg-academic-light"
+            className="inline-flex items-center gap-2 rounded-control bg-academic px-4 py-2 text-sm font-medium text-white transition hover:bg-academic-light"
           >
             <Plus className="h-4 w-4" /> Create Exam
           </button>
@@ -171,7 +170,7 @@ export default function AdminExamsPage() {
 
       <div className="p-6 md:p-8">
         {/* Filters */}
-        <div className="mb-6 grid grid-cols-2 gap-3 rounded-lg border border-neutral-200 bg-white p-4 shadow-sm sm:grid-cols-3 lg:grid-cols-5">
+        <div className="mb-6 grid grid-cols-2 gap-3 rounded-control border border-rule bg-white p-4 shadow-sm sm:grid-cols-3 lg:grid-cols-5">
           <FilterSelect
             label="Academic Session"
             value={filters.academicYearId}
@@ -208,9 +207,9 @@ export default function AdminExamsPage() {
         </div>
 
         {/* Exam list */}
-        <div className="overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-control border border-rule bg-white shadow-sm">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
+            <thead className="border-b border-rule bg-neutral-50 text-xs text-neutral-500">
               <tr>
                 <th className="px-5 py-3 font-medium">Exam</th>
                 <th className="px-5 py-3 font-medium">Type</th>
@@ -316,13 +315,13 @@ export default function AdminExamsPage() {
             {createError && <p className="text-sm text-red-600">{createError}</p>}
 
             <div className="flex justify-end gap-2 pt-2">
-              <button onClick={() => setShowCreate(false)} className="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-50">
+              <button onClick={() => setShowCreate(false)} className="rounded-control border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-50">
                 Cancel
               </button>
               <button
                 onClick={submitCreate}
                 disabled={creating || !createForm.name || !createForm.examTypeId || !createForm.academicYearId || !createForm.classId || !createForm.startDate || !createForm.endDate}
-                className="rounded-md bg-academic px-4 py-2 text-sm font-medium text-white hover:bg-academic-light disabled:opacity-50"
+                className="rounded-control bg-academic px-4 py-2 text-sm font-medium text-white hover:bg-academic-light disabled:opacity-50"
               >
                 {creating ? "Creating…" : "Create Exam"}
               </button>
@@ -370,7 +369,7 @@ function ManageList({
 }) {
   return (
     <div className="space-y-3">
-      <ul className="max-h-60 divide-y divide-neutral-100 overflow-y-auto rounded-md border border-neutral-200">
+      <ul className="max-h-60 divide-y divide-neutral-100 overflow-y-auto rounded-control border border-rule">
         {items.map((i) => (
           <li key={i.id} className="flex items-center justify-between px-3 py-2 text-sm">
             <span className="text-navy">{i.name}</span>
@@ -385,9 +384,9 @@ function ManageList({
           onChange={(e) => onNewValueChange(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && onAdd()}
           placeholder={placeholder}
-          className="flex-1 rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic"
+          className="flex-1 rounded-control border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic"
         />
-        <button onClick={onAdd} className="rounded-md bg-academic px-4 py-2 text-sm font-medium text-white hover:bg-academic-light">
+        <button onClick={onAdd} className="rounded-control bg-academic px-4 py-2 text-sm font-medium text-white hover:bg-academic-light">
           Add
         </button>
       </div>
@@ -400,8 +399,8 @@ function ManageList({
 function FilterSelect({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) {
   return (
     <label className="block text-xs">
-      <span className="mb-1 block font-medium uppercase tracking-wide text-neutral-500">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full rounded-md border border-neutral-300 bg-white px-2 py-2 text-sm text-navy outline-none focus:border-academic">
+      <span className="mb-1 block font-semibold text-neutral-500">{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full rounded-control border border-neutral-300 bg-white px-2 py-2 text-sm text-navy outline-none focus:border-academic">
         <option value="">All</option>
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -429,7 +428,7 @@ function SelectField({
   return (
     <label className="block text-sm">
       <span className="mb-1 block font-medium text-neutral-600">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic">
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="w-full rounded-control border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic">
         <option value="">{allowEmpty ? "— None —" : "Select…"}</option>
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -450,7 +449,7 @@ function TextField({ label, value, onChange, placeholder, type = "text" }: { lab
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic"
+        className="w-full rounded-control border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic"
       />
     </label>
   );
@@ -460,7 +459,7 @@ function TextArea({ label, value, onChange }: { label: string; value: string; on
   return (
     <label className="block text-sm">
       <span className="mb-1 block font-medium text-neutral-600">{label}</span>
-      <textarea value={value} onChange={(e) => onChange(e.target.value)} rows={2} className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic" />
+      <textarea value={value} onChange={(e) => onChange(e.target.value)} rows={2} className="w-full rounded-control border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic" />
     </label>
   );
 }

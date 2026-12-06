@@ -48,7 +48,7 @@ export default function AdminParentsPage() {
         {error && <ErrorBox message={error} />}
         <div className="relative"><Search className="absolute left-3 top-2.5 h-4 w-4 text-neutral-400" /><input className={`${inputClass} pl-9`} placeholder="Search name, phone or email" value={q} onChange={(e) => setQ(e.target.value)} /></div>
         {!parents ? <Spinner /> : shown.length === 0 ? <Empty text="No parents found." /> : (
-          <div className="divide-y divide-neutral-100 rounded-lg border border-neutral-200 bg-white">
+          <div className="divide-y divide-neutral-100 rounded-control border border-rule bg-white">
             {shown.map((p) => (
               <button key={p.id} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-neutral-50" onClick={() => { setSelected(p); setChildren([]); setPick(null); setModalError(null); }}>
                 <div><p className="text-sm font-semibold text-navy">{p.name}</p><p className="text-xs text-neutral-500">{p.phone}{p.email ? ` · ${p.email}` : ""}</p></div>
@@ -64,7 +64,7 @@ export default function AdminParentsPage() {
           {created ? (
             <div className="space-y-3">
               <p className="text-sm text-emerald-700">Parent account created.</p>
-              <div className="rounded-md bg-neutral-50 p-3 text-sm"><p>Email: <b>{created.email}</b></p><p>Temporary password: <b className="font-mono">{created.password}</b></p></div>
+              <div className="rounded-control bg-neutral-50 p-3 text-sm"><p>Email: <b>{created.email}</b></p><p>Temporary password: <b className="font-mono">{created.password}</b></p></div>
               <p className="text-xs text-neutral-500">Share this with the parent now. It will not be shown again.</p>
               <button className={`${primaryBtn} w-full`} onClick={() => setAddOpen(false)}>Done</button>
             </div>
@@ -100,7 +100,7 @@ export default function AdminParentsPage() {
                 </div>
               ))}
             </div>
-            <div className="space-y-3 rounded-lg bg-neutral-50 p-3">
+            <div className="space-y-3 rounded-control bg-neutral-50 p-3">
               <p className="text-sm font-semibold text-navy">Link a student</p>
               <StudentPicker value={pick} onPick={setPick} />
               <Field label="Relationship"><select className={inputClass} value={relationship} onChange={(e) => setRelationship(e.target.value)}>{["FATHER", "MOTHER", "GUARDIAN", "OTHER"].map((r) => <option key={r}>{r}</option>)}</select></Field>

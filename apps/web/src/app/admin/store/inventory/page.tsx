@@ -62,13 +62,12 @@ export default function AdminStoreInventoryPage() {
 
   return (
     <AdminShell>
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-8 py-6">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">School Store</p>
-        <h1 className="font-display text-2xl font-bold text-navy">Inventory</h1>
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
+        <h1 className="font-display text-2xl font-extrabold text-navy">Inventory</h1>
       </div>
 
       <div className="p-8">
-        <div className="overflow-hidden rounded-lg border border-neutral-200 bg-white">
+        <div className="overflow-hidden rounded-control border border-rule bg-white">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-neutral-100 text-left text-xs uppercase text-neutral-500">
@@ -115,20 +114,20 @@ export default function AdminStoreInventoryPage() {
       {adjusting && (
         <Modal title={`Adjust Stock — ${adjusting.productName}${adjusting.variantLabel ? ` (${adjusting.variantLabel})` : ""}`} onClose={() => setAdjusting(null)}>
           <div className="space-y-3">
-            {error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+            {error && <p className="rounded-control bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
             <p className="text-xs text-neutral-500">Current stock: {adjusting.stockQuantity} • Available: {adjusting.available}</p>
             <div>
               <label className="mb-1 block text-xs font-medium text-neutral-600">Quantity change (use negative to remove/write-off)</label>
-              <input type="number" value={delta} onChange={(e) => setDelta(e.target.value)} placeholder="e.g. 50 or -5" className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic" />
+              <input type="number" value={delta} onChange={(e) => setDelta(e.target.value)} placeholder="e.g. 50 or -5" className="w-full rounded-control border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic" />
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium text-neutral-600">Note (optional)</label>
-              <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. New stock arrived" className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic" />
+              <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. New stock arrived" className="w-full rounded-control border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic" />
             </div>
             <button
               onClick={submitAdjust}
               disabled={!delta || saving}
-              className="flex w-full items-center justify-center gap-2 rounded-md bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy/90 disabled:bg-neutral-300"
+              className="flex w-full items-center justify-center gap-2 rounded-control bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy/90 disabled:bg-neutral-300"
             >
               {saving && <Loader2 className="h-4 w-4 animate-spin" />} Save Adjustment
             </button>

@@ -44,12 +44,12 @@ interface LowStockRow {
 
 function StatCard({ icon: Icon, label, value }: { icon: any; label: string; value: string | number }) {
   return (
-    <div className="rounded-lg border border-neutral-200 bg-white p-5">
+    <div className="rounded-control border border-rule bg-white p-5">
       <div className="mb-2 flex items-center justify-between">
-        <span className="font-mono text-xs uppercase tracking-wide text-neutral-500">{label}</span>
+        <span className="font-mono text-xs text-neutral-500">{label}</span>
         <Icon className="h-4 w-4 text-academic" />
       </div>
-      <p className="font-display text-2xl font-bold text-navy">{value}</p>
+      <p className="font-display text-2xl font-extrabold text-navy">{value}</p>
     </div>
   );
 }
@@ -69,9 +69,8 @@ export default function AdminStoreDashboardPage() {
 
   return (
     <AdminShell>
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-8 py-6">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">School Store</p>
-        <h1 className="font-display text-2xl font-bold text-navy">Store Dashboard</h1>
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
+        <h1 className="font-display text-2xl font-extrabold text-navy">Store Dashboard</h1>
       </div>
 
       <div className="space-y-6 p-8">
@@ -87,8 +86,8 @@ export default function AdminStoreDashboardPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <div className="rounded-lg border border-neutral-200 bg-white lg:col-span-2">
-            <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-3">
+          <div className="rounded-control border border-rule bg-white lg:col-span-2">
+            <div className="flex items-center justify-between border-b border-rule px-5 py-3">
               <h2 className="font-display text-sm font-bold text-navy">Recent Orders</h2>
               <Link href="/admin/store/orders" className="text-xs font-medium text-academic hover:underline">
                 View all
@@ -128,8 +127,8 @@ export default function AdminStoreDashboardPage() {
             </table>
           </div>
 
-          <div className="rounded-lg border border-neutral-200 bg-white">
-            <div className="border-b border-neutral-200 px-5 py-3">
+          <div className="rounded-control border border-rule bg-white">
+            <div className="border-b border-rule px-5 py-3">
               <h2 className="font-display text-sm font-bold text-navy">Top Selling Products</h2>
             </div>
             <ul className="divide-y divide-neutral-100">
@@ -147,8 +146,8 @@ export default function AdminStoreDashboardPage() {
           </div>
         </div>
 
-        <div className="rounded-lg border border-neutral-200 bg-white">
-          <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-3">
+        <div className="rounded-control border border-rule bg-white">
+          <div className="flex items-center justify-between border-b border-rule px-5 py-3">
             <h2 className="font-display text-sm font-bold text-navy">Low Stock Alerts</h2>
             <Link href="/admin/store/inventory" className="text-xs font-medium text-academic hover:underline">
               View inventory

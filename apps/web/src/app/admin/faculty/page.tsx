@@ -88,7 +88,7 @@ export default function AdminFacultyPage() {
         </p>
         {error && <ErrorBox message={error} />}
         {!rows && !error ? <Spinner /> : rows && rows.length === 0 ? <Empty text="No faculty added yet." /> : rows && (
-          <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
+          <div className="overflow-x-auto rounded-control border border-rule bg-white">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="bg-neutral-50 text-xs uppercase text-neutral-500">
                 <tr><th className="px-4 py-2">Order</th><th className="px-4 py-2">Photo</th><th className="px-4 py-2">Name</th><th className="px-4 py-2">Role</th><th className="px-4 py-2">Status</th><th className="px-4 py-2 text-right">Actions</th></tr>

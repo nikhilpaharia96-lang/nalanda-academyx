@@ -42,7 +42,7 @@ export function LeavePanel({ studentId, isParent }: { studentId: string; isParen
 
   return (
     <div className="space-y-6">
-      <div className="space-y-3 rounded-lg border border-neutral-200 bg-white p-4">
+      <div className="space-y-3 rounded-control border border-rule bg-white p-4">
         <p className="text-sm font-semibold text-navy">Apply for leave</p>
         <div className="grid grid-cols-2 gap-3">
           <Field label="From"><input type="date" className={inputClass} min={todayStr()} value={from} onChange={(e) => { setFrom(e.target.value); if (e.target.value > to) setTo(e.target.value); }} /></Field>
@@ -58,7 +58,7 @@ export function LeavePanel({ studentId, isParent }: { studentId: string; isParen
         {!rows ? <Spinner /> : rows.length === 0 ? <Empty text="No leave requests yet." /> : (
           <div className="space-y-2">
             {rows.map((r) => (
-              <div key={r.id} className="rounded-lg border border-neutral-200 bg-white px-4 py-3">
+              <div key={r.id} className="rounded-control border border-rule bg-white px-4 py-3">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-sm font-semibold text-navy">{fmt(r.fromDate)}{r.toDate !== r.fromDate ? ` – ${fmt(r.toDate)}` : ""}</p>
                   <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${LEAVE_STYLE[r.status] || ""}`}>{r.status}</span>
@@ -94,7 +94,7 @@ export function HomeworkPanel({ studentId }: { studentId?: string }) {
   const recent = rows.filter((r) => r.dueDate < today);
 
   const Card = ({ r, late }: { r: HomeworkRow; late?: boolean }) => (
-    <div className="rounded-lg border border-neutral-200 bg-white px-4 py-3">
+    <div className="rounded-control border border-rule bg-white px-4 py-3">
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm font-semibold text-navy">{r.title}</p>
         <span className={`whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${late ? "bg-neutral-100 text-neutral-600" : r.dueDate === today ? "bg-red-50 text-red-700" : "bg-blue-50 text-blue-700"}`}>{late ? "Past due" : r.dueDate === today ? "Due today" : `Due ${fmt(r.dueDate)}`}</span>
@@ -135,7 +135,7 @@ export function TransportPanel({ studentId }: { studentId: string }) {
   if (error) return <ErrorBox message={error} />;
   if (!info) return <Empty text="No school transport assigned." />;
   return (
-    <div className="space-y-3 rounded-lg border border-neutral-200 bg-white p-5">
+    <div className="space-y-3 rounded-control border border-rule bg-white p-5">
       <div className="flex items-center gap-2"><Bus className="h-5 w-5 text-academic" /><p className="text-lg font-bold text-navy">{info.routeName}</p></div>
       <dl className="grid grid-cols-2 gap-3 text-sm">
         <div><dt className="text-xs text-neutral-500">Pickup stop</dt><dd className="font-medium text-navy">{info.stopName || "—"}</dd></div>
@@ -166,7 +166,7 @@ export function CertificatesPanel({ studentId }: { studentId?: string }) {
     <div className="space-y-3">
       {error && <ErrorBox message={error} />}
       {rows.length === 0 ? <Empty text="No certificates issued yet. Please contact the school office to request one." /> : rows.map((c) => (
-        <div key={c.id} className="flex items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-white px-4 py-3">
+        <div key={c.id} className="flex items-center justify-between gap-3 rounded-control border border-rule bg-white px-4 py-3">
           <div><p className="text-sm font-semibold text-navy">{CERT_LABEL[c.type] || c.type}</p><p className="font-mono text-xs text-neutral-500">{c.certificateNumber} · {c.issuedOn}</p></div>
           <button className={ghostBtn} onClick={() => downloadFile(`/certificates/${c.id}/pdf`, `${c.certificateNumber.replace(/\//g, "-")}.pdf`).catch((e) => setError(errMsg(e)))}>Download</button>
         </div>

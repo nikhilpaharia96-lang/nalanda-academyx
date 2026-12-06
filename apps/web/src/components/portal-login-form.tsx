@@ -60,7 +60,7 @@ export function PortalLoginForm({
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-md">
               <Image src="/images/brand/nalanda-academy-logo.webp" alt="Nalanda Academy" width={44} height={44} className="h-11 w-11 object-contain" priority />
             </div>
-            <p className="mt-3 text-xs font-semibold uppercase tracking-widest text-blue-100">Nalanda Academy Cloud</p>
+            <p className="mt-3 text-sm font-semibold text-blue-100">Nalanda Academy Cloud</p>
             <h1 className="mt-1 font-display text-2xl font-extrabold">{title}</h1>
             <p className="mt-1 text-sm text-blue-100">{subtitle}</p>
           </div>
@@ -135,7 +135,7 @@ export function PortalLoginForm({
 
           {showPortalSwitcher && (
             <div className="border-t border-slate-200 bg-slate-50 px-6 py-4">
-              <p className="mb-2 text-center text-xs font-medium uppercase tracking-wide text-slate-500">Sign in as</p>
+              <p className="mb-2 text-center text-sm font-medium text-slate-500">Sign in as</p>
               <div className="grid grid-cols-3 gap-2">
                 {PORTAL_LINKS.map(({ href, label, icon: Icon }) => {
                   const current = title.toLowerCase().startsWith(label.toLowerCase());

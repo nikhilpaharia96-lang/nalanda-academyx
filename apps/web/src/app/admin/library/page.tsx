@@ -83,7 +83,7 @@ export default function AdminLibraryPage() {
       <div className="space-y-4 p-6 md:p-8">
         <div className="flex gap-2">
           {(["requests", "books"] as const).map((t) => (
-            <button key={t} onClick={() => setTab(t)} className={`rounded-md px-4 py-1.5 text-sm font-medium ${tab === t ? "bg-navy text-white" : "bg-white text-navy ring-1 ring-neutral-300"}`}>{t === "requests" ? "Requests & Loans" : "Books"}</button>
+            <button key={t} onClick={() => setTab(t)} className={`rounded-control px-4 py-1.5 text-sm font-medium ${tab === t ? "bg-navy text-white" : "bg-white text-navy ring-1 ring-neutral-300"}`}>{t === "requests" ? "Requests & Loans" : "Books"}</button>
           ))}
         </div>
         {error && <ErrorBox message={error} />}
@@ -103,7 +103,7 @@ export default function AdminLibraryPage() {
 
         {loading ? <Spinner /> : tab === "books" ? (
           books.length === 0 ? <Empty text="No books yet. Add your first book." /> : (
-            <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
+            <div className="overflow-x-auto rounded-control border border-rule bg-white">
               <table className="w-full min-w-[600px] text-sm">
                 <thead><tr className="border-b bg-neutral-50 text-left text-xs uppercase text-neutral-500"><th className="px-3 py-2">Title</th><th className="px-3 py-2">Author</th><th className="px-3 py-2">Shelf</th><th className="px-3 py-2">Available</th><th /></tr></thead>
                 <tbody>
@@ -123,7 +123,7 @@ export default function AdminLibraryPage() {
         ) : reqs.length === 0 ? <Empty text="No requests for this filter." /> : (
           <div className="space-y-2">
             {reqs.map((r) => (
-              <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-white px-4 py-3">
+              <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-rule bg-white px-4 py-3">
                 <div>
                   <p className="text-sm font-semibold text-navy">{r.bookTitle}</p>
                   <p className="text-xs text-neutral-500">{r.studentName} · requested {r.requestedAt.slice(0, 10)}{r.dueDate ? ` · due ${r.dueDate}` : ""}</p>
@@ -177,7 +177,7 @@ export default function AdminLibraryPage() {
               <input className={inputClass} value={studentQ} onChange={(e) => { setStudentQ(e.target.value); setLend({ ...lend, studentId: "" }); }} />
             </Field>
             {studentHits.length > 0 && !lend.studentId && (
-              <div className="rounded-md border border-neutral-200">
+              <div className="rounded-control border border-rule">
                 {studentHits.map((s) => <button key={s.id} className="block w-full px-3 py-2 text-left text-sm hover:bg-neutral-50" onClick={() => { setLend({ ...lend, studentId: s.id }); setStudentQ(`${s.name} (${s.studentId})`); setStudentHits([]); }}>{s.name} <span className="text-neutral-400">{s.studentId}</span></button>)}
               </div>
             )}

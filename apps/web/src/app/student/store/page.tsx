@@ -10,9 +10,8 @@ export default function StudentStorePage() {
 
   return (
     <StudentShell navItems={STUDENT_NAV} loginPath="/student/login" allowedRoles={["STUDENT"]} portalLabel="Student Portal">
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-8 py-6">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">Student Portal</p>
-        <h1 className="font-display text-2xl font-bold text-navy">School Store</h1>
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
+        <h1 className="font-display text-2xl font-extrabold text-navy">School Store</h1>
       </div>
 
       <div className="p-8">

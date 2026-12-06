@@ -50,7 +50,7 @@ export default function AdminSettingsPage() {
         <p className="text-sm text-neutral-600">School details shown on fee receipts and marksheets.</p>
         {error && <ErrorBox message={error} />}
         {!saved && !error ? <Spinner /> : saved && (
-          <div className="space-y-3 rounded-lg border border-neutral-200 bg-white p-5">
+          <div className="space-y-3 rounded-control border border-rule bg-white p-5">
             {FIELDS.map((f) => (
               <Field key={f.key} label={f.label}><input className={inputClass} placeholder={f.placeholder} value={values[f.key] ?? ""} onChange={(e) => { setValues({ ...values, [f.key]: e.target.value }); setDone(false); }} /></Field>
             ))}

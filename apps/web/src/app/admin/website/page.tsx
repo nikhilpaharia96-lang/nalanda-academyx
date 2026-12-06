@@ -81,13 +81,13 @@ export default function AdminWebsitePage() {
             <nav className="flex flex-wrap gap-2 lg:flex-col lg:flex-nowrap lg:gap-1">
               {sections.map((s) => (
                 <button key={s.key} type="button" onClick={() => pick(s.key)}
-                  className={`rounded-md px-3 py-2 text-left text-sm ${s.key === activeKey ? "bg-neutral-900 font-medium text-white" : "border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-100"}`}>
+                  className={`rounded-control px-3 py-2 text-left text-sm ${s.key === activeKey ? "bg-neutral-900 font-medium text-white" : "border border-rule bg-white text-neutral-700 hover:bg-neutral-100"}`}>
                   {s.label}{s.customized && <span className={`ml-2 text-[10px] uppercase ${s.key === activeKey ? "text-emerald-300" : "text-emerald-700"}`}>edited</span>}
                 </button>
               ))}
             </nav>
 
-            <section className="min-w-0 rounded-lg border border-neutral-200 bg-white p-5">
+            <section className="min-w-0 rounded-control border border-rule bg-white p-5">
               <h2 className="text-lg font-semibold">{active.label}</h2>
               <p className="mb-4 text-sm text-neutral-600">{active.description}</p>
               <datalist id="site-icons">{icons.map((i) => <option key={i} value={i} />)}</datalist>
@@ -99,7 +99,7 @@ export default function AdminWebsitePage() {
               {issues.length > 0 && (
                 <ul className="mt-2 list-disc pl-5 text-xs text-red-700">{issues.map((i, k) => <li key={k}><code>{i.path}</code>: {i.message}</li>)}</ul>
               )}
-              <div className="sticky bottom-0 -mx-5 mt-5 flex flex-wrap items-center gap-3 border-t border-neutral-200 bg-white px-5 py-3">
+              <div className="sticky bottom-0 -mx-5 mt-5 flex flex-wrap items-center gap-3 border-t border-rule bg-white px-5 py-3">
                 <button className={primaryBtn} disabled={!dirty || busy} onClick={save}>{busy ? "Working…" : "Save changes"}</button>
                 <button className={ghostBtn} disabled={!dirty || busy} onClick={() => { setDraft(active.value); setIssues([]); setError(null); }}>Discard</button>
                 <button className={ghostBtn} disabled={!active.customized || busy} onClick={reset}><RotateCcw className="mr-1 inline h-4 w-4" />Reset to original</button>

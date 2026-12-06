@@ -81,7 +81,7 @@ export default function AdminAttendancePage() {
         {summary && (
           <div className="grid grid-cols-3 gap-2 text-center sm:grid-cols-6">
             {[["Students", summary.totalStudents, "text-navy"], ["Present", summary.present, "text-emerald-700"], ["Absent", summary.absent, "text-red-600"], ["Late", summary.late, "text-amber-600"], ["Leave", summary.leave, "text-neutral-600"], ["Not marked", summary.notMarked, "text-neutral-400"]].map(([l, v, c]) => (
-              <div key={l as string} className="rounded-lg border border-neutral-200 bg-white py-2"><p className={`text-xl font-bold ${c}`}>{v as number}</p><p className="text-xs text-neutral-500">{l as string}</p></div>
+              <div key={l as string} className="rounded-control border border-rule bg-white py-2"><p className={`text-xl font-bold ${c}`}>{v as number}</p><p className="text-xs text-neutral-500">{l as string}</p></div>
             ))}
           </div>
         )}
@@ -89,18 +89,18 @@ export default function AdminAttendancePage() {
         {loading ? <Spinner /> : !classId || !sectionId ? <Empty text="Select a class and section to see attendance." /> : rows.length === 0 ? <Empty text="No active students in this class." /> : (
           <>
             <div className="flex flex-wrap items-center gap-2">
-              <button className="rounded-md border border-neutral-300 px-3 py-1.5 text-xs" onClick={() => markAll("PRESENT")}>Mark all present</button>
+              <button className="rounded-control border border-neutral-300 px-3 py-1.5 text-xs" onClick={() => markAll("PRESENT")}>Mark all present</button>
               <button className={primaryBtn} disabled={!dirty || saving} onClick={save}>{saving ? "Saving…" : `Save ${dirty || ""} change${dirty === 1 ? "" : "s"}`}</button>
               {saved && <span className="inline-flex items-center gap-1 text-sm text-emerald-700"><Check className="h-4 w-4" /> Saved</span>}
             </div>
             <p className="text-xs text-neutral-500">Admin edits are recorded under the teacher assigned to this class.</p>
-            <div className="divide-y divide-neutral-100 rounded-lg border border-neutral-200 bg-white">
+            <div className="divide-y divide-neutral-100 rounded-control border border-rule bg-white">
               {rows.map((r) => (
                 <div key={r.studentId} className="flex items-center justify-between gap-3 px-4 py-2.5">
                   <p className="text-sm"><span className="mr-2 font-mono text-xs text-neutral-400">{r.rollNumber}</span><span className="font-medium text-navy">{r.name}</span></p>
                   <div className="flex gap-1">
                     {BTN.map((b) => (
-                      <button key={b.s} onClick={() => setEdits({ ...edits, [r.studentId]: b.s })} className={`h-8 w-9 rounded-md text-xs font-semibold ${current(r) === b.s ? b.on : "bg-neutral-100 text-neutral-500"}`}>{b.label}</button>
+                      <button key={b.s} onClick={() => setEdits({ ...edits, [r.studentId]: b.s })} className={`h-8 w-9 rounded-control text-xs font-semibold ${current(r) === b.s ? b.on : "bg-neutral-100 text-neutral-500"}`}>{b.label}</button>
                     ))}
                   </div>
                 </div>

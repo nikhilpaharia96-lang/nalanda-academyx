@@ -120,14 +120,14 @@ export default function AdminTimetablePage() {
         </div>
 
         {slots.length === 0 && !base.loading && (
-          <p className="rounded-md bg-amber-50 px-4 py-3 text-sm text-amber-800">Add your periods first (for example Period 1, 09:00–09:45), then fill the grid.</p>
+          <p className="rounded-control bg-amber-50 px-4 py-3 text-sm text-amber-800">Add your periods first (for example Period 1, 09:00–09:45), then fill the grid.</p>
         )}
 
         {loading ? <Spinner /> : classId && sectionId && slots.length > 0 && (
-          <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white shadow-sm">
+          <div className="overflow-x-auto rounded-control border border-rule bg-white shadow-sm">
             <table className="w-full min-w-[640px] text-sm">
               <thead>
-                <tr className="border-b border-neutral-200 bg-neutral-50 text-left text-xs uppercase tracking-wide text-neutral-500">
+                <tr className="border-b border-rule bg-neutral-50 text-left text-xs text-neutral-500">
                   <th className="px-3 py-2">Period</th>
                   {[1, 2, 3, 4, 5, 6].map((d) => <th key={d} className="px-3 py-2">{DAY_NAMES[d]}</th>)}
                 </tr>
@@ -143,7 +143,7 @@ export default function AdminTimetablePage() {
                       const e = entryAt(d, slot.id);
                       return (
                         <td key={d} className="px-1.5 py-1.5 align-top">
-                          <button onClick={() => openCell(d, slot)} className={`h-full min-h-[52px] w-full rounded-md border px-2 py-1.5 text-left text-xs transition ${e ? "border-academic/30 bg-academic/5 hover:bg-academic/10" : "border-dashed border-neutral-300 text-neutral-400 hover:bg-neutral-50"}`}>
+                          <button onClick={() => openCell(d, slot)} className={`h-full min-h-[52px] w-full rounded-control border px-2 py-1.5 text-left text-xs transition ${e ? "border-academic/30 bg-academic/5 hover:bg-academic/10" : "border-dashed border-neutral-300 text-neutral-400 hover:bg-neutral-50"}`}>
                             {e ? (<><span className="block font-semibold text-navy">{e.subjectName}</span><span className="block text-neutral-500">{e.teacherName || "No teacher"}{e.room ? ` · ${e.room}` : ""}</span></>) : "+"}
                           </button>
                         </td>

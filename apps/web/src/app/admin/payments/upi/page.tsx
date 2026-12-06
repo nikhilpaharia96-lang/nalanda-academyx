@@ -58,7 +58,7 @@ export default function AdminUpiPage() {
     <AdminShell>
       <PageHeader title="UPI Auto-Approval" icon={Smartphone} />
       <div className="space-y-6 p-4 sm:p-6 md:p-8">
-        <section className="rounded-lg border border-neutral-200 bg-white p-5">
+        <section className="rounded-control border border-rule bg-white p-5">
           <h2 className="font-display text-base font-semibold text-navy">Enter a payment you received</h2>
           <p className="mt-1 max-w-2xl text-sm text-neutral-600">
             Type the UTR and amount from your bank / UPI statement. If a parent or student has submitted the same UTR with the same amount, it is approved automatically and their fee is marked paid.
@@ -75,7 +75,7 @@ export default function AdminUpiPage() {
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />} Match &amp; approve
             </button>
           </form>
-          {result && <p className={`mt-3 flex items-start gap-2 rounded-md px-3 py-2 text-sm ${tone[result.tone]}`}>
+          {result && <p className={`mt-3 flex items-start gap-2 rounded-control px-3 py-2 text-sm ${tone[result.tone]}`}>
             {result.tone === "ok" ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" /> : result.tone === "warn" ? <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> : <Clock className="mt-0.5 h-4 w-4 shrink-0" />}{result.text}
           </p>}
         </section>
@@ -83,9 +83,9 @@ export default function AdminUpiPage() {
         {error && <ErrorBox message={error} />}
 
         <section>
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-neutral-500">Waiting for a matching bank entry ({pending.length})</h2>
+          <h2 className="mb-2 text-sm font-semibold text-neutral-500">Waiting for a matching bank entry ({pending.length})</h2>
           {!claims ? <Spinner /> : pending.length === 0 ? <Empty text="No pending UTR claims." /> : (
-            <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
+            <div className="overflow-x-auto rounded-control border border-rule bg-white">
               <table className="w-full min-w-[600px] text-left text-sm">
                 <thead className="bg-neutral-50 text-xs uppercase text-neutral-500"><tr><th className="px-4 py-2">Student</th><th className="px-4 py-2">UTR</th><th className="px-4 py-2">Claimed</th><th className="px-4 py-2">Note</th><th className="px-4 py-2"></th></tr></thead>
                 <tbody className="divide-y divide-neutral-200">
@@ -105,9 +105,9 @@ export default function AdminUpiPage() {
         </section>
 
         <section>
-          <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-neutral-500">Recent bank entries</h2>
+          <h2 className="mb-2 text-sm font-semibold text-neutral-500">Recent bank entries</h2>
           {!credits ? <Spinner /> : credits.length === 0 ? <Empty text="Nothing entered yet." /> : (
-            <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white">
+            <div className="overflow-x-auto rounded-control border border-rule bg-white">
               <table className="w-full min-w-[520px] text-left text-sm">
                 <thead className="bg-neutral-50 text-xs uppercase text-neutral-500"><tr><th className="px-4 py-2">Date</th><th className="px-4 py-2">UTR</th><th className="px-4 py-2">Amount</th><th className="px-4 py-2">Status</th></tr></thead>
                 <tbody className="divide-y divide-neutral-200">

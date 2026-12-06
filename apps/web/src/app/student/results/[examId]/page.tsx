@@ -23,14 +23,14 @@ export default function StudentMarksheetPage() {
 
   return (
     <StudentShell navItems={STUDENT_NAV} loginPath="/student/login" allowedRoles={["STUDENT"]} portalLabel="Student Portal">
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-6 py-6 sm:px-8 print:hidden">
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8 print:hidden">
         <Link href="/student/results" className="mb-2 inline-flex items-center gap-1 text-xs font-medium text-academic hover:underline">
           <ArrowLeft className="h-3.5 w-3.5" /> Back to Results
         </Link>
-        <h1 className="font-display text-2xl font-bold text-navy">Marksheet</h1>
+        <h1 className="font-display text-2xl font-extrabold text-navy">Marksheet</h1>
       </div>
 
-      <div className="p-6 sm:p-8">
+      <div className="p-4 sm:p-8">
         {!data && !error && (
           <div className="flex justify-center py-16">
             <Loader2 className="h-6 w-6 animate-spin text-academic" />

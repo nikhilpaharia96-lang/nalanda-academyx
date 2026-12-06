@@ -43,14 +43,13 @@ export default function AdminStoreOrdersPage() {
 
   return (
     <AdminShell>
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-8 py-6">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">School Store</p>
-        <h1 className="font-display text-2xl font-bold text-navy">Orders</h1>
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
+        <h1 className="font-display text-2xl font-extrabold text-navy">Orders</h1>
       </div>
 
       <div className="p-8">
         <div className="mb-4">
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic">
+          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-control border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic">
             <option value="">All Statuses</option>
             {STATUS_OPTIONS.map((s) => (
               <option key={s} value={s}>
@@ -60,7 +59,7 @@ export default function AdminStoreOrdersPage() {
           </select>
         </div>
 
-        <div className="overflow-hidden rounded-lg border border-neutral-200 bg-white">
+        <div className="overflow-hidden rounded-control border border-rule bg-white">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-neutral-100 text-left text-xs uppercase text-neutral-500">
@@ -89,7 +88,7 @@ export default function AdminStoreOrdersPage() {
                     <select
                       value={o.status}
                       onChange={(e) => updateStatus(o.id, e.target.value)}
-                      className="rounded-md border border-neutral-300 px-2 py-1 text-xs outline-none focus:border-academic"
+                      className="rounded-control border border-neutral-300 px-2 py-1 text-xs outline-none focus:border-academic"
                     >
                       {STATUS_OPTIONS.map((s) => (
                         <option key={s} value={s}>

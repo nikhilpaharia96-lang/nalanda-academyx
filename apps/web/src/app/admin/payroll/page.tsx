@@ -63,15 +63,15 @@ export default function AdminPayrollPage() {
       <div className="space-y-4 p-6 md:p-8">
         <div className="flex flex-wrap gap-2">
           {([["payslips", "Payslips"], ["attendance", "Staff attendance"], ["salary", "Salary setup"]] as const).filter(([k]) => k !== "attendance" || canMarkAttendance).map(([k, l]) => (
-            <button key={k} onClick={() => { setTab(k); setNotice(null); setError(null); }} className={`rounded-md px-4 py-1.5 text-sm font-medium ${tab === k ? "bg-navy text-white" : "bg-white text-navy ring-1 ring-neutral-300"}`}>{l}</button>
+            <button key={k} onClick={() => { setTab(k); setNotice(null); setError(null); }} className={`rounded-control px-4 py-1.5 text-sm font-medium ${tab === k ? "bg-navy text-white" : "bg-white text-navy ring-1 ring-neutral-300"}`}>{l}</button>
           ))}
         </div>
         {error && <ErrorBox message={error} />}
-        {notice && <p className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{notice}</p>}
+        {notice && <p className="rounded-control bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{notice}</p>}
         <p className="text-xs text-neutral-500">Covers teaching staff. Sundays are the weekly off. Absent days and half days are unpaid; approved leave is paid.</p>
 
         {tab === "salary" && (!structures ? <Spinner /> : structures.length === 0 ? <Empty text="No active teachers yet." /> : (
-          <div className="divide-y divide-neutral-100 rounded-lg border border-neutral-200 bg-white">
+          <div className="divide-y divide-neutral-100 rounded-control border border-rule bg-white">
             {structures.map((r) => (
               <div key={r.teacherId} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                 <div><p className="text-sm font-semibold text-navy">{r.name} <span className="font-normal text-neutral-500">· {r.employeeId}</span></p>
@@ -87,14 +87,14 @@ export default function AdminPayrollPage() {
             <Field label="Date"><input type="date" className={`${inputClass} sm:w-56`} max={today()} value={date} onChange={(e) => setDate(e.target.value)} /></Field>
             {!att ? <Spinner /> : att.length === 0 ? <Empty text="No active teachers." /> : (<>
               <div className="flex gap-2">
-                <button className="rounded-md border border-neutral-300 px-3 py-1.5 text-xs" onClick={() => setEdits(Object.fromEntries(att.map((a) => [a.teacherId, "PRESENT"])))}>Mark all present</button>
+                <button className="rounded-control border border-neutral-300 px-3 py-1.5 text-xs" onClick={() => setEdits(Object.fromEntries(att.map((a) => [a.teacherId, "PRESENT"])))}>Mark all present</button>
                 <button className={primaryBtn} disabled={saving || Object.keys(edits).length === 0} onClick={async () => { if (await run(() => api.put("/payroll/attendance", { date, records: Object.entries(edits).map(([teacherId, status]) => ({ teacherId, status })) }))) { setNotice("Attendance saved."); loadAtt(); } }}>Save {Object.keys(edits).length || ""}</button>
               </div>
-              <div className="divide-y divide-neutral-100 rounded-lg border border-neutral-200 bg-white">
+              <div className="divide-y divide-neutral-100 rounded-control border border-rule bg-white">
                 {att.map((a) => { const cur = edits[a.teacherId] ?? a.status; return (
                   <div key={a.teacherId} className="flex items-center justify-between gap-3 px-4 py-2.5">
                     <p className="text-sm"><span className="font-medium text-navy">{a.name}</span> <span className="text-xs text-neutral-400">{a.employeeId}</span>{!a.status && !edits[a.teacherId] && <span className="ml-2 text-xs text-neutral-400">not marked</span>}</p>
-                    <div className="flex gap-1">{STATUSES.map(([s, l, on]) => <button key={s} onClick={() => setEdits({ ...edits, [a.teacherId]: s })} className={`h-8 w-9 rounded-md text-xs font-semibold ${cur === s ? on : "bg-neutral-100 text-neutral-500"}`}>{l}</button>)}</div>
+                    <div className="flex gap-1">{STATUSES.map(([s, l, on]) => <button key={s} onClick={() => setEdits({ ...edits, [a.teacherId]: s })} className={`h-8 w-9 rounded-control text-xs font-semibold ${cur === s ? on : "bg-neutral-100 text-neutral-500"}`}>{l}</button>)}</div>
                   </div>); })}
               </div>
             </>)}
@@ -114,7 +114,7 @@ export default function AdminPayrollPage() {
               <div className="space-y-2">
                 <p className="text-xs text-neutral-500">Total net pay: <b>{inr(slips.reduce((s, p) => s + p.netPay, 0))}</b> · Unpaid: <b>{slips.filter((p) => p.status !== "PAID").length}</b></p>
                 {slips.map((p) => (
-                  <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-white px-4 py-3">
+                  <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-rule bg-white px-4 py-3">
                     <div>
                       <p className="text-sm font-semibold text-navy">{p.teacherName} <span className="font-normal text-neutral-500">· {p.employeeId}</span></p>
                       <p className="text-xs text-neutral-500">Net <b className="text-navy">{inr(p.netPay)}</b> · gross {inr(p.grossEarned)} · deductions {inr(p.totalDeductions)} · loss of pay {p.lopDays} of {p.workingDays} days</p>

@@ -23,12 +23,11 @@ export default function ParentNotificationsPage() {
 
   return (
     <PortalShell navItems={PARENT_NAV} loginPath="/parent/login" allowedRoles={["PARENT"]} portalLabel="Parent Portal">
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-6 py-6 sm:px-8">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">Parent Portal</p>
-        <h1 className="font-display text-2xl font-bold text-navy">Notifications</h1>
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
+        <h1 className="font-display text-2xl font-extrabold text-navy">Notifications</h1>
       </div>
 
-      <div className="p-6 sm:p-8">
+      <div className="p-4 sm:p-8">
         {!notifications && (
           <div className="flex items-center gap-2 text-neutral-500">
             <Loader2 className="h-4 w-4 animate-spin" /> Loading…
@@ -37,7 +36,7 @@ export default function ParentNotificationsPage() {
         {notifications && notifications.length === 0 && <p className="text-sm text-neutral-500">No notifications yet.</p>}
         <div className="space-y-2">
           {notifications?.map((n) => (
-            <div key={n.id} className={`flex items-start gap-3 rounded-lg border p-4 shadow-sm ${n.readAt ? "border-neutral-200 bg-white" : "border-academic/30 bg-academic/5"}`}>
+            <div key={n.id} className={`flex items-start gap-3 rounded-control border p-4 shadow-sm ${n.readAt ? "border-rule bg-white" : "border-academic/30 bg-academic/5"}`}>
               <Bell className={`mt-0.5 h-4 w-4 ${n.readAt ? "text-neutral-400" : "text-academic"}`} />
               <div className="flex-1">
                 <p className="text-sm font-medium text-navy">{n.title}</p>

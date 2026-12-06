@@ -55,14 +55,14 @@ export default function AdminStaffAccountsPage() {
         <button className={primaryBtn} onClick={() => { setForm(EMPTY); setModalError(null); setOpen(true); }}><Plus className="h-4 w-4" /> Add Accountant</button>
       </PageHeader>
       <div className="space-y-4 p-6 md:p-8">
-        <p className="rounded-md bg-neutral-50 px-4 py-3 text-xs text-neutral-600">
+        <p className="rounded-control bg-neutral-50 px-4 py-3 text-xs text-neutral-600">
           An accountant signs in at the normal admin login page. They can see and use only <b>Fees &amp; Payments</b> and <b>Payroll</b>: record payments, generate fees, view receipts and reports, and run payslips. They cannot waive fees, delete fee structures, give concessions, mark staff attendance, or open student, teacher or parent records. When taking a payment they can search a student by name or ID and see only name, ID and class.
         </p>
         {error && <ErrorBox message={error} />}
         {!rows ? <Spinner /> : rows.length === 0 ? <Empty text="No staff logins yet." /> : (
           <div className="space-y-2">
             {rows.map((a) => (
-              <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-white px-4 py-3">
+              <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-rule bg-white px-4 py-3">
                 <div>
                   <p className="text-sm font-semibold text-navy">{a.name} <span className="font-normal text-neutral-500">· {a.designation || a.role.toLowerCase()}</span></p>
                   <p className="text-xs text-neutral-500">{a.email}{a.phone ? ` · ${a.phone}` : ""} · {a.lastLoginAt ? `last login ${a.lastLoginAt.slice(0, 10)}` : "never signed in"}</p>
@@ -97,7 +97,7 @@ export default function AdminStaffAccountsPage() {
       {secret && (
         <Modal title={secret.title} onClose={() => { setSecret(null); setCopied(false); }}>
           <div className="space-y-3">
-            <div className="rounded-md bg-neutral-50 p-3 text-sm"><p>Email: <b>{secret.email}</b></p><p>Temporary password: <b className="font-mono">{secret.password}</b></p></div>
+            <div className="rounded-control bg-neutral-50 p-3 text-sm"><p>Email: <b>{secret.email}</b></p><p>Temporary password: <b className="font-mono">{secret.password}</b></p></div>
             <p className="text-xs text-neutral-500">Share this with the person now. It is shown only once, and they will be asked to change it after signing in.</p>
             <button className={`${ghostBtn} gap-1.5`} onClick={() => { navigator.clipboard?.writeText(`Email: ${secret.email}\nPassword: ${secret.password}`); setCopied(true); }}><Copy className="h-3.5 w-3.5" /> {copied ? "Copied" : "Copy details"}</button>
             <button className={`${primaryBtn} w-full`} onClick={() => { setSecret(null); setCopied(false); }}>Done</button>

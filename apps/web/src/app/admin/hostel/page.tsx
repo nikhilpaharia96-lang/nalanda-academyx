@@ -55,7 +55,7 @@ export default function AdminHostelPage() {
       <div className="space-y-3 p-6 md:p-8">
         {error && <ErrorBox message={error} />}
         {loading ? <Spinner /> : hostels.length === 0 ? <Empty text="No hostels yet. Add one to start allocating rooms." /> : hostels.map((h) => (
-          <div key={h.id} className="rounded-lg border border-neutral-200 bg-white shadow-sm">
+          <div key={h.id} className="rounded-control border border-rule bg-white shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
               <button className="text-left" onClick={() => setOpen(open === h.id ? null : h.id)}>
                 <p className="font-semibold text-navy">{h.name}{!h.active && <span className="ml-2 text-xs text-neutral-400">(inactive)</span>}</p>
@@ -96,7 +96,7 @@ export default function AdminHostelPage() {
           <div className="space-y-3">
             <Field label="Student (type name or ID)"><input className={inputClass} value={studentQ} onChange={(e) => { setStudentQ(e.target.value); setAForm({ ...aForm, studentId: "" }); }} /></Field>
             {hits.length > 0 && !aForm.studentId && (
-              <div className="rounded-md border border-neutral-200">
+              <div className="rounded-control border border-rule">
                 {hits.map((s) => <button key={s.id} className="block w-full px-3 py-2 text-left text-sm hover:bg-neutral-50" onClick={() => { setAForm({ ...aForm, studentId: s.id }); setStudentQ(`${s.name} (${s.studentId})`); setHits([]); }}>{s.name} <span className="text-neutral-400">{s.studentId}</span></button>)}
               </div>
             )}

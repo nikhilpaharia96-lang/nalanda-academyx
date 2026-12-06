@@ -22,12 +22,11 @@ export default function ParentResultsPage() {
 
   return (
     <PortalShell navItems={PARENT_NAV} loginPath="/parent/login" allowedRoles={["PARENT"]} portalLabel="Parent Portal">
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-6 py-6 sm:px-8">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">Parent Portal</p>
-        <h1 className="font-display text-2xl font-bold text-navy">Results</h1>
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
+        <h1 className="font-display text-2xl font-extrabold text-navy">Results</h1>
       </div>
 
-      <div className="p-6 sm:p-8">
+      <div className="p-4 sm:p-8">
         <ChildSwitcher />
 
         {selectedChildId && !results && (
@@ -36,14 +35,14 @@ export default function ParentResultsPage() {
           </div>
         )}
         {results && results.length === 0 && (
-          <p className="rounded-lg border border-neutral-200 bg-white p-6 text-sm text-neutral-500">No published results available yet.</p>
+          <p className="rounded-control border border-rule bg-white p-6 text-sm text-neutral-500">No published results available yet.</p>
         )}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {results?.map((r) => (
-            <div key={r.id} className="rounded-lg border border-neutral-200 bg-white p-5 shadow-sm">
+            <div key={r.id} className="rounded-control border border-rule bg-white p-5 shadow-sm">
               <div className="mb-2 flex items-center gap-2 text-gold-dark">
                 <Award className="h-4 w-4" />
-                {r.achievement && <span className="text-xs font-medium uppercase tracking-wide">{r.achievement}</span>}
+                {r.achievement && <span className="text-xs font-semibold">{r.achievement}</span>}
               </div>
               <p className="font-display text-3xl font-bold text-navy">{r.percentage}%</p>
               {r.grade && <p className="mt-1 text-sm text-neutral-500">Grade: {r.grade}</p>}

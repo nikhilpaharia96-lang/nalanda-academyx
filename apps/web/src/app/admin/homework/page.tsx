@@ -37,7 +37,7 @@ export default function AdminHomeworkPage() {
         {!rows ? <Spinner /> : rows.length === 0 ? <Empty text="No homework posted." /> : (
           <div className="space-y-2">
             {rows.map((r) => (
-              <div key={r.id} className="flex items-start justify-between gap-3 rounded-lg border border-neutral-200 bg-white px-4 py-3">
+              <div key={r.id} className="flex items-start justify-between gap-3 rounded-control border border-rule bg-white px-4 py-3">
                 <div>
                   <p className="text-sm font-semibold text-navy">{r.title}</p>
                   <p className="text-xs text-neutral-500">{r.subjectName} · due {r.dueDate}{r.teacherName ? ` · ${r.teacherName}` : ""}</p>

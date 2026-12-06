@@ -77,33 +77,33 @@ export function UpiPaySection({ monthlyFees, extraFees, studentId, onDone }: { m
 
   return (
     <section>
-      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-neutral-500">Paid via UPI? Submit your UTR</h2>
-      <div className="rounded-lg border border-neutral-200 bg-white p-5 shadow-sm">
+      <h2 className="mb-3 text-sm font-semibold text-neutral-500">Paid via UPI? Submit your UTR</h2>
+      <div className="rounded-control border border-rule bg-white p-5 shadow-sm">
         {options.length > 0 && (
           <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
             <label className="block text-sm font-medium text-neutral-700 sm:col-span-2">
               Fee
-              <select className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-base" value={sel} onChange={(e) => { setSel(e.target.value); setAmount(String(options.find((o) => o.key === e.target.value)?.remaining ?? "")); }}>
+              <select className="mt-1 w-full rounded-control border border-neutral-300 px-3 py-2 text-base" value={sel} onChange={(e) => { setSel(e.target.value); setAmount(String(options.find((o) => o.key === e.target.value)?.remaining ?? "")); }}>
                 {options.map((o) => <option key={o.key} value={o.key}>{o.label} — due {formatCurrency(o.remaining)}</option>)}
               </select>
             </label>
             <label className="block text-sm font-medium text-neutral-700">
               Amount paid (₹)
-              <input type="number" min="1" step="0.01" required className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-base" value={amount} onChange={(e) => setAmount(e.target.value)} />
+              <input type="number" min="1" step="0.01" required className="mt-1 w-full rounded-control border border-neutral-300 px-3 py-2 text-base" value={amount} onChange={(e) => setAmount(e.target.value)} />
             </label>
             <label className="block text-sm font-medium text-neutral-700">
               UTR / Transaction ID
-              <input required className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 font-mono text-base uppercase" placeholder="e.g. 412345678901" value={utr} onChange={(e) => setUtr(e.target.value)} />
+              <input required className="mt-1 w-full rounded-control border border-neutral-300 px-3 py-2 font-mono text-base uppercase" placeholder="e.g. 412345678901" value={utr} onChange={(e) => setUtr(e.target.value)} />
             </label>
             <div className="sm:col-span-2">
-              <button disabled={busy || !utr.trim() || !(Number(amount) > 0)} className="inline-flex items-center gap-2 rounded-md bg-navy px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
+              <button disabled={busy || !utr.trim() || !(Number(amount) > 0)} className="inline-flex items-center gap-2 rounded-control bg-navy px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Smartphone className="h-4 w-4" />} Submit UTR
               </button>
               <p className="mt-2 text-xs text-neutral-500">Pay to the school&rsquo;s UPI first, then enter the 12-digit UTR from your payment app. Only an exact UTR + amount match is approved.</p>
             </div>
           </form>
         )}
-        {msg && <p className={`mt-3 rounded-md px-3 py-2 text-sm ${msg.ok ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}>{msg.text}</p>}
+        {msg && <p className={`mt-3 rounded-control px-3 py-2 text-sm ${msg.ok ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}>{msg.text}</p>}
         {claims && claims.length > 0 && (
           <ul className="mt-4 divide-y divide-neutral-100 text-sm">
             {claims.slice(0, 8).map((c) => {

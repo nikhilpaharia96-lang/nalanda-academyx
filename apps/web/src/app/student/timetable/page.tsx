@@ -24,16 +24,15 @@ export default function StudentTimetablePage() {
 
   return (
     <StudentShell navItems={STUDENT_NAV} loginPath="/student/login" allowedRoles={["STUDENT"]} portalLabel="Student Portal">
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-6 py-6 sm:px-8">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">Student Portal</p>
-        <h1 className="font-display text-2xl font-bold text-navy">Timetable</h1>
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
+        <h1 className="font-display text-2xl font-extrabold text-navy">Timetable</h1>
       </div>
       <div className="space-y-4 p-6 sm:p-8">
         {error && <ErrorBox message={error} />}
         {!entries && !error && <Spinner />}
         {entries && entries.length === 0 && <Empty text="Your timetable hasn't been published yet." />}
         {days.map((d) => (
-          <div key={d} className={`rounded-lg border bg-white ${d === today ? "border-academic" : "border-neutral-200"}`}>
+          <div key={d} className={`rounded-control border bg-white ${d === today ? "border-academic" : "border-rule"}`}>
             <p className="border-b border-neutral-100 px-4 py-2 text-sm font-semibold text-navy">{DAY_NAMES[d]}{d === today && <span className="ml-2 text-xs font-normal text-academic">Today</span>}</p>
             {entries!.filter((e) => e.dayOfWeek === d).sort((a, b) => a.startTime.localeCompare(b.startTime)).map((e) => (
               <div key={e.id} className="flex items-center justify-between gap-3 border-b border-neutral-50 px-4 py-2 last:border-0">

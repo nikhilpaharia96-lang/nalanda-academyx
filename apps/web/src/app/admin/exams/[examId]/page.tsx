@@ -216,7 +216,7 @@ export default function AdminExamDetailPage() {
       <AdminShell>
         <div className="mx-auto max-w-md py-24 text-center">
           <p className="mb-3 text-sm text-red-600">{loadError}</p>
-          <button onClick={() => setReloadKey((k) => k + 1)} className="rounded-md bg-academic px-4 py-2 text-sm font-medium text-white hover:bg-academic-light">
+          <button onClick={() => setReloadKey((k) => k + 1)} className="rounded-control bg-academic px-4 py-2 text-sm font-medium text-white hover:bg-academic-light">
             Retry
           </button>
           <p className="mt-3 text-xs text-neutral-400">The server may be waking up — wait about a minute and retry.</p>
@@ -237,14 +237,14 @@ export default function AdminExamDetailPage() {
 
   return (
     <AdminShell>
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-6 py-6 md:px-8">
+      <div className="border-b border-rule bg-white px-4 py-4 md:px-8">
         <Link href="/admin/exams" className="mb-2 inline-flex items-center gap-1 text-xs font-medium text-academic hover:underline">
           <ArrowLeft className="h-3.5 w-3.5" /> Back to Exams &amp; Results
         </Link>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="mb-1 flex items-center gap-2">
-              <h1 className="font-display text-2xl font-bold text-navy">{exam.name}</h1>
+              <h1 className="font-display text-2xl font-extrabold text-navy">{exam.name}</h1>
               <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${exam.status === "PUBLISHED" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
                 {exam.status}
               </span>
@@ -256,19 +256,19 @@ export default function AdminExamDetailPage() {
           </div>
           <div className="flex gap-2">
             {exam.status === "DRAFT" ? (
-              <button onClick={() => setConfirmPublish(true)} className="inline-flex items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">
+              <button onClick={() => setConfirmPublish(true)} className="inline-flex items-center gap-2 rounded-control bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">
                 <Send className="h-4 w-4" /> Publish Result
               </button>
             ) : (
               <button
                 onClick={() => setConfirmUnpublish(true)}
-                className="inline-flex items-center gap-2 rounded-md border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-800 hover:bg-amber-100"
+                className="inline-flex items-center gap-2 rounded-control border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-800 hover:bg-amber-100"
               >
                 <Undo2 className="h-4 w-4" /> Unpublish
               </button>
             )}
             {exam.status === "DRAFT" && exam.resultCount === 0 && (
-              <button onClick={() => setConfirmDelete(true)} className="inline-flex items-center gap-2 rounded-md border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50">
+              <button onClick={() => setConfirmDelete(true)} className="inline-flex items-center gap-2 rounded-control border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50">
                 <Trash2 className="h-4 w-4" /> Delete
               </button>
             )}
@@ -279,16 +279,16 @@ export default function AdminExamDetailPage() {
 
       <div className="p-6 md:p-8">
         {exam.status === "PUBLISHED" && (
-          <div className="mb-4 flex items-center gap-2 rounded-md border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-800">
+          <div className="mb-4 flex items-center gap-2 rounded-control border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-800">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             This exam is already published — any marks you save below are visible to students immediately.
           </div>
         )}
 
-        <div className="mb-6 flex flex-wrap items-end gap-3 rounded-lg border border-neutral-200 bg-white p-4 shadow-sm">
+        <div className="mb-6 flex flex-wrap items-end gap-3 rounded-control border border-rule bg-white p-4 shadow-sm">
           <label className="block text-sm">
             <span className="mb-1 block font-medium text-neutral-600">Subject</span>
-            <select value={subjectId} onChange={(e) => setSubjectId(e.target.value)} className="w-64 rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic">
+            <select value={subjectId} onChange={(e) => setSubjectId(e.target.value)} className="w-64 rounded-control border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic">
               <option value="">Select a subject…</option>
               {availableSubjects.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -306,7 +306,7 @@ export default function AdminExamDetailPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Name or roll no."
-                className="w-56 rounded-md border border-neutral-300 py-2 pl-9 pr-3 text-sm outline-none focus:border-academic"
+                className="w-56 rounded-control border border-neutral-300 py-2 pl-9 pr-3 text-sm outline-none focus:border-academic"
               />
             </label>
           )}
@@ -320,7 +320,7 @@ export default function AdminExamDetailPage() {
         </div>
 
         {(loadError || rosterError) && (
-          <div className="mb-4 flex flex-wrap items-center gap-3 rounded-md border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700">
+          <div className="mb-4 flex flex-wrap items-center gap-3 rounded-control border border-red-300 bg-red-50 px-4 py-2 text-sm text-red-700">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             <span>{rosterError || loadError}</span>
             <button onClick={() => setReloadKey((k) => k + 1)} className="rounded border border-red-300 px-2 py-0.5 text-xs font-medium hover:bg-red-100">
@@ -330,7 +330,7 @@ export default function AdminExamDetailPage() {
         )}
 
         {!loadingRoster && roster && roster.students.length === 0 && (
-          <p className="mb-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-800">
+          <p className="mb-4 rounded-control border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-800">
             No active students found in {exam.className}
             {exam.sectionName ? ` — ${exam.sectionName}` : ""}. Check that students are marked ACTIVE in the Students page.
           </p>
@@ -343,9 +343,9 @@ export default function AdminExamDetailPage() {
         )}
 
         {!loadingRoster && roster && (
-          <div className="overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-control border border-rule bg-white shadow-sm">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
+              <thead className="border-b border-rule bg-neutral-50 text-xs text-neutral-500">
                 <tr>
                   <th className="px-4 py-3 font-medium">Roll No.</th>
                   <th className="px-4 py-3 font-medium">Student Name</th>
@@ -368,7 +368,7 @@ export default function AdminExamDetailPage() {
                           type="number"
                           value={row.maxMarks}
                           onChange={(e) => updateRow(s.studentId, "maxMarks", e.target.value)}
-                          className="w-20 rounded-md border border-neutral-300 px-2 py-1 text-sm outline-none focus:border-academic"
+                          className="w-20 rounded-control border border-neutral-300 px-2 py-1 text-sm outline-none focus:border-academic"
                         />
                       </td>
                       <td className="px-4 py-2">
@@ -376,7 +376,7 @@ export default function AdminExamDetailPage() {
                           type="number"
                           value={row.passMarks}
                           onChange={(e) => updateRow(s.studentId, "passMarks", e.target.value)}
-                          className="w-20 rounded-md border border-neutral-300 px-2 py-1 text-sm outline-none focus:border-academic"
+                          className="w-20 rounded-control border border-neutral-300 px-2 py-1 text-sm outline-none focus:border-academic"
                         />
                       </td>
                       <td className="px-4 py-2">
@@ -384,7 +384,7 @@ export default function AdminExamDetailPage() {
                           type="number"
                           value={row.obtainedMarks}
                           onChange={(e) => updateRow(s.studentId, "obtainedMarks", e.target.value)}
-                          className="w-24 rounded-md border border-neutral-300 px-2 py-1 text-sm font-medium outline-none focus:border-academic"
+                          className="w-24 rounded-control border border-neutral-300 px-2 py-1 text-sm font-medium outline-none focus:border-academic"
                         />
                       </td>
                       <td className="px-4 py-2">
@@ -392,7 +392,7 @@ export default function AdminExamDetailPage() {
                           value={row.remarks}
                           onChange={(e) => updateRow(s.studentId, "remarks", e.target.value)}
                           placeholder="optional"
-                          className="w-40 rounded-md border border-neutral-300 px-2 py-1 text-sm outline-none focus:border-academic"
+                          className="w-40 rounded-control border border-neutral-300 px-2 py-1 text-sm outline-none focus:border-academic"
                         />
                       </td>
                       <td className="px-4 py-2">
@@ -408,7 +408,7 @@ export default function AdminExamDetailPage() {
               </tbody>
             </table>
 
-            <div className="flex items-center justify-between border-t border-neutral-200 bg-neutral-50 px-4 py-3">
+            <div className="flex items-center justify-between border-t border-rule bg-neutral-50 px-4 py-3">
               <div className="text-sm">
                 {saveError && <span className="text-red-600">{saveError}</span>}
                 {saveOk && !saveError && <span className="text-emerald-700">Results saved.</span>}
@@ -416,7 +416,7 @@ export default function AdminExamDetailPage() {
               <button
                 onClick={saveResults}
                 disabled={saving}
-                className="inline-flex items-center gap-2 rounded-md bg-academic px-4 py-2 text-sm font-medium text-white hover:bg-academic-light disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-control bg-academic px-4 py-2 text-sm font-medium text-white hover:bg-academic-light disabled:opacity-50"
               >
                 <Save className="h-4 w-4" />
                 {saving ? "Saving…" : "Save Results"}
@@ -435,10 +435,10 @@ export default function AdminExamDetailPage() {
           </p>
           {actionError && <p className="mb-3 text-sm text-red-600">{actionError}</p>}
           <div className="flex justify-end gap-2">
-            <button onClick={() => setConfirmPublish(false)} className="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-50">
+            <button onClick={() => setConfirmPublish(false)} className="rounded-control border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-50">
               Cancel
             </button>
-            <button onClick={doPublish} disabled={actionBusy} className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50">
+            <button onClick={doPublish} disabled={actionBusy} className="rounded-control bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50">
               {actionBusy ? "Publishing…" : "Publish Result"}
             </button>
           </div>
@@ -452,10 +452,10 @@ export default function AdminExamDetailPage() {
           </p>
           {actionError && <p className="mb-3 text-sm text-red-600">{actionError}</p>}
           <div className="flex justify-end gap-2">
-            <button onClick={() => setConfirmUnpublish(false)} className="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-50">
+            <button onClick={() => setConfirmUnpublish(false)} className="rounded-control border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-50">
               Cancel
             </button>
-            <button onClick={doUnpublish} disabled={actionBusy} className="rounded-md bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-50">
+            <button onClick={doUnpublish} disabled={actionBusy} className="rounded-control bg-amber-600 px-4 py-2 text-sm font-medium text-white hover:bg-amber-700 disabled:opacity-50">
               {actionBusy ? "Unpublishing…" : "Unpublish"}
             </button>
           </div>
@@ -469,10 +469,10 @@ export default function AdminExamDetailPage() {
           </p>
           {actionError && <p className="mb-3 text-sm text-red-600">{actionError}</p>}
           <div className="flex justify-end gap-2">
-            <button onClick={() => setConfirmDelete(false)} className="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-50">
+            <button onClick={() => setConfirmDelete(false)} className="rounded-control border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-50">
               Cancel
             </button>
-            <button onClick={doDelete} disabled={actionBusy} className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50">
+            <button onClick={doDelete} disabled={actionBusy} className="rounded-control bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50">
               {actionBusy ? "Deleting…" : "Delete Exam"}
             </button>
           </div>

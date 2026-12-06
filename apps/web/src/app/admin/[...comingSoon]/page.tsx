@@ -31,16 +31,15 @@ export default function AdminComingSoonPage() {
 
   return (
     <AdminShell>
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-6 py-6 md:px-8">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">Admin Portal</p>
-        <h1 className="font-display text-2xl font-bold text-navy">{entry?.label || "Coming Soon"}</h1>
+      <div className="border-b border-rule bg-white px-4 py-4 md:px-8">
+        <h1 className="font-display text-2xl font-extrabold text-navy">{entry?.label || "Coming Soon"}</h1>
       </div>
 
       <div className="flex flex-col items-center justify-center px-6 py-20 text-center md:px-8">
         <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-academic/10">
           <Icon className="h-8 w-8 text-academic" />
         </div>
-        <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-gold/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-gold-dark">
+        <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-gold/10 px-3 py-1 text-xs font-semibold text-gold-dark">
           <Clock3 className="h-3.5 w-3.5" />
           Coming Soon
         </span>
@@ -53,7 +52,7 @@ export default function AdminComingSoonPage() {
         </p>
         <Link
           href="/admin/dashboard"
-          className="mt-6 inline-flex items-center gap-2 rounded-md bg-academic px-4 py-2 text-sm font-medium text-white transition hover:bg-academic-light"
+          className="mt-6 inline-flex items-center gap-2 rounded-control bg-academic px-4 py-2 text-sm font-medium text-white transition hover:bg-academic-light"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Dashboard

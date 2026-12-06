@@ -51,16 +51,15 @@ export default function AdminStoreSettingsPage() {
 
   return (
     <AdminShell>
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-8 py-6">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">School Store</p>
-        <h1 className="font-display text-2xl font-bold text-navy">Store Settings</h1>
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
+        <h1 className="font-display text-2xl font-extrabold text-navy">Store Settings</h1>
       </div>
 
       <div className="mx-auto max-w-2xl space-y-6 p-8">
-        {error && <p className="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
-        {saved && <p className="rounded-md bg-emerald-50 px-4 py-3 text-sm text-emerald-700">Settings saved.</p>}
+        {error && <p className="rounded-control bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+        {saved && <p className="rounded-control bg-emerald-50 px-4 py-3 text-sm text-emerald-700">Settings saved.</p>}
 
-        <div className="rounded-lg border border-neutral-200 bg-white p-6">
+        <div className="rounded-control border border-rule bg-white p-6">
           <h2 className="mb-4 font-display text-sm font-bold text-navy">Fulfillment</h2>
           <div className="space-y-3">
             <label className="flex items-center gap-2 text-sm text-neutral-700">
@@ -78,14 +77,14 @@ export default function AdminStoreSettingsPage() {
                   type="number"
                   value={settings.deliveryFee}
                   onChange={(e) => setSettings({ ...settings, deliveryFee: Number(e.target.value) })}
-                  className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic"
+                  className="w-full rounded-control border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic"
                 />
               </div>
             )}
           </div>
         </div>
 
-        <div className="rounded-lg border border-neutral-200 bg-white p-6">
+        <div className="rounded-control border border-rule bg-white p-6">
           <h2 className="mb-4 font-display text-sm font-bold text-navy">Pickup Details</h2>
           <div className="space-y-3">
             <div>
@@ -94,7 +93,7 @@ export default function AdminStoreSettingsPage() {
                 value={settings.pickupInstructions}
                 onChange={(e) => setSettings({ ...settings, pickupInstructions: e.target.value })}
                 rows={2}
-                className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic"
+                className="w-full rounded-control border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic"
               />
             </div>
             <div>
@@ -102,13 +101,13 @@ export default function AdminStoreSettingsPage() {
               <input
                 value={settings.collectionHours}
                 onChange={(e) => setSettings({ ...settings, collectionHours: e.target.value })}
-                className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic"
+                className="w-full rounded-control border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic"
               />
             </div>
           </div>
         </div>
 
-        <div className="rounded-lg border border-neutral-200 bg-white p-6">
+        <div className="rounded-control border border-rule bg-white p-6">
           <h2 className="mb-4 font-display text-sm font-bold text-navy">Store Contact Information</h2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
@@ -116,7 +115,7 @@ export default function AdminStoreSettingsPage() {
               <input
                 value={settings.contactPhone}
                 onChange={(e) => setSettings({ ...settings, contactPhone: e.target.value })}
-                className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic"
+                className="w-full rounded-control border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic"
               />
             </div>
             <div>
@@ -124,7 +123,7 @@ export default function AdminStoreSettingsPage() {
               <input
                 value={settings.contactEmail}
                 onChange={(e) => setSettings({ ...settings, contactEmail: e.target.value })}
-                className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic"
+                className="w-full rounded-control border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic"
               />
             </div>
           </div>
@@ -133,7 +132,7 @@ export default function AdminStoreSettingsPage() {
         <button
           onClick={save}
           disabled={saving}
-          className="flex items-center gap-2 rounded-md bg-navy px-6 py-2.5 text-sm font-semibold text-white hover:bg-navy/90 disabled:bg-neutral-300"
+          className="flex items-center gap-2 rounded-control bg-navy px-6 py-2.5 text-sm font-semibold text-white hover:bg-navy/90 disabled:bg-neutral-300"
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save Settings
         </button>

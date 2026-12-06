@@ -38,12 +38,11 @@ export default function StudentProfilePage() {
 
   return (
     <StudentShell navItems={STUDENT_NAV} loginPath="/student/login" allowedRoles={["STUDENT"]} portalLabel="Student Portal">
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-6 py-6 sm:px-8">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">Student Portal</p>
-        <h1 className="font-display text-2xl font-bold text-navy">My Profile</h1>
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
+        <h1 className="font-display text-2xl font-extrabold text-navy">My Profile</h1>
       </div>
 
-      <div className="p-6 sm:p-8">
+      <div className="p-4 sm:p-8">
         {!profile && (
           <div className="flex items-center gap-2 text-neutral-500">
             <Loader2 className="h-4 w-4 animate-spin" /> Loading…
@@ -51,7 +50,7 @@ export default function StudentProfilePage() {
         )}
 
         {profile && (
-          <div className="max-w-lg space-y-4 rounded-lg border border-neutral-200 bg-white p-6 shadow-sm">
+          <div className="max-w-lg space-y-4 rounded-control border border-rule bg-white p-6 shadow-sm">
             <p className="mb-2 text-xs text-neutral-500">Official fields are read-only. Contact the school office to request changes.</p>
             <Field label="Full name" value={profile.name} />
             <Field label="Student ID" value={profile.studentId} mono />
@@ -74,7 +73,7 @@ export default function StudentProfilePage() {
 function Field({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
     <div className="flex items-center justify-between border-b border-neutral-100 pb-3 last:border-0 last:pb-0">
-      <span className="text-xs font-medium uppercase tracking-wide text-neutral-500">{label}</span>
+      <span className="text-xs font-semibold text-neutral-500">{label}</span>
       <span className={`text-sm text-navy ${mono ? "font-mono" : ""}`}>{value}</span>
     </div>
   );

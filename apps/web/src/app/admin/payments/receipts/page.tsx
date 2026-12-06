@@ -84,9 +84,8 @@ export default function AdminReceiptsPage() {
 
   return (
     <AdminShell>
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-8 py-6">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">Fees & Payments</p>
-        <h1 className="font-display text-2xl font-bold text-navy">Receipts</h1>
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
+        <h1 className="font-display text-2xl font-extrabold text-navy">Receipts</h1>
       </div>
 
       <div className="p-8">
@@ -97,10 +96,10 @@ export default function AdminReceiptsPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search student…"
-              className="w-full rounded-md border border-neutral-300 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-academic"
+              className="w-full rounded-control border border-neutral-300 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-academic"
             />
           </div>
-          <select value={classId} onChange={(e) => setClassId(e.target.value)} className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm">
+          <select value={classId} onChange={(e) => setClassId(e.target.value)} className="rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm">
             <option value="">All classes</option>
             {classes.map((c) => (
               <option key={c.id} value={c.id}>
@@ -108,7 +107,7 @@ export default function AdminReceiptsPage() {
               </option>
             ))}
           </select>
-          <select value={sectionId} onChange={(e) => setSectionId(e.target.value)} disabled={!classId} className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm disabled:bg-neutral-100">
+          <select value={sectionId} onChange={(e) => setSectionId(e.target.value)} disabled={!classId} className="rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm disabled:bg-neutral-100">
             <option value="">All sections</option>
             {sections.map((s) => (
               <option key={s.id} value={s.id}>
@@ -116,7 +115,7 @@ export default function AdminReceiptsPage() {
               </option>
             ))}
           </select>
-          <select value={feeType} onChange={(e) => setFeeType(e.target.value)} className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm">
+          <select value={feeType} onChange={(e) => setFeeType(e.target.value)} className="rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm">
             <option value="">All fee types</option>
             {FEE_TYPES.map((t) => (
               <option key={t} value={t}>
@@ -124,7 +123,7 @@ export default function AdminReceiptsPage() {
               </option>
             ))}
           </select>
-          <select value={method} onChange={(e) => setMethod(e.target.value)} className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm">
+          <select value={method} onChange={(e) => setMethod(e.target.value)} className="rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm">
             <option value="">All methods</option>
             <option value="RAZORPAY">Razorpay / Online</option>
             {OFFLINE_METHODS.map((m) => (
@@ -133,12 +132,12 @@ export default function AdminReceiptsPage() {
               </option>
             ))}
           </select>
-          <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="rounded-md border border-neutral-300 px-3 py-2 text-sm" />
+          <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="rounded-control border border-neutral-300 px-3 py-2 text-sm" />
         </div>
 
-        <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-control border border-rule bg-white shadow-sm">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
+            <thead className="border-b border-rule bg-neutral-50 text-xs text-neutral-500">
               <tr>
                 <th className="px-5 py-3 font-medium">Receipt No.</th>
                 <th className="px-5 py-3 font-medium">Student</th>
@@ -191,7 +190,7 @@ export default function AdminReceiptsPage() {
                       <button
                         onClick={() => download(r)}
                         disabled={downloadingId === r.id}
-                        className="inline-flex items-center gap-1.5 rounded-md border border-neutral-300 px-3 py-1.5 text-xs font-medium text-navy hover:bg-neutral-50 disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 rounded-control border border-neutral-300 px-3 py-1.5 text-xs font-medium text-navy hover:bg-neutral-50 disabled:opacity-50"
                       >
                         {downloadingId === r.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
                         Download

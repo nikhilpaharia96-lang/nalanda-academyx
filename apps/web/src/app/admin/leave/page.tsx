@@ -40,7 +40,7 @@ export default function AdminLeavePage() {
         {!rows ? <Spinner /> : rows.length === 0 ? <Empty text="No leave requests." /> : (
           <div className="space-y-2">
             {rows.map((r) => (
-              <div key={r.id} className="rounded-lg border border-neutral-200 bg-white px-4 py-3">
+              <div key={r.id} className="rounded-control border border-rule bg-white px-4 py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div><p className="text-sm font-semibold text-navy">{r.studentName}</p><p className="text-xs text-neutral-500">{r.fromDate}{r.toDate !== r.fromDate ? ` → ${r.toDate}` : ""}</p></div>
                   <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${LEAVE_STYLE[r.status] || ""}`}>{r.status}</span>

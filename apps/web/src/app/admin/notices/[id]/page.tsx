@@ -53,9 +53,8 @@ export default function AdminEditNoticePage() {
 
   return (
     <AdminShell>
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-6 py-6 md:px-8">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">Content Management</p>
-        <h1 className="font-display text-2xl font-bold text-navy">Edit Notice</h1>
+      <div className="border-b border-rule bg-white px-4 py-4 md:px-8">
+        <h1 className="font-display text-2xl font-extrabold text-navy">Edit Notice</h1>
       </div>
 
       {loading && (
@@ -66,7 +65,7 @@ export default function AdminEditNoticePage() {
       )}
 
       {!loading && error && (
-        <div className="mx-auto flex max-w-3xl flex-col items-center gap-2 rounded-lg border border-red-200 bg-red-50 py-10 text-center">
+        <div className="mx-auto flex max-w-3xl flex-col items-center gap-2 rounded-control border border-red-200 bg-red-50 py-10 text-center">
           <AlertTriangle className="h-5 w-5 text-red-500" />
           <p className="text-sm text-red-600">{error}</p>
           <button onClick={() => router.push("/admin/notices")} className="inline-flex items-center gap-1.5 text-xs font-medium text-red-700 underline">

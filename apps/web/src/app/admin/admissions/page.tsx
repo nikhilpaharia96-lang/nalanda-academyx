@@ -104,7 +104,7 @@ function DetailModal({
             <strong>{application.studentName}</strong> has been enrolled as <span className="font-mono">{enrollResult.studentId}</span>. Share this
             temporary password with the parent — it will not be shown again.
           </p>
-          <div className="flex items-center justify-center gap-2 rounded-md bg-neutral-100 px-4 py-3 font-mono text-sm">
+          <div className="flex items-center justify-center gap-2 rounded-control bg-neutral-100 px-4 py-3 font-mono text-sm">
             {enrollResult.temporaryPassword}
             <button
               onClick={() => {
@@ -117,7 +117,7 @@ function DetailModal({
               {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
             </button>
           </div>
-          <button onClick={() => { onChanged(); }} className="rounded-md bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy/90">
+          <button onClick={() => { onChanged(); }} className="rounded-control bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy/90">
             Done
           </button>
         </div>
@@ -130,7 +130,7 @@ function DetailModal({
   return (
     <Modal title={application.studentName} subtitle={application.applicationNumber} onClose={onClose} width="max-w-xl">
       <div className="space-y-4">
-        {error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+        {error && <p className="rounded-control bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
 
         <div className="flex items-center gap-2">
           <StatusBadge status={application.status} />
@@ -161,13 +161,13 @@ function DetailModal({
         )}
 
         {nextStatuses.length > 0 && (
-          <div className="flex flex-wrap gap-2 border-t border-neutral-200 pt-4">
+          <div className="flex flex-wrap gap-2 border-t border-rule pt-4">
             {nextStatuses.map((s) => (
               <button
                 key={s}
                 onClick={() => transition(s)}
                 disabled={busyStatus !== null}
-                className={`rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50 ${
+                className={`rounded-control px-4 py-2 text-sm font-medium disabled:opacity-50 ${
                   s === "REJECTED" ? "border border-red-300 text-red-700 hover:bg-red-50" : "bg-navy text-white hover:bg-navy/90"
                 }`}
               >
@@ -217,15 +217,14 @@ export default function AdminAdmissionsPage() {
 
   return (
     <AdminShell>
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-8 py-6">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">Students</p>
-        <h1 className="font-display text-2xl font-bold text-navy">Admissions</h1>
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
+        <h1 className="font-display text-2xl font-extrabold text-navy">Admissions</h1>
         <p className="mt-1 text-sm text-neutral-500">Enquiries submitted through the public-site &ldquo;Apply Now&rdquo; form appear here automatically.</p>
       </div>
 
       <div className="p-8">
         <div className="mb-4">
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm">
+          <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm">
             <option value="">All statuses</option>
             {["SUBMITTED", "UNDER_REVIEW", "APPROVED", "PAYMENT_PENDING", "PAYMENT_COMPLETED", "ENROLLED", "REJECTED"].map((s) => (
               <option key={s} value={s}>
@@ -235,9 +234,9 @@ export default function AdminAdmissionsPage() {
           </select>
         </div>
 
-        <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-control border border-rule bg-white shadow-sm">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
+            <thead className="border-b border-rule bg-neutral-50 text-xs text-neutral-500">
               <tr>
                 <th className="px-5 py-3 font-medium">Application #</th>
                 <th className="px-5 py-3 font-medium">Student</th>

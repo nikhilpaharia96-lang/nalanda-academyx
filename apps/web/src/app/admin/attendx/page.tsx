@@ -36,7 +36,7 @@ export default function AdminAttendxPage() {
         <StudentPicker value={student} onPick={(s) => { setStudent(s); setIssued(null); }} />
         <button className={primaryBtn} disabled={!student || busy} onClick={issue}>{busy ? "Creating…" : "Create binding code"}</button>
         {issued && (
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center">
+          <div className="rounded-surface border border-emerald-200 bg-emerald-50 p-5 text-center">
             <p className="text-sm text-emerald-800">Code for {issued.name}</p>
             <p className="my-2 select-all font-mono text-4xl font-bold tracking-widest text-emerald-900">{issued.code}</p>
             <p className="text-xs text-emerald-700">Ye code sirf abhi dikh raha hai. Valid till {new Date(issued.expiresAt).toLocaleString()}. Ek baar use hone par bekaar.</p>

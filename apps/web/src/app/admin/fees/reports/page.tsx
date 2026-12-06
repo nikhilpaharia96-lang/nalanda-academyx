@@ -22,12 +22,12 @@ interface Summary {
 
 function SummaryCard({ label, value, icon: Icon, tone }: { label: string; value: string; icon: any; tone: string }) {
   return (
-    <div className="rounded-lg border border-neutral-200 bg-white p-5 shadow-sm">
+    <div className="rounded-control border border-rule bg-white p-5 shadow-sm">
       <div className="mb-2 flex items-center justify-between">
-        <p className="text-xs font-medium uppercase tracking-wide text-neutral-500">{label}</p>
+        <p className="text-xs font-semibold text-neutral-500">{label}</p>
         <Icon className={`h-4 w-4 ${tone}`} />
       </div>
-      <p className="font-display text-2xl font-bold text-navy">{value}</p>
+      <p className="font-display text-2xl font-extrabold text-navy">{value}</p>
     </div>
   );
 }
@@ -63,14 +63,13 @@ export default function FeeReportsPage() {
 
   return (
     <AdminShell>
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-8 py-6">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">Fees & Payments</p>
-        <h1 className="font-display text-2xl font-bold text-navy">Fee Reports</h1>
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
+        <h1 className="font-display text-2xl font-extrabold text-navy">Fee Reports</h1>
       </div>
 
       <div className="p-8">
         <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3">
-          <select value={academicYearId} onChange={(e) => setAcademicYearId(e.target.value)} className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm">
+          <select value={academicYearId} onChange={(e) => setAcademicYearId(e.target.value)} className="rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm">
             <option value="">All academic years</option>
             {years.map((y) => (
               <option key={y.id} value={y.id}>
@@ -78,7 +77,7 @@ export default function FeeReportsPage() {
               </option>
             ))}
           </select>
-          <select value={classId} onChange={(e) => setClassId(e.target.value)} className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm">
+          <select value={classId} onChange={(e) => setClassId(e.target.value)} className="rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm">
             <option value="">All classes</option>
             {classes.map((c) => (
               <option key={c.id} value={c.id}>
@@ -86,7 +85,7 @@ export default function FeeReportsPage() {
               </option>
             ))}
           </select>
-          <select value={feeType} onChange={(e) => setFeeType(e.target.value)} className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm">
+          <select value={feeType} onChange={(e) => setFeeType(e.target.value)} className="rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm">
             <option value="">All fee types</option>
             {FEE_TYPES.map((t) => (
               <option key={t} value={t}>
@@ -101,7 +100,7 @@ export default function FeeReportsPage() {
             <Loader2 className="h-6 w-6 animate-spin text-neutral-400" />
           </div>
         )}
-        {!loading && error && <p className="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+        {!loading && error && <p className="rounded-control bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 
         {!loading && !error && summary && (
           <>
@@ -112,10 +111,10 @@ export default function FeeReportsPage() {
               <SummaryCard label="Overdue" value={formatCurrency(summary.totalOverdue)} icon={AlertTriangle} tone="text-red-600" />
             </div>
 
-            <h2 className="mb-3 font-display text-sm font-bold uppercase tracking-wide text-neutral-500">Class / Section-wise Collection</h2>
-            <div className="overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm">
+            <h2 className="mb-3 font-display text-sm font-bold text-neutral-500">Class / Section-wise Collection</h2>
+            <div className="overflow-hidden rounded-control border border-rule bg-white shadow-sm">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
+                <thead className="border-b border-rule bg-neutral-50 text-xs text-neutral-500">
                   <tr>
                     <th className="px-5 py-3 font-medium">Class</th>
                     <th className="px-5 py-3 font-medium">Section</th>

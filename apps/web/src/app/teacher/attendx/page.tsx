@@ -18,9 +18,9 @@ interface Live { status: string; pingsPending: number; checks: { id: string; kin
 interface ResultRow { studentId: string; name: string; rollNumber: string; proposedStatus: "PRESENT" | "ABSENT" | "REVIEW"; score: number; flags: string[]; finalStatus: string | null; finalReason: string | null }
 
 const card = "rounded-surface border border-slate-200 bg-white p-4 shadow-sm";
-const field = "w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-portal";
-const btn = "inline-flex items-center justify-center gap-2 rounded-xl bg-portal px-4 py-3 text-base font-semibold text-white transition hover:bg-blue-600 disabled:opacity-50";
-const btnGhost = "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-semibold text-slate-800 transition hover:bg-slate-50 disabled:opacity-50";
+const field = "w-full rounded-surface border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-portal";
+const btn = "inline-flex items-center justify-center gap-2 rounded-surface bg-portal px-4 py-3 text-base font-semibold text-white transition hover:bg-blue-600 disabled:opacity-50";
+const btnGhost = "inline-flex items-center justify-center gap-2 rounded-surface border border-slate-300 bg-white px-4 py-3 text-base font-semibold text-slate-800 transition hover:bg-slate-50 disabled:opacity-50";
 
 const FLAG_TEXT: Record<string, string> = {
   FAST_SCAN: "Bahut tez scan (bot jaisa)",
@@ -86,7 +86,7 @@ function DisplayPanel({ sessionId }: { sessionId: string }) {
         ) : isCode ? (
           <p className="select-all font-mono text-6xl font-bold tracking-[0.25em] text-slate-900 sm:text-7xl">{d.code}</p>
         ) : (
-          img && <img src={img} alt="Attendance QR" className="mx-auto w-full max-w-sm rounded-2xl" />
+          img && <img src={img} alt="Attendance QR" className="mx-auto w-full max-w-sm rounded-surface" />
         )}
         <div className="mx-auto mt-3 h-1.5 w-full max-w-sm overflow-hidden rounded-full bg-slate-100">
           <div className="h-full bg-portal transition-all duration-300" style={{ width: `${Math.min(100, (left / (d?.intervalSec ?? 30)) * 100)}%` }} />
@@ -252,8 +252,8 @@ export default function TeacherAttendxPage() {
   return (
     <TeacherShell navItems={TEACHER_NAV} loginPath="/teacher/login" allowedRoles={["TEACHER"]} portalLabel="Teacher Portal" title="Smart Attendance">
       <div className="mx-auto max-w-3xl space-y-4 p-4">
-        {error && <div className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</div>}
-        {notice && <div className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</div>}
+        {error && <div className="rounded-surface bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+        {notice && <div className="rounded-surface bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</div>}
 
         {/* 1. Choose class and start */}
         {!sessionId && (
@@ -269,7 +269,7 @@ export default function TeacherAttendxPage() {
                 <label className="mb-1 mt-4 block text-sm font-medium text-slate-700">Check-in ka tareeka</label>
                 <div className="grid grid-cols-2 gap-2">
                   {([["CODE", "Code (seat se)"], ["QR", "QR (projector)"]] as const).map(([m, l]) => (
-                    <button key={m} type="button" onClick={() => setMode(m)} className={`rounded-xl border px-3 py-2.5 text-sm font-semibold ${mode === m ? "border-portal bg-blue-50 text-portal" : "border-slate-300 text-slate-700"}`}>{l}</button>
+                    <button key={m} type="button" onClick={() => setMode(m)} className={`rounded-surface border px-3 py-2.5 text-sm font-semibold ${mode === m ? "border-portal bg-blue-50 text-portal" : "border-slate-300 text-slate-700"}`}>{l}</button>
                   ))}
                 </div>
                 <p className="mt-2 text-xs text-slate-500">{mode === "CODE" ? "Recommended: students apni seat se board/projector ka code type karte hain. Teacher ke paas bheed nahi lagti." : "Sirf tab chuniye jab bada projector/TV ho. Chhote phone screen par sab paas aayenge."}</p>
@@ -364,7 +364,7 @@ export default function TeacherAttendxPage() {
                     {r.flags.length > 0 && <p className="mt-1 text-xs text-amber-700">{r.flags.map((f) => FLAG_TEXT[f] ?? f).join(" · ")}</p>}
                     <div className="mt-2 flex gap-2">
                       {(["PRESENT", "ABSENT", "LATE", "LEAVE"] as const).map((s) => (
-                        <button key={s} onClick={() => decide(r.studentId, s)} className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${r.finalStatus === s ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 text-slate-700"}`}>{s[0] + s.slice(1).toLowerCase()}</button>
+                        <button key={s} onClick={() => decide(r.studentId, s)} className={`rounded-control border px-2.5 py-1 text-xs font-medium ${r.finalStatus === s ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 text-slate-700"}`}>{s[0] + s.slice(1).toLowerCase()}</button>
                       ))}
                     </div>
                   </li>

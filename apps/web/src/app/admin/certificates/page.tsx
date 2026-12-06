@@ -65,7 +65,7 @@ export default function AdminCertificatesPage() {
       <div className="space-y-4 p-6 md:p-8">
         <div className="flex gap-2">
           {([["certs", "Certificates"], ["cards", "ID Cards"]] as const).map(([k, l]) => (
-            <button key={k} onClick={() => setTab(k)} className={`rounded-md px-4 py-1.5 text-sm font-medium ${tab === k ? "bg-navy text-white" : "bg-white text-navy ring-1 ring-neutral-300"}`}>{l}</button>
+            <button key={k} onClick={() => setTab(k)} className={`rounded-control px-4 py-1.5 text-sm font-medium ${tab === k ? "bg-navy text-white" : "bg-white text-navy ring-1 ring-neutral-300"}`}>{l}</button>
           ))}
         </div>
         {error && <ErrorBox message={error} />}
@@ -78,7 +78,7 @@ export default function AdminCertificatesPage() {
             {!rows ? <Spinner /> : rows.length === 0 ? <Empty text="No certificates issued yet." /> : (
               <div className="space-y-2">
                 {rows.map((c) => (
-                  <div key={c.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-white px-4 py-3">
+                  <div key={c.id} className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-rule bg-white px-4 py-3">
                     <div>
                       <p className="text-sm font-semibold text-navy">{c.studentName} <span className="font-normal text-neutral-500">· {TYPE_LABEL[c.type] || c.type}</span></p>
                       <p className="font-mono text-xs text-neutral-500">{c.certificateNumber} · {c.issuedOn}</p>
@@ -94,7 +94,7 @@ export default function AdminCertificatesPage() {
             )}
           </>
         ) : (
-          <div className="max-w-xl space-y-4 rounded-lg border border-neutral-200 bg-white p-5">
+          <div className="max-w-xl space-y-4 rounded-control border border-rule bg-white p-5">
             <div className="flex items-center gap-2"><IdCard className="h-5 w-5 text-academic" /><p className="text-sm font-semibold text-navy">Print ID cards</p></div>
             <p className="text-xs text-neutral-500">Creates an A4 sheet with 10 cards per page for all active students of a class. Photos are not included yet.</p>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -120,7 +120,7 @@ export default function AdminCertificatesPage() {
               <Field label="Date of leaving"><input type="date" className={inputClass} value={form.dateOfLeaving} onChange={(e) => setForm({ ...form, dateOfLeaving: e.target.value })} /></Field>
               <Field label="Reason for leaving"><input className={inputClass} value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} /></Field>
               <Field label="Remarks (optional)"><input className={inputClass} value={form.remarks} onChange={(e) => setForm({ ...form, remarks: e.target.value })} /></Field>
-              <label className="flex items-start gap-2 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
+              <label className="flex items-start gap-2 rounded-control bg-amber-50 p-3 text-sm text-amber-900">
                 <input type="checkbox" className="mt-1" checked={form.markStudentLeft} onChange={(e) => setForm({ ...form, markStudentLeft: e.target.checked })} />
                 <span>Also mark this student as <b>Transferred</b> and release their hostel room and bus seat. The student will no longer appear in active lists.</span>
               </label>

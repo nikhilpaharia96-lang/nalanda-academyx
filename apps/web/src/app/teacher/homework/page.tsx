@@ -62,9 +62,8 @@ export default function TeacherHomeworkPage() {
 
   return (
     <TeacherShell navItems={TEACHER_NAV} loginPath="/teacher/login" allowedRoles={["TEACHER"]} portalLabel="Teacher Portal">
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-6 py-6 sm:px-8">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">Teacher Portal</p>
-        <h1 className="font-display text-2xl font-bold text-navy">Homework</h1>
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
+        <h1 className="font-display text-2xl font-extrabold text-navy">Homework</h1>
       </div>
       <div className="space-y-5 p-6 sm:p-8">
         {error && <ErrorBox message={error} />}
@@ -72,7 +71,7 @@ export default function TeacherHomeworkPage() {
           <>
             <Field label="Class"><select className={inputClass} value={sel} onChange={(e) => setSel(e.target.value)}>{assignments.map((a) => <option key={a.id} value={a.id}>{label(a)}</option>)}</select></Field>
 
-            <div className="space-y-3 rounded-lg border border-neutral-200 bg-white p-4">
+            <div className="space-y-3 rounded-control border border-rule bg-white p-4">
               <p className="text-sm font-semibold text-navy">Post homework</p>
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Subject"><select className={inputClass} value={form.subjectId} onChange={(e) => setForm({ ...form, subjectId: e.target.value })}><option value="">Select subject</option>{subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
@@ -86,7 +85,7 @@ export default function TeacherHomeworkPage() {
             {!rows ? <Spinner /> : rows.length === 0 ? <Empty text="Nothing posted for this class yet." /> : (
               <div className="space-y-2">
                 {rows.map((r) => (
-                  <div key={r.id} className="flex items-start justify-between gap-3 rounded-lg border border-neutral-200 bg-white px-4 py-3">
+                  <div key={r.id} className="flex items-start justify-between gap-3 rounded-control border border-rule bg-white px-4 py-3">
                     <div>
                       <p className="text-sm font-semibold text-navy">{r.title}</p>
                       <p className="text-xs text-neutral-500">{r.subjectName} · due {r.dueDate}</p>

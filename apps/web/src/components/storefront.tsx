@@ -117,7 +117,7 @@ function ProductCard({ product, onAdd }: { product: CatalogProduct; onAdd: (prod
   }
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm">
+    <div className="flex flex-col overflow-hidden rounded-control border border-rule bg-white shadow-sm">
       <div className="flex h-32 items-center justify-center bg-neutral-50">
         {product.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -129,13 +129,13 @@ function ProductCard({ product, onAdd }: { product: CatalogProduct; onAdd: (prod
       <div className="flex flex-1 flex-col p-4">
         <div className="mb-1 flex items-start justify-between gap-2">
           <h3 className="font-display text-sm font-bold text-navy">{product.name}</h3>
-          {product.required && <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-amber-700">Required</span>}
+          {product.required && <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">Required</span>}
         </div>
         {product.category && <p className="mb-2 text-xs text-neutral-400">{product.category.name}</p>}
         {product.description && <p className="mb-3 line-clamp-2 text-xs text-neutral-500">{product.description}</p>}
 
         {product.hasVariants && product.variants.length > 0 && (
-          <select value={variantId} onChange={(e) => setVariantId(e.target.value)} className="mb-3 w-full rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-xs outline-none focus:border-academic">
+          <select value={variantId} onChange={(e) => setVariantId(e.target.value)} className="mb-3 w-full rounded-control border border-neutral-300 bg-white px-2 py-1.5 text-xs outline-none focus:border-academic">
             {product.variants.map((v) => (
               <option key={v.id} value={v.id} disabled={v.available <= 0}>
                 {v.label} {v.available <= 0 ? "(Out of stock)" : ""}
@@ -152,7 +152,7 @@ function ProductCard({ product, onAdd }: { product: CatalogProduct; onAdd: (prod
           <button
             onClick={handleAdd}
             disabled={!inStock || adding || (product.hasVariants && !variantId)}
-            className="flex items-center gap-1 rounded-md bg-navy px-3 py-1.5 text-xs font-medium text-white hover:bg-navy/90 disabled:cursor-not-allowed disabled:bg-neutral-300"
+            className="flex items-center gap-1 rounded-control bg-navy px-3 py-1.5 text-xs font-medium text-white hover:bg-navy/90 disabled:cursor-not-allowed disabled:bg-neutral-300"
           >
             {adding ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />}
             {inStock ? "Add" : "Out of stock"}
@@ -265,10 +265,10 @@ export function Storefront({ studentId, studentName }: { studentId: string; stud
   return (
     <div>
       {message && (
-        <div className={`mb-4 rounded-md px-4 py-3 text-sm ${message.type === "success" ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}>{message.text}</div>
+        <div className={`mb-4 rounded-control px-4 py-3 text-sm ${message.type === "success" ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}>{message.text}</div>
       )}
 
-      <div className="mb-6 flex gap-2 border-b border-neutral-200">
+      <div className="mb-6 flex gap-2 border-b border-rule">
         {(
           [
             ["shop", "Shop"],
@@ -294,7 +294,7 @@ export function Storefront({ studentId, studentName }: { studentId: string; stud
           )}
           {catalog && catalog.required.length > 0 && (
             <div className="mb-8">
-              <h2 className="mb-3 font-display text-sm font-bold uppercase tracking-wide text-navy">⭐ Required for your class</h2>
+              <h2 className="mb-3 font-display text-sm font-bold text-navy">⭐ Required for your class</h2>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {catalog.required.map((p) => (
                   <ProductCard key={p.id} product={p} onAdd={handleAdd} />
@@ -304,7 +304,7 @@ export function Storefront({ studentId, studentName }: { studentId: string; stud
           )}
           {catalog && catalog.optional.length > 0 && (
             <div>
-              <h2 className="mb-3 font-display text-sm font-bold uppercase tracking-wide text-navy">Optional Items</h2>
+              <h2 className="mb-3 font-display text-sm font-bold text-navy">Optional Items</h2>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {catalog.optional.map((p) => (
                   <ProductCard key={p.id} product={p} onAdd={handleAdd} />
@@ -319,14 +319,14 @@ export function Storefront({ studentId, studentName }: { studentId: string; stud
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           <div className="lg:col-span-2">
             {(!cart || cart.items.length === 0) && (
-              <div className="rounded-lg border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-500">
+              <div className="rounded-control border border-dashed border-neutral-300 p-10 text-center text-sm text-neutral-500">
                 <ShoppingCart className="mx-auto mb-3 h-8 w-8 text-neutral-300" />
                 Your cart is empty.
               </div>
             )}
             <div className="space-y-3">
               {cart?.items.map((item) => (
-                <div key={item.id} className="flex items-center gap-4 rounded-lg border border-neutral-200 bg-white p-4">
+                <div key={item.id} className="flex items-center gap-4 rounded-control border border-rule bg-white p-4">
                   <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded bg-neutral-50">
                     {item.imageUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -358,7 +358,7 @@ export function Storefront({ studentId, studentName }: { studentId: string; stud
             </div>
           </div>
 
-          <div className="rounded-lg border border-neutral-200 bg-white p-5">
+          <div className="rounded-control border border-rule bg-white p-5">
             <h3 className="mb-4 font-display text-sm font-bold text-navy">Order Summary</h3>
 
             <div className="mb-4 space-y-2 text-sm">
@@ -370,7 +370,7 @@ export function Storefront({ studentId, studentName }: { studentId: string; stud
                 <span className="text-neutral-500">Delivery/collection fee</span>
                 <span>{formatCurrency(deliveryFee)}</span>
               </div>
-              <div className="flex justify-between border-t border-neutral-200 pt-2 font-bold text-navy">
+              <div className="flex justify-between border-t border-rule pt-2 font-bold text-navy">
                 <span>Grand Total</span>
                 <span>{formatCurrency(estimatedTotal)}</span>
               </div>
@@ -378,7 +378,7 @@ export function Storefront({ studentId, studentName }: { studentId: string; stud
 
             <div className="mb-3">
               <label className="mb-1 block text-xs font-medium text-neutral-600">Collection method</label>
-              <select value={fulfillment} onChange={(e) => setFulfillment(e.target.value as "PICKUP" | "DELIVERY")} className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic">
+              <select value={fulfillment} onChange={(e) => setFulfillment(e.target.value as "PICKUP" | "DELIVERY")} className="w-full rounded-control border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic">
                 {settings?.pickupAvailable !== false && <option value="PICKUP">School Collection</option>}
                 {settings?.deliveryAvailable && <option value="DELIVERY">Home Delivery</option>}
               </select>
@@ -392,24 +392,24 @@ export function Storefront({ studentId, studentName }: { studentId: string; stud
             {fulfillment === "DELIVERY" && (
               <div className="mb-3">
                 <label className="mb-1 block text-xs font-medium text-neutral-600">Delivery address</label>
-                <textarea value={contactAddress} onChange={(e) => setContactAddress(e.target.value)} rows={2} className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic" />
+                <textarea value={contactAddress} onChange={(e) => setContactAddress(e.target.value)} rows={2} className="w-full rounded-control border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic" />
               </div>
             )}
 
             <div className="mb-3">
               <label className="mb-1 block text-xs font-medium text-neutral-600">Contact phone</label>
-              <input value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic" />
+              <input value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} className="w-full rounded-control border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic" />
             </div>
 
             <div className="mb-4">
               <label className="mb-1 block text-xs font-medium text-neutral-600">Coupon code</label>
-              <input value={couponCode} onChange={(e) => setCouponCode(e.target.value.toUpperCase())} placeholder="Optional" className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic" />
+              <input value={couponCode} onChange={(e) => setCouponCode(e.target.value.toUpperCase())} placeholder="Optional" className="w-full rounded-control border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic" />
             </div>
 
             <button
               onClick={handleCheckout}
               disabled={!cart || cart.items.length === 0 || checkingOut}
-              className="flex w-full items-center justify-center gap-2 rounded-md bg-academic px-4 py-2.5 text-sm font-semibold text-navy hover:bg-academic/90 disabled:cursor-not-allowed disabled:bg-neutral-300"
+              className="flex w-full items-center justify-center gap-2 rounded-control bg-academic px-4 py-2.5 text-sm font-semibold text-navy hover:bg-academic/90 disabled:cursor-not-allowed disabled:bg-neutral-300"
             >
               {checkingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
               Proceed to Payment
@@ -422,7 +422,7 @@ export function Storefront({ studentId, studentName }: { studentId: string; stud
         <div className="space-y-4">
           {(!orders || orders.length === 0) && <p className="text-sm text-neutral-500">No orders yet.</p>}
           {orders?.map((order) => (
-            <div key={order.id} className="rounded-lg border border-neutral-200 bg-white p-5">
+            <div key={order.id} className="rounded-control border border-rule bg-white p-5">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="font-display text-sm font-bold text-navy">{order.orderNumber}</p>
@@ -443,7 +443,7 @@ export function Storefront({ studentId, studentName }: { studentId: string; stud
                   </div>
                 ))}
               </div>
-              <div className="flex items-center justify-between border-t border-neutral-200 pt-3">
+              <div className="flex items-center justify-between border-t border-rule pt-3">
                 <span className="flex items-center gap-1 text-xs text-neutral-500">
                   <Receipt className="h-3 w-3" /> {order.fulfillmentMethod === "PICKUP" ? "School Collection" : "Home Delivery"}
                 </span>

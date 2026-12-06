@@ -83,7 +83,7 @@ export default function AdminConcessionsPage() {
       <div className="space-y-4 p-6 md:p-8">
         <div className="flex gap-2">
           {([["schemes", "Schemes"], ["grant", "Give to student"], ["report", "Report"]] as const).filter(([k]) => k !== "grant" || canEdit).map(([k, l]) => (
-            <button key={k} onClick={() => { setTab(k); setNotice(null); }} className={`rounded-md px-4 py-1.5 text-sm font-medium ${tab === k ? "bg-navy text-white" : "bg-white text-navy ring-1 ring-neutral-300"}`}>{l}</button>
+            <button key={k} onClick={() => { setTab(k); setNotice(null); }} className={`rounded-control px-4 py-1.5 text-sm font-medium ${tab === k ? "bg-navy text-white" : "bg-white text-navy ring-1 ring-neutral-300"}`}>{l}</button>
           ))}
         </div>
         {(base.error || error) && <ErrorBox message={(base.error || error)!} />}
@@ -91,7 +91,7 @@ export default function AdminConcessionsPage() {
         {tab === "schemes" && (!schemes ? <Spinner /> : schemes.length === 0 ? <Empty text="No schemes yet. Create one such as “RTE 100%”, “Sibling 10%” or “Staff ward 50%”." /> : (
           <div className="space-y-2">
             {schemes.map((s) => (
-              <div key={s.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-white px-4 py-3">
+              <div key={s.id} className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-rule bg-white px-4 py-3">
                 <div>
                   <p className="text-sm font-semibold text-navy">{s.name}{!s.active && <span className="ml-2 text-xs text-neutral-400">(inactive)</span>}</p>
                   <p className="text-xs text-neutral-500">{valueLabel(s)} · {s.feeType ? s.feeType.replace(/_/g, " ").toLowerCase() : "all fee types"}</p>
@@ -107,7 +107,7 @@ export default function AdminConcessionsPage() {
 
         {tab === "grant" && (
           <div className="space-y-4">
-            <div className="max-w-xl space-y-3 rounded-lg border border-neutral-200 bg-white p-5">
+            <div className="max-w-xl space-y-3 rounded-control border border-rule bg-white p-5">
               <StudentPicker value={student} onPick={(s) => { setStudent(s); setNotice(null); }} />
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Scheme"><select className={inputClass} value={g.concessionId} onChange={(e) => setG({ ...g, concessionId: e.target.value })}><option value="">Select scheme</option>{(schemes || []).filter((s) => s.active).map((s) => <option key={s.id} value={s.id}>{s.name} ({valueLabel(s)})</option>)}</select></Field>
@@ -116,11 +116,11 @@ export default function AdminConcessionsPage() {
               <Field label="Reason / reference (kept on record)"><input className={inputClass} placeholder="e.g. RTE allotment letter no. 123" value={g.reason} onChange={(e) => setG({ ...g, reason: e.target.value })} /></Field>
               <label className="flex items-start gap-2 text-sm text-neutral-700"><input type="checkbox" className="mt-1" checked={g.applyToExisting} onChange={(e) => setG({ ...g, applyToExisting: e.target.checked })} /><span>Also reduce fees already generated for this year, if nothing has been paid on them. Paid and part-paid fees are never changed.</span></label>
               <button className={primaryBtn} disabled={saving || !student || !g.concessionId || g.reason.trim().length < 3} onClick={grant}>{saving ? "Saving…" : "Give concession"}</button>
-              {notice && <p className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{notice}</p>}
+              {notice && <p className="rounded-control bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{notice}</p>}
             </div>
 
             {student && grants && (
-              <div className="max-w-xl rounded-lg border border-neutral-200 bg-white p-5">
+              <div className="max-w-xl rounded-control border border-rule bg-white p-5">
                 <p className="text-sm font-semibold text-navy">{student.name}: concessions</p>
                 <p className="mb-2 text-xs text-neutral-500">Total discounted so far: <b>{inr(grants.totalDiscounted)}</b></p>
                 {grants.grants.length === 0 ? <p className="text-sm text-neutral-500">None.</p> : grants.grants.map((x) => (
@@ -139,8 +139,8 @@ export default function AdminConcessionsPage() {
             <select className={`${inputClass} sm:w-56`} value={reportYear} onChange={(e) => setReportYear(e.target.value)}><option value="">All years</option>{base.years.map((y) => <option key={y.id} value={y.id}>{y.name}</option>)}</select>
             {!report ? <Spinner /> : report.items.length === 0 ? <Empty text="No concessions have been applied to any fee yet." /> : (
               <>
-                <div className="rounded-lg border border-neutral-200 bg-white p-4"><p className="text-xs text-neutral-500">Total discount given</p><p className="text-2xl font-bold text-navy">{inr(report.grandTotal)}</p></div>
-                <div className="divide-y divide-neutral-100 rounded-lg border border-neutral-200 bg-white">
+                <div className="rounded-control border border-rule bg-white p-4"><p className="text-xs text-neutral-500">Total discount given</p><p className="text-2xl font-bold text-navy">{inr(report.grandTotal)}</p></div>
+                <div className="divide-y divide-neutral-100 rounded-control border border-rule bg-white">
                   {report.items.map((r) => (
                     <div key={r.concessionId} className="flex items-center justify-between gap-3 px-4 py-3">
                       <div><p className="text-sm font-semibold text-navy">{r.name}</p><p className="text-xs text-neutral-500">{r.students} student(s) · {r.fees} fee(s)</p></div>

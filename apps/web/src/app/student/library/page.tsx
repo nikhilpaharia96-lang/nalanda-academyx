@@ -31,9 +31,8 @@ export default function StudentLibraryPage() {
 
   return (
     <StudentShell navItems={STUDENT_NAV} loginPath="/student/login" allowedRoles={["STUDENT"]} portalLabel="Student Portal">
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-6 py-6 sm:px-8">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">Student Portal</p>
-        <h1 className="font-display text-2xl font-bold text-navy">Library</h1>
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
+        <h1 className="font-display text-2xl font-extrabold text-navy">Library</h1>
       </div>
       <div className="space-y-6 p-6 sm:p-8">
         {error && <ErrorBox message={error} />}
@@ -43,7 +42,7 @@ export default function StudentLibraryPage() {
           {reqs.length === 0 ? <Empty text="You haven't requested any books yet." /> : (
             <div className="space-y-2">
               {reqs.map((r) => (
-                <div key={r.id} className="flex items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-white px-4 py-3">
+                <div key={r.id} className="flex items-center justify-between gap-3 rounded-control border border-rule bg-white px-4 py-3">
                   <div>
                     <p className="text-sm font-medium text-navy">{r.bookTitle}</p>
                     <p className="text-xs text-neutral-500">{r.status}{r.dueDate && r.status === "ISSUED" ? ` · due ${r.dueDate}` : ""}</p>
@@ -63,7 +62,7 @@ export default function StudentLibraryPage() {
               {books.map((b) => {
                 const existing = open(b.title);
                 return (
-                  <div key={b.id} className="flex items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-white px-4 py-3">
+                  <div key={b.id} className="flex items-center justify-between gap-3 rounded-control border border-rule bg-white px-4 py-3">
                     <div>
                       <p className="text-sm font-medium text-navy">{b.title}</p>
                       <p className="text-xs text-neutral-500">{b.author || "Unknown author"}{b.location ? ` · Shelf ${b.location}` : ""} · {b.availableCopies > 0 ? `${b.availableCopies} available` : "Not available"}</p>

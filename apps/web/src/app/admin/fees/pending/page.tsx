@@ -69,14 +69,13 @@ export default function PendingFeesPage() {
 
   return (
     <AdminShell>
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-8 py-6">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">Fees & Payments</p>
-        <h1 className="font-display text-2xl font-bold text-navy">Pending Fees</h1>
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
+        <h1 className="font-display text-2xl font-extrabold text-navy">Pending Fees</h1>
       </div>
 
       <div className="p-8">
         <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-5">
-          <select value={classId} onChange={(e) => setClassId(e.target.value)} className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm">
+          <select value={classId} onChange={(e) => setClassId(e.target.value)} className="rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm">
             <option value="">All classes</option>
             {classes.map((c) => (
               <option key={c.id} value={c.id}>
@@ -84,7 +83,7 @@ export default function PendingFeesPage() {
               </option>
             ))}
           </select>
-          <select value={sectionId} onChange={(e) => setSectionId(e.target.value)} disabled={!classId} className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm disabled:bg-neutral-100">
+          <select value={sectionId} onChange={(e) => setSectionId(e.target.value)} disabled={!classId} className="rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm disabled:bg-neutral-100">
             <option value="">All sections</option>
             {sections.map((s) => (
               <option key={s.id} value={s.id}>
@@ -92,7 +91,7 @@ export default function PendingFeesPage() {
               </option>
             ))}
           </select>
-          <select value={feeType} onChange={(e) => setFeeType(e.target.value)} className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm">
+          <select value={feeType} onChange={(e) => setFeeType(e.target.value)} className="rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm">
             <option value="">All fee types</option>
             {FEE_TYPES.map((t) => (
               <option key={t} value={t}>
@@ -100,19 +99,19 @@ export default function PendingFeesPage() {
               </option>
             ))}
           </select>
-          <input type="date" value={dueDateFrom} onChange={(e) => setDueDateFrom(e.target.value)} className="rounded-md border border-neutral-300 px-3 py-2 text-sm" placeholder="Due from" />
-          <input type="date" value={dueDateTo} onChange={(e) => setDueDateTo(e.target.value)} className="rounded-md border border-neutral-300 px-3 py-2 text-sm" placeholder="Due to" />
+          <input type="date" value={dueDateFrom} onChange={(e) => setDueDateFrom(e.target.value)} className="rounded-control border border-neutral-300 px-3 py-2 text-sm" placeholder="Due from" />
+          <input type="date" value={dueDateTo} onChange={(e) => setDueDateTo(e.target.value)} className="rounded-control border border-neutral-300 px-3 py-2 text-sm" placeholder="Due to" />
         </div>
 
         {!loading && !error && rows.length > 0 && (
-          <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <div className="mb-4 rounded-control border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
             <strong>{rows.length}</strong> unpaid fee record{rows.length === 1 ? "" : "s"} totalling <strong>{formatCurrency(totalDue)}</strong> remaining.
           </div>
         )}
 
-        <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-control border border-rule bg-white shadow-sm">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
+            <thead className="border-b border-rule bg-neutral-50 text-xs text-neutral-500">
               <tr>
                 <th className="px-5 py-3 font-medium">Student</th>
                 <th className="px-5 py-3 font-medium">Class</th>

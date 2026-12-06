@@ -41,11 +41,11 @@ export default function AdminDocumentsPage() {
         <button className={primaryBtn} disabled={!student} onClick={() => { setForm({ name: "", fileUrl: "", category: CATEGORIES[0], visibility: "SHARED" }); setModalError(null); setOpen(true); }}><Plus className="h-4 w-4" /> Add by link</button>
       </PageHeader>
       <div className="space-y-4 p-6 md:p-8">
-        <p className="rounded-md bg-amber-50 px-4 py-3 text-xs text-amber-800">File upload to cloud storage is not set up yet. For now, store the document on Google Drive or similar and add its link here.</p>
+        <p className="rounded-control bg-amber-50 px-4 py-3 text-xs text-amber-800">File upload to cloud storage is not set up yet. For now, store the document on Google Drive or similar and add its link here.</p>
         <StudentPicker value={student} onPick={setStudent} label="Find student" />
         {error && <ErrorBox message={error} />}
         {!student ? <Empty text="Search for a student to see their documents." /> : !docs && !error ? <Spinner /> : docs && docs.length === 0 ? <Empty text="No documents for this student yet." /> : (
-          <div className="divide-y divide-neutral-100 rounded-lg border border-neutral-200 bg-white">
+          <div className="divide-y divide-neutral-100 rounded-control border border-rule bg-white">
             {docs?.map((d) => (
               <div key={d.id} className="flex items-center justify-between gap-3 px-4 py-3">
                 <div><p className="text-sm font-semibold text-navy">{d.name}</p><p className="text-xs text-neutral-500">{d.category} · {d.visibility === "SHARED" ? "Visible to family" : "Private"} · {d.createdAt.slice(0, 10)}</p></div>

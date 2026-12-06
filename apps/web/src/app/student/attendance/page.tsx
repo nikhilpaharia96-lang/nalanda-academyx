@@ -34,14 +34,13 @@ export default function StudentAttendancePage() {
 
   return (
     <StudentShell navItems={STUDENT_NAV} loginPath="/student/login" allowedRoles={["STUDENT"]} portalLabel="Student Portal">
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-6 py-6 sm:px-8">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">Student Portal</p>
-        <h1 className="font-display text-2xl font-bold text-navy">Attendance</h1>
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
+        <h1 className="font-display text-2xl font-extrabold text-navy">Attendance</h1>
       </div>
 
-      <div className="p-6 sm:p-8">
+      <div className="p-4 sm:p-8">
         <div className="mb-6 flex flex-wrap items-center gap-4">
-          <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="rounded-md border border-neutral-300 px-3 py-2 text-sm" />
+          <input type="month" value={month} onChange={(e) => setMonth(e.target.value)} className="rounded-control border border-neutral-300 px-3 py-2 text-sm" />
           {data && (
             <div className="flex gap-4 text-sm">
               <span className="font-semibold text-navy">{data.summary.percentage != null ? `${data.summary.percentage}%` : "—"} this month</span>
@@ -61,9 +60,9 @@ export default function StudentAttendancePage() {
 
         {data && data.records.length === 0 && <p className="text-sm text-neutral-500">No attendance records for this month.</p>}
 
-        <div className="overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-control border border-rule bg-white shadow-sm">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
+            <thead className="border-b border-rule bg-neutral-50 text-xs text-neutral-500">
               <tr>
                 <th className="px-5 py-3 font-medium">Date</th>
                 <th className="px-5 py-3 font-medium">Status</th>

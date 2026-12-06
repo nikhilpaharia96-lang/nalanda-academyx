@@ -18,15 +18,14 @@ export default function StudentEventsPage() {
 
   return (
     <StudentShell navItems={STUDENT_NAV} loginPath="/student/login" allowedRoles={["STUDENT"]} portalLabel="Student Portal">
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-6 py-6 sm:px-8">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">Student Portal</p>
-        <h1 className="font-display text-2xl font-bold text-navy">Events</h1>
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
+        <h1 className="font-display text-2xl font-extrabold text-navy">Events</h1>
       </div>
 
-      <div className="p-6 sm:p-8">
+      <div className="p-4 sm:p-8">
         <div className="mb-4 flex gap-2">
-          <button onClick={() => setWhen("upcoming")} className={`rounded-md px-3 py-1.5 text-sm font-medium ${when === "upcoming" ? "bg-academic text-white" : "bg-white text-neutral-600 border border-neutral-300"}`}>Upcoming</button>
-          <button onClick={() => setWhen("past")} className={`rounded-md px-3 py-1.5 text-sm font-medium ${when === "past" ? "bg-academic text-white" : "bg-white text-neutral-600 border border-neutral-300"}`}>Past</button>
+          <button onClick={() => setWhen("upcoming")} className={`rounded-control px-3 py-1.5 text-sm font-medium ${when === "upcoming" ? "bg-academic text-white" : "bg-white text-neutral-600 border border-neutral-300"}`}>Upcoming</button>
+          <button onClick={() => setWhen("past")} className={`rounded-control px-3 py-1.5 text-sm font-medium ${when === "past" ? "bg-academic text-white" : "bg-white text-neutral-600 border border-neutral-300"}`}>Past</button>
         </div>
 
         {!events && (
@@ -37,8 +36,8 @@ export default function StudentEventsPage() {
         {events && events.length === 0 && <p className="text-sm text-neutral-500">No {when} events.</p>}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {events?.map((e) => (
-            <div key={e.id} className="rounded-lg border border-neutral-200 bg-white p-5 shadow-sm">
-              <span className="text-xs font-medium uppercase tracking-wide text-academic">{e.category}</span>
+            <div key={e.id} className="rounded-control border border-rule bg-white p-5 shadow-sm">
+              <span className="text-xs font-semibold text-academic">{e.category}</span>
               <h3 className="font-display font-semibold text-navy">{e.title}</h3>
               <p className="mt-1 text-sm text-neutral-600">{e.description}</p>
               <div className="mt-3 flex items-center justify-between text-xs text-neutral-500">

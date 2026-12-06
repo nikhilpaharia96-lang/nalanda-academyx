@@ -51,10 +51,9 @@ export default function AdminStoreCategoriesPage() {
 
   return (
     <AdminShell>
-      <div className="ledger-bg flex items-center justify-between border-b border-neutral-200 bg-white px-8 py-6">
+      <div className="flex items-center justify-between border-b border-rule bg-white px-4 py-4 sm:px-8">
         <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-academic">School Store</p>
-          <h1 className="font-display text-2xl font-bold text-navy">Categories</h1>
+          <h1 className="font-display text-2xl font-extrabold text-navy">Categories</h1>
         </div>
         <button
           onClick={() => {
@@ -62,14 +61,14 @@ export default function AdminStoreCategoriesPage() {
             setError(null);
             setShowCreate(true);
           }}
-          className="flex items-center gap-1.5 rounded-md bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy/90"
+          className="flex items-center gap-1.5 rounded-control bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy/90"
         >
           <Plus className="h-4 w-4" /> Add Category
         </button>
       </div>
 
       <div className="p-8">
-        <div className="overflow-hidden rounded-lg border border-neutral-200 bg-white">
+        <div className="overflow-hidden rounded-control border border-rule bg-white">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-neutral-100 text-left text-xs uppercase text-neutral-500">
@@ -114,23 +113,23 @@ export default function AdminStoreCategoriesPage() {
       {showCreate && (
         <Modal title="Add Category" onClose={() => setShowCreate(false)}>
           <div className="space-y-3">
-            {error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+            {error && <p className="rounded-control bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
             <div>
               <label className="mb-1 block text-xs font-medium text-neutral-600">Name</label>
-              <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Books, Uniform, Stationery" className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic" />
+              <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Books, Uniform, Stationery" className="w-full rounded-control border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic" />
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium text-neutral-600">Icon (emoji, optional)</label>
-              <input value={form.icon} onChange={(e) => setForm({ ...form, icon: e.target.value })} placeholder="📚" className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic" />
+              <input value={form.icon} onChange={(e) => setForm({ ...form, icon: e.target.value })} placeholder="📚" className="w-full rounded-control border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic" />
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium text-neutral-600">Display Order</label>
-              <input type="number" value={form.displayOrder} onChange={(e) => setForm({ ...form, displayOrder: Number(e.target.value) })} className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic" />
+              <input type="number" value={form.displayOrder} onChange={(e) => setForm({ ...form, displayOrder: Number(e.target.value) })} className="w-full rounded-control border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-academic" />
             </div>
             <button
               onClick={submitCreate}
               disabled={!form.name || saving}
-              className="flex w-full items-center justify-center gap-2 rounded-md bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy/90 disabled:bg-neutral-300"
+              className="flex w-full items-center justify-center gap-2 rounded-control bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy/90 disabled:bg-neutral-300"
             >
               {saving && <Loader2 className="h-4 w-4 animate-spin" />} Create Category
             </button>

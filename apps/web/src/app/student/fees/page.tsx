@@ -123,14 +123,13 @@ export default function StudentFeesPage() {
 
   return (
     <StudentShell navItems={STUDENT_NAV} loginPath="/student/login" allowedRoles={["STUDENT"]} portalLabel="Student Portal">
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-6 py-6 sm:px-8">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">Student Portal</p>
-        <h1 className="font-display text-2xl font-bold text-navy">Fees &amp; Payments</h1>
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
+        <h1 className="font-display text-2xl font-extrabold text-navy">Fees &amp; Payments</h1>
       </div>
 
       <div className="space-y-8 p-6 sm:p-8">
         {message && (
-          <p className={`rounded-md px-4 py-3 text-sm ${message.type === "success" ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}>{message.text}</p>
+          <p className={`rounded-control px-4 py-3 text-sm ${message.type === "success" ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`}>{message.text}</p>
         )}
 
         {!fees && (
@@ -141,9 +140,9 @@ export default function StudentFeesPage() {
 
         {fees && (
           <section>
-            <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-neutral-500">Pending &amp; Overdue</h2>
+            <h2 className="mb-3 text-sm font-semibold text-neutral-500">Pending &amp; Overdue</h2>
             {pendingMonthly.length === 0 && pendingExtra.length === 0 ? (
-              <p className="rounded-lg border border-neutral-200 bg-white p-6 text-sm text-neutral-500">No pending fees. You&rsquo;re all caught up.</p>
+              <p className="rounded-control border border-rule bg-white p-6 text-sm text-neutral-500">No pending fees. You&rsquo;re all caught up.</p>
             ) : (
               <div className="space-y-2">
                 {pendingMonthly.map((f) => (
@@ -182,17 +181,17 @@ export default function StudentFeesPage() {
         )}
 
         <section>
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-neutral-500">Payment History</h2>
+          <h2 className="mb-3 text-sm font-semibold text-neutral-500">Payment History</h2>
           {!payments && (
             <div className="flex items-center gap-2 text-neutral-500">
               <Loader2 className="h-4 w-4 animate-spin" /> Loading…
             </div>
           )}
           {payments && payments.length === 0 && <p className="text-sm text-neutral-500">No payment history yet.</p>}
-          <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white shadow-sm">
+          <div className="overflow-x-auto rounded-control border border-rule bg-white shadow-sm">
             {payments && payments.length > 0 && (
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
+                <thead className="border-b border-rule bg-neutral-50 text-xs text-neutral-500">
                   <tr>
                     <th className="px-5 py-3 font-medium">Amount</th>
                     <th className="px-5 py-3 font-medium">Method</th>
@@ -261,7 +260,7 @@ function FeeRow({
   paying: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-neutral-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 rounded-control border border-rule bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
       <div>
         <p className="font-medium text-navy">{title}</p>
         <p className="text-xs text-neutral-500">
@@ -272,7 +271,7 @@ function FeeRow({
       <div className="flex items-center gap-3">
         <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusBadgeClass(status)}`}>{humanize(status)}</span>
         <span className="font-display font-bold text-navy">{formatCurrency(remainingAmount)}</span>
-        <button onClick={onPay} disabled={paying} className="flex items-center gap-1.5 rounded-md bg-gold px-4 py-2 text-sm font-semibold text-navy transition hover:bg-gold-light disabled:opacity-60">
+        <button onClick={onPay} disabled={paying} className="flex items-center gap-1.5 rounded-control bg-gold px-4 py-2 text-sm font-semibold text-navy transition hover:bg-gold-light disabled:opacity-60">
           {paying && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
           Pay Now
         </button>
@@ -284,7 +283,7 @@ function FeeRow({
 function ReceiptModal({ receipt, onClose, onDownload }: { receipt: ReceiptData; onClose: () => void; onDownload: () => void }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy/60 p-4" onClick={onClose}>
-      <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-md rounded-control bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-start justify-between">
           <div>
             <p className="font-display text-lg font-bold text-navy">{receipt.school.name}</p>
@@ -307,8 +306,8 @@ function ReceiptModal({ receipt, onClose, onDownload }: { receipt: ReceiptData; 
           <Row label="Payment Method" value={receipt.paymentCategory === "Offline" ? `Offline — ${humanize(receipt.method)}` : "Online — Razorpay"} />
           <Row label="Transaction ID" value={receipt.transactionId ?? "—"} mono />
           <Row label="Date" value={receipt.paymentDate?.slice(0, 10) ?? "—"} />
-          <div className="mt-4 rounded-md bg-emerald-50 py-2 text-center font-semibold text-emerald-700">{humanize(receipt.status)}</div>
-          <button onClick={onDownload} className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-md border border-neutral-300 py-2 text-sm font-medium text-navy hover:bg-neutral-50">
+          <div className="mt-4 rounded-control bg-emerald-50 py-2 text-center font-semibold text-emerald-700">{humanize(receipt.status)}</div>
+          <button onClick={onDownload} className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-control border border-neutral-300 py-2 text-sm font-medium text-navy hover:bg-neutral-50">
             <Download className="h-4 w-4" /> Download PDF
           </button>
         </div>

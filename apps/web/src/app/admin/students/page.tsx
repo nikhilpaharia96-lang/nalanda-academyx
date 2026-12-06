@@ -87,13 +87,12 @@ export default function AdminStudentsPage() {
 
   return (
     <AdminShell>
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-8 py-6">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">Admin Portal</p>
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="font-display text-2xl font-bold text-navy">Students</h1>
+          <h1 className="font-display text-2xl font-extrabold text-navy">Students</h1>
           <Link
             href="/admin/students/new"
-            className="inline-flex items-center gap-1.5 rounded-md bg-academic px-4 py-2 text-sm font-medium text-white transition hover:bg-academic-light"
+            className="inline-flex items-center gap-1.5 rounded-control bg-academic px-4 py-2 text-sm font-medium text-white transition hover:bg-academic-light"
           >
             <UserPlus className="h-4 w-4" />
             Add Student
@@ -109,14 +108,14 @@ export default function AdminStudentsPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name, student ID, admission no."
-              className="w-full rounded-md border border-neutral-300 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-academic"
+              className="w-full rounded-control border border-neutral-300 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-academic"
             />
           </div>
         </div>
 
-        <div className="overflow-x-auto rounded-lg border border-neutral-200 bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-control border border-rule bg-white shadow-sm">
           <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
+            <thead className="border-b border-rule bg-neutral-50 text-xs text-neutral-500">
               <tr>
                 <th className="px-5 py-3 font-medium">Student</th>
                 <th className="px-5 py-3 font-medium">Student ID</th>
@@ -176,7 +175,7 @@ export default function AdminStudentsPage() {
                           onClick={() => handleReset(s)}
                           disabled={busyId === s.id}
                           title="Reset password"
-                          className="inline-flex items-center gap-1 rounded-md border border-neutral-200 px-2 py-1 text-xs text-neutral-600 transition hover:bg-neutral-50 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-control border border-rule px-2 py-1 text-xs text-neutral-600 transition hover:bg-neutral-50 disabled:opacity-50"
                         >
                           <KeyRound className="h-3.5 w-3.5" />
                           Reset
@@ -185,7 +184,7 @@ export default function AdminStudentsPage() {
                           onClick={() => handleToggleStatus(s)}
                           disabled={busyId === s.id}
                           title={s.status === "ACTIVE" ? "Deactivate account" : "Activate account"}
-                          className="inline-flex items-center gap-1 rounded-md border border-neutral-200 px-2 py-1 text-xs text-neutral-600 transition hover:bg-neutral-50 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-control border border-rule px-2 py-1 text-xs text-neutral-600 transition hover:bg-neutral-50 disabled:opacity-50"
                         >
                           {s.status === "ACTIVE" ? <Ban className="h-3.5 w-3.5" /> : <CheckCircle className="h-3.5 w-3.5" />}
                           {s.status === "ACTIVE" ? "Deactivate" : "Activate"}
@@ -207,7 +206,7 @@ export default function AdminStudentsPage() {
 
       {resetResult && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-sm rounded-lg bg-white p-6 shadow-xl">
+          <div className="w-full max-w-sm rounded-control bg-white p-6 shadow-xl">
             <div className="mb-3 flex items-center justify-between">
               <h3 className="font-display text-sm font-semibold text-navy">Password Reset</h3>
               <button onClick={() => setResetResult(null)} aria-label="Close">
@@ -217,7 +216,7 @@ export default function AdminStudentsPage() {
             <p className="mb-3 text-sm text-neutral-500">
               New temporary password for <span className="font-medium text-navy">{resetResult.name}</span>:
             </p>
-            <div className="mb-3 flex items-center justify-between rounded-md bg-neutral-50 px-3 py-2">
+            <div className="mb-3 flex items-center justify-between rounded-control bg-neutral-50 px-3 py-2">
               <span className="font-mono font-bold text-academic">{resetResult.password}</span>
               <button onClick={copyPassword} className="text-neutral-500 hover:text-navy">
                 {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}

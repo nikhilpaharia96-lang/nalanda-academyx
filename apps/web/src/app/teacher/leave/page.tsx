@@ -30,9 +30,8 @@ export default function TeacherLeavePage() {
 
   return (
     <TeacherShell navItems={TEACHER_NAV} loginPath="/teacher/login" allowedRoles={["TEACHER"]} portalLabel="Teacher Portal">
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-6 py-6 sm:px-8">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">Teacher Portal</p>
-        <h1 className="font-display text-2xl font-bold text-navy">Leave Requests</h1>
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
+        <h1 className="font-display text-2xl font-extrabold text-navy">Leave Requests</h1>
       </div>
       <div className="space-y-4 p-6 sm:p-8">
         {error && <ErrorBox message={error} />}
@@ -43,7 +42,7 @@ export default function TeacherLeavePage() {
         {!rows ? <Spinner /> : rows.length === 0 ? <Empty text="No leave requests." /> : (
           <div className="space-y-2">
             {rows.map((r) => (
-              <div key={r.id} className="rounded-lg border border-neutral-200 bg-white px-4 py-3">
+              <div key={r.id} className="rounded-control border border-rule bg-white px-4 py-3">
                 <div className="flex items-center justify-between gap-2">
                   <div><p className="text-sm font-semibold text-navy">{r.studentName}</p><p className="text-xs text-neutral-500">{r.fromDate}{r.toDate !== r.fromDate ? ` → ${r.toDate}` : ""}</p></div>
                   <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${LEAVE_STYLE[r.status] || ""}`}>{r.status}</span>
@@ -56,7 +55,7 @@ export default function TeacherLeavePage() {
                   </div>
                 )}
                 {active?.id === r.id && (
-                  <div className="mt-3 space-y-2 rounded-md bg-neutral-50 p-3">
+                  <div className="mt-3 space-y-2 rounded-control bg-neutral-50 p-3">
                     <Field label={`Note for ${active.decision === "APPROVED" ? "approval" : "rejection"} (optional)`}><input className={inputClass} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
                     <div className="flex gap-2"><button className={primaryBtn} disabled={saving} onClick={confirm}>Confirm</button><button className={ghostBtn} onClick={() => setActive(null)}>Cancel</button></div>
                   </div>

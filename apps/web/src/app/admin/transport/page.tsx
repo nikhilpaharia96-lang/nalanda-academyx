@@ -44,9 +44,9 @@ export default function AdminTransportPage() {
       </PageHeader>
       <div className="space-y-3 p-6 md:p-8">
         {error && <ErrorBox message={error} />}
-        <p className="rounded-md bg-amber-50 px-4 py-3 text-xs text-amber-800">The monthly fee shown here is for reference. It is not yet added to student fee invoices automatically.</p>
+        <p className="rounded-control bg-amber-50 px-4 py-3 text-xs text-amber-800">The monthly fee shown here is for reference. It is not yet added to student fee invoices automatically.</p>
         {!routes ? <Spinner /> : routes.length === 0 ? <Empty text="No routes yet. Add your first bus route." /> : routes.map((r) => (
-          <div key={r.id} className="rounded-lg border border-neutral-200 bg-white shadow-sm">
+          <div key={r.id} className="rounded-control border border-rule bg-white shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
               <button className="text-left" onClick={() => setOpen(open === r.id ? null : r.id)}>
                 <p className="font-semibold text-navy">{r.name}{!r.active && <span className="ml-2 text-xs text-neutral-400">(inactive)</span>}</p>

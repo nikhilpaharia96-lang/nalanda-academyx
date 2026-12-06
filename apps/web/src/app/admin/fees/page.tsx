@@ -49,7 +49,7 @@ function SectionSelect({ classId, value, onChange, allowAll = true }: { classId:
       value={value}
       onChange={(e) => onChange(e.target.value)}
       disabled={!classId}
-      className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-academic disabled:bg-neutral-100"
+      className="w-full rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-academic disabled:bg-neutral-100"
     >
       {allowAll && <option value="">All sections</option>}
       {sections.map((s) => (
@@ -124,7 +124,7 @@ function StructureForm({
   return (
     <Modal title={initial ? "Edit Fee" : "Create Fee"} onClose={onClose}>
       <div className="space-y-4">
-        {error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+        {error && <p className="rounded-control bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
 
         <div className="grid grid-cols-2 gap-3">
           <div>
@@ -133,7 +133,7 @@ function StructureForm({
               value={academicYearId}
               onChange={(e) => setAcademicYearId(e.target.value)}
               disabled={!!initial}
-              className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-academic disabled:bg-neutral-100"
+              className="w-full rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-academic disabled:bg-neutral-100"
             >
               <option value="">Select year</option>
               {years.map((y) => (
@@ -152,7 +152,7 @@ function StructureForm({
                 setSectionId("");
               }}
               disabled={!!initial}
-              className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-academic disabled:bg-neutral-100"
+              className="w-full rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-academic disabled:bg-neutral-100"
             >
               <option value="">Select class</option>
               {classes.map((c) => (
@@ -176,7 +176,7 @@ function StructureForm({
               value={feeType}
               onChange={(e) => setFeeType(e.target.value)}
               disabled={!!initial}
-              className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-academic disabled:bg-neutral-100"
+              className="w-full rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-academic disabled:bg-neutral-100"
             >
               {FEE_TYPES.map((t) => (
                 <option key={t} value={t}>
@@ -191,7 +191,7 @@ function StructureForm({
               value={frequency}
               onChange={(e) => setFrequency(e.target.value)}
               disabled={!!initial}
-              className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-academic disabled:bg-neutral-100"
+              className="w-full rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-academic disabled:bg-neutral-100"
             >
               {FEE_FREQUENCIES.map((f) => (
                 <option key={f} value={f}>
@@ -210,7 +210,7 @@ function StructureForm({
               min={1}
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-academic"
+              className="w-full rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-academic"
             />
           </div>
           <div>
@@ -221,7 +221,7 @@ function StructureForm({
               max={28}
               value={dueDay}
               onChange={(e) => setDueDay(e.target.value)}
-              className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-academic"
+              className="w-full rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-academic"
             />
           </div>
         </div>
@@ -232,18 +232,18 @@ function StructureForm({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={2}
-            className="w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-academic"
+            className="w-full rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-academic"
           />
         </div>
 
         <div className="flex justify-end gap-2 pt-2">
-          <button onClick={onClose} className="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-50">
+          <button onClick={onClose} className="rounded-control border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-50">
             Cancel
           </button>
           <button
             onClick={submit}
             disabled={saving || !academicYearId || !classId || !amount}
-            className="rounded-md bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy/90 disabled:opacity-50"
+            className="rounded-control bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy/90 disabled:opacity-50"
           >
             {saving ? "Saving…" : initial ? "Save Changes" : "Create Fee"}
           </button>
@@ -281,7 +281,7 @@ function GenerateModal({ structure, onClose, onDone }: { structure: FeeStructure
   return (
     <Modal title="Generate Fees" subtitle={`${humanize(structure.feeType)} · ${humanize(structure.frequency)}`} onClose={onClose}>
       <div className="space-y-4">
-        {error && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+        {error && <p className="rounded-control bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
         <p className="text-sm text-neutral-600">
           This will assign this fee to every active student in the target class{structure.sectionId ? " and section" : " (all sections)"}. Students who
           already have this fee for the selected period are skipped automatically.
@@ -290,7 +290,7 @@ function GenerateModal({ structure, onClose, onDone }: { structure: FeeStructure
           {isMonthly ? (
             <div>
               <label className="mb-1 block text-xs font-medium text-neutral-600">Month</label>
-              <select value={month} onChange={(e) => setMonth(e.target.value)} className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm">
+              <select value={month} onChange={(e) => setMonth(e.target.value)} className="w-full rounded-control border border-neutral-300 px-3 py-2 text-sm">
                 {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
                   <option key={m} value={m}>
                     {new Date(2000, m - 1, 1).toLocaleString("en-IN", { month: "long" })}
@@ -301,22 +301,22 @@ function GenerateModal({ structure, onClose, onDone }: { structure: FeeStructure
           ) : (
             <div>
               <label className="mb-1 block text-xs font-medium text-neutral-600">Due Date</label>
-              <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm" />
+              <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="w-full rounded-control border border-neutral-300 px-3 py-2 text-sm" />
             </div>
           )}
           <div>
             <label className="mb-1 block text-xs font-medium text-neutral-600">Year</label>
-            <input type="number" value={year} onChange={(e) => setYear(e.target.value)} className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm" />
+            <input type="number" value={year} onChange={(e) => setYear(e.target.value)} className="w-full rounded-control border border-neutral-300 px-3 py-2 text-sm" />
           </div>
         </div>
         <div className="flex justify-end gap-2 pt-2">
-          <button onClick={onClose} className="rounded-md border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-50">
+          <button onClick={onClose} className="rounded-control border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-50">
             Cancel
           </button>
           <button
             onClick={submit}
             disabled={saving || (!isMonthly && !dueDate)}
-            className="rounded-md bg-academic px-4 py-2 text-sm font-medium text-white hover:bg-academic/90 disabled:opacity-50"
+            className="rounded-control bg-academic px-4 py-2 text-sm font-medium text-white hover:bg-academic/90 disabled:opacity-50"
           >
             {saving ? "Generating…" : "Generate"}
           </button>
@@ -368,19 +368,18 @@ export default function AdminFeesPage() {
 
   return (
     <AdminShell>
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-8 py-6">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">Fees & Payments</p>
-        <h1 className="font-display text-2xl font-bold text-navy">Fee Structure</h1>
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
+        <h1 className="font-display text-2xl font-extrabold text-navy">Fee Structure</h1>
       </div>
 
       <div className="p-8">
-        {notice && <p className="mb-4 rounded-md bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700">{notice}</p>}
+        {notice && <p className="mb-4 rounded-control bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700">{notice}</p>}
 
         <div className="mb-4 flex items-center justify-between gap-3">
           <select
             value={classFilter}
             onChange={(e) => setClassFilter(e.target.value)}
-            className="rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-academic"
+            className="rounded-control border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-academic"
           >
             <option value="">All classes</option>
             {classes.map((c) => (
@@ -391,15 +390,15 @@ export default function AdminFeesPage() {
           </select>
           <button
             onClick={() => setFormTarget("new")}
-            className="flex items-center gap-1.5 rounded-md bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy/90"
+            className="flex items-center gap-1.5 rounded-control bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy/90"
           >
             <Plus className="h-4 w-4" /> Create Fee
           </button>
         </div>
 
-        <div className="overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-control border border-rule bg-white shadow-sm">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-neutral-200 bg-neutral-50 text-xs uppercase tracking-wide text-neutral-500">
+            <thead className="border-b border-rule bg-neutral-50 text-xs text-neutral-500">
               <tr>
                 <th className="px-5 py-3 font-medium">Fee Type</th>
                 <th className="px-5 py-3 font-medium">Class</th>
@@ -459,14 +458,14 @@ export default function AdminFeesPage() {
                         <button
                           onClick={() => setGenerateTarget(s)}
                           title="Generate fees for students"
-                          className="rounded-md p-1.5 text-academic hover:bg-academic/10"
+                          className="rounded-control p-1.5 text-academic hover:bg-academic/10"
                         >
                           <PlayCircle className="h-4 w-4" />
                         </button>
-                        <button onClick={() => setFormTarget(s)} title="Edit" className="rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100">
+                        <button onClick={() => setFormTarget(s)} title="Edit" className="rounded-control p-1.5 text-neutral-500 hover:bg-neutral-100">
                           <Pencil className="h-4 w-4" />
                         </button>
-                        {user?.role !== "ACCOUNTANT" && <button onClick={() => remove(s)} title="Delete" className="rounded-md p-1.5 text-red-500 hover:bg-red-50">
+                        {user?.role !== "ACCOUNTANT" && <button onClick={() => remove(s)} title="Delete" className="rounded-control p-1.5 text-red-500 hover:bg-red-50">
                           <Trash2 className="h-4 w-4" />
                         </button>}
                       </div>

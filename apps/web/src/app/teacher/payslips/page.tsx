@@ -27,9 +27,8 @@ export default function TeacherPayslipsPage() {
 
   return (
     <TeacherShell navItems={TEACHER_NAV} loginPath="/teacher/login" allowedRoles={["TEACHER"]} portalLabel="Teacher Portal">
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-6 py-6 sm:px-8">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">Teacher Portal</p>
-        <h1 className="font-display text-2xl font-bold text-navy">Payslips</h1>
+      <div className="border-b border-rule bg-white px-4 py-4 sm:px-8">
+        <h1 className="font-display text-2xl font-extrabold text-navy">Payslips</h1>
       </div>
       <div className="space-y-6 p-6 sm:p-8">
         {error && <ErrorBox message={error} />}
@@ -38,7 +37,7 @@ export default function TeacherPayslipsPage() {
           {!slips ? <Spinner /> : slips.length === 0 ? <Empty text="No payslips yet. They appear here once the school marks them as paid." /> : (
             <div className="space-y-2">
               {slips.map((s) => (
-                <div key={s.id} className="flex items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-white px-4 py-3">
+                <div key={s.id} className="flex items-center justify-between gap-3 rounded-control border border-rule bg-white px-4 py-3">
                   <div><p className="text-sm font-semibold text-navy">{MONTHS[s.month - 1]} {s.year}</p>
                     <p className="text-xs text-neutral-500">Net <b className="text-navy">{inr(s.netPay)}</b>{s.lopDays > 0 ? ` · ${s.lopDays} unpaid day(s)` : ""}{s.paidOn ? ` · paid ${s.paidOn}` : ""}</p></div>
                   <button className={ghostBtn} onClick={() => downloadFile(`/payroll/payslips/${s.id}/pdf`, `payslip-${s.employeeId}-${s.year}-${s.month}.pdf`).catch((e) => setError(errMsg(e)))}>Download</button>
@@ -50,7 +49,7 @@ export default function TeacherPayslipsPage() {
         <section>
           <p className="mb-2 text-sm font-semibold text-navy">My attendance, {MONTHS[now.getMonth()]}</p>
           {!att ? <Spinner /> : att.length === 0 ? <Empty text="No attendance marked yet this month." /> : (
-            <div className="divide-y divide-neutral-100 rounded-lg border border-neutral-200 bg-white">
+            <div className="divide-y divide-neutral-100 rounded-control border border-rule bg-white">
               {att.map((a) => <div key={a.date} className="flex items-center justify-between px-4 py-2 text-sm"><span className="text-navy">{a.date}</span><span className="text-neutral-600">{STATUS_LABEL[a.status] || a.status}{a.note ? ` · ${a.note}` : ""}</span></div>)}
             </div>
           )}

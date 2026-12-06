@@ -66,7 +66,7 @@ function Field({
 }
 
 const inputClass =
-  "w-full rounded-md border border-neutral-300 px-3 py-2 text-sm text-navy placeholder:text-neutral-400 focus:border-academic focus:outline-none focus:ring-1 focus:ring-academic";
+  "w-full rounded-control border border-neutral-300 px-3 py-2 text-sm text-navy placeholder:text-neutral-400 focus:border-academic focus:outline-none focus:ring-1 focus:ring-academic";
 
 export default function AddStudentPage() {
   const [form, setForm] = useState(initialForm);
@@ -194,13 +194,12 @@ export default function AddStudentPage() {
   if (result) {
     return (
       <AdminShell>
-        <div className="ledger-bg border-b border-neutral-200 bg-white px-6 py-6 md:px-8">
-          <p className="font-mono text-xs uppercase tracking-widest text-academic">Admin Portal</p>
-          <h1 className="font-display text-2xl font-bold text-navy">Add Student</h1>
+        <div className="border-b border-rule bg-white px-4 py-4 md:px-8">
+          <h1 className="font-display text-2xl font-extrabold text-navy">Add Student</h1>
         </div>
 
         <div className="mx-auto max-w-xl p-6 md:p-8">
-          <div id="print-credentials" className="rounded-lg border border-neutral-200 bg-white p-6 shadow-sm">
+          <div id="print-credentials" className="rounded-control border border-rule bg-white p-6 shadow-sm">
             <div className="mb-4 flex items-center gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50">
                 <CheckCircle2 className="h-6 w-6 text-emerald-600" />
@@ -211,7 +210,7 @@ export default function AddStudentPage() {
               </div>
             </div>
 
-            <dl className="space-y-2.5 rounded-md bg-neutral-50 p-4 text-sm">
+            <dl className="space-y-2.5 rounded-control bg-neutral-50 p-4 text-sm">
               <div className="flex justify-between gap-4">
                 <dt className="text-neutral-500">Name</dt>
                 <dd className="font-medium text-navy">{result.student.name}</dd>
@@ -241,14 +240,14 @@ export default function AddStudentPage() {
             <div className="mt-5 flex flex-wrap gap-2 print:hidden">
               <button
                 onClick={copyCredentials}
-                className="inline-flex items-center gap-1.5 rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium text-navy transition hover:bg-neutral-50"
+                className="inline-flex items-center gap-1.5 rounded-control border border-neutral-300 px-3 py-2 text-sm font-medium text-navy transition hover:bg-neutral-50"
               >
                 {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
                 {copied ? "Copied" : "Copy Credentials"}
               </button>
               <button
                 onClick={printCredentials}
-                className="inline-flex items-center gap-1.5 rounded-md border border-neutral-300 px-3 py-2 text-sm font-medium text-navy transition hover:bg-neutral-50"
+                className="inline-flex items-center gap-1.5 rounded-control border border-neutral-300 px-3 py-2 text-sm font-medium text-navy transition hover:bg-neutral-50"
               >
                 <Printer className="h-4 w-4" />
                 Print / Download
@@ -257,7 +256,7 @@ export default function AddStudentPage() {
                 href="/student/login"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-md bg-academic px-3 py-2 text-sm font-medium text-white transition hover:bg-academic-light"
+                className="inline-flex items-center gap-1.5 rounded-control bg-academic px-3 py-2 text-sm font-medium text-white transition hover:bg-academic-light"
               >
                 Open Student Portal
               </a>
@@ -288,11 +287,10 @@ export default function AddStudentPage() {
   // -------------------------------------------------------------------
   return (
     <AdminShell>
-      <div className="ledger-bg border-b border-neutral-200 bg-white px-6 py-6 md:px-8">
-        <p className="font-mono text-xs uppercase tracking-widest text-academic">Admin Portal</p>
+      <div className="border-b border-rule bg-white px-4 py-4 md:px-8">
         <div className="flex items-center gap-2">
           <UserPlus className="h-5 w-5 text-academic" />
-          <h1 className="font-display text-2xl font-bold text-navy">Add Student</h1>
+          <h1 className="font-display text-2xl font-extrabold text-navy">Add Student</h1>
         </div>
         <p className="mt-1 text-sm text-neutral-500">
           Creates the student&apos;s record and a login account with a secure temporary password.
@@ -308,7 +306,7 @@ export default function AddStudentPage() {
         )}
 
         {!loadingOptions && optionsError && (
-          <div className="flex flex-col items-center gap-2 rounded-lg border border-red-200 bg-red-50 py-10 text-center">
+          <div className="flex flex-col items-center gap-2 rounded-control border border-red-200 bg-red-50 py-10 text-center">
             <AlertTriangle className="h-5 w-5 text-red-500" />
             <p className="text-sm text-red-600">{optionsError}</p>
             <button onClick={loadOptions} className="text-xs font-medium text-red-700 underline">
@@ -320,13 +318,13 @@ export default function AddStudentPage() {
         {!loadingOptions && !optionsError && (
           <form onSubmit={handleSubmit} className="space-y-6">
             {submitError && (
-              <div className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <div className="flex items-center gap-2 rounded-control border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
                 <AlertTriangle className="h-4 w-4 shrink-0" />
                 {submitError}
               </div>
             )}
 
-            <section className="rounded-lg border border-neutral-200 bg-white p-5 shadow-sm">
+            <section className="rounded-control border border-rule bg-white p-5 shadow-sm">
               <h2 className="mb-4 font-display text-sm font-semibold text-navy">Student Details</h2>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Student Name" required error={fieldErrors.name}>
@@ -355,7 +353,7 @@ export default function AddStudentPage() {
               </div>
             </section>
 
-            <section className="rounded-lg border border-neutral-200 bg-white p-5 shadow-sm">
+            <section className="rounded-control border border-rule bg-white p-5 shadow-sm">
               <h2 className="mb-4 font-display text-sm font-semibold text-navy">Academic Details</h2>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Class" required error={fieldErrors.classId}>
@@ -400,7 +398,7 @@ export default function AddStudentPage() {
               </p>
             </section>
 
-            <section className="rounded-lg border border-neutral-200 bg-white p-5 shadow-sm">
+            <section className="rounded-control border border-rule bg-white p-5 shadow-sm">
               <h2 className="mb-4 font-display text-sm font-semibold text-navy">Contact & Login</h2>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <Field label="Email (optional)" error={fieldErrors.email}>
@@ -423,7 +421,7 @@ export default function AddStudentPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex items-center gap-2 rounded-md bg-academic px-5 py-2.5 text-sm font-medium text-white transition hover:bg-academic-light disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-control bg-academic px-5 py-2.5 text-sm font-medium text-white transition hover:bg-academic-light disabled:opacity-60"
               >
                 {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 {submitting ? "Creating…" : "Create Student"}

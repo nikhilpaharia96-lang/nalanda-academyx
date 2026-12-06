@@ -13,8 +13,8 @@ interface MyResult { sessionId: string; date: string; status: string | null; rea
 interface OpenCheck { sessionId: string; checkId: string; kind: "INITIAL" | "CODE" | "PING"; closesAt: string; needsQr: boolean; needsCode: boolean }
 
 const card = "rounded-surface border border-slate-200 bg-white p-4 shadow-sm";
-const field = "w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-lg text-slate-900 outline-none focus:border-portal";
-const btn = "inline-flex w-full items-center justify-center gap-2 rounded-xl bg-portal px-4 py-3 text-base font-semibold text-white transition hover:bg-blue-600 disabled:opacity-50";
+const field = "w-full rounded-surface border border-slate-300 bg-white px-3 py-3 text-lg text-slate-900 outline-none focus:border-portal";
+const btn = "inline-flex w-full items-center justify-center gap-2 rounded-surface bg-portal px-4 py-3 text-base font-semibold text-white transition hover:bg-blue-600 disabled:opacity-50";
 const msg = (e: unknown, fallback = "Kuch galat hua") => (e instanceof ApiError ? e.message : fallback);
 
 /** Opens the rear camera and reports the first QR it can read. */
@@ -146,7 +146,7 @@ export default function StudentAttendxPage() {
     <StudentShell navItems={STUDENT_NAV} loginPath="/student/login" allowedRoles={["STUDENT"]} portalLabel="Student Portal">
       <div className="mx-auto max-w-md space-y-4 p-4">
         <h1 className="text-xl font-bold text-slate-900">Smart Attendance</h1>
-        {error && <div className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+        {error && <div className="rounded-surface bg-red-50 p-3 text-sm text-red-700">{error}</div>}
 
         {!supported && (
           <div className={card}><p className="text-slate-700">Is browser mein secure device key nahi ban sakti. Site ko <b>https</b> par ya <b>localhost</b> par kholiye, aur private/incognito window mat use kijiye.</p></div>

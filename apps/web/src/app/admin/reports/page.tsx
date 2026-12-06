@@ -65,7 +65,7 @@ export default function AdminReportsPage() {
       <div className="space-y-4 p-6 md:p-8">
         <div className="flex gap-2">
           {([["attendance", "Attendance"], ["fees", "Fee collection"], ["enrollment", "Enrollment"]] as const).map(([k, l]) => (
-            <button key={k} onClick={() => setTab(k)} className={`rounded-md px-4 py-1.5 text-sm font-medium ${tab === k ? "bg-navy text-white" : "bg-white text-navy ring-1 ring-neutral-300"}`}>{l}</button>
+            <button key={k} onClick={() => setTab(k)} className={`rounded-control px-4 py-1.5 text-sm font-medium ${tab === k ? "bg-navy text-white" : "bg-white text-navy ring-1 ring-neutral-300"}`}>{l}</button>
           ))}
         </div>
 
@@ -83,7 +83,7 @@ export default function AdminReportsPage() {
         {error && <ErrorBox message={error} />}
         {loading ? <Spinner /> : tab === "attendance" && att ? (
           att.total === 0 ? <Empty text="No attendance recorded in this period." /> : (
-            <div className="space-y-4 rounded-lg border border-neutral-200 bg-white p-5">
+            <div className="space-y-4 rounded-control border border-rule bg-white p-5">
               <p className="text-3xl font-bold text-navy">{att.attendanceRate}% <span className="text-sm font-normal text-neutral-500">attendance rate ({att.total} records)</span></p>
               <div className="space-y-3">
                 <Bar label="Present" value={att.byStatus.PRESENT} max={att.total} color="bg-emerald-500" />
@@ -96,11 +96,11 @@ export default function AdminReportsPage() {
         ) : tab === "fees" && fees ? (
           <div className="space-y-4">
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-lg border border-neutral-200 bg-white p-4"><p className="text-xs text-neutral-500">Collected in this period</p><p className="text-2xl font-bold text-emerald-700">{inr(fees.collectedTotal)}</p></div>
-              <div className="rounded-lg border border-neutral-200 bg-white p-4"><p className="text-xs text-neutral-500">Currently pending (all time)</p><p className="text-2xl font-bold text-red-600">{inr(fees.pending.total)}</p><p className="text-xs text-neutral-500">{fees.pending.count} fee entries</p></div>
+              <div className="rounded-control border border-rule bg-white p-4"><p className="text-xs text-neutral-500">Collected in this period</p><p className="text-2xl font-bold text-emerald-700">{inr(fees.collectedTotal)}</p></div>
+              <div className="rounded-control border border-rule bg-white p-4"><p className="text-xs text-neutral-500">Currently pending (all time)</p><p className="text-2xl font-bold text-red-600">{inr(fees.pending.total)}</p><p className="text-xs text-neutral-500">{fees.pending.count} fee entries</p></div>
             </div>
             {fees.byGateway.length === 0 ? <Empty text="No payments in this period." /> : (
-              <div className="space-y-3 rounded-lg border border-neutral-200 bg-white p-5">
+              <div className="space-y-3 rounded-control border border-rule bg-white p-5">
                 <p className="text-sm font-semibold text-navy">By payment method</p>
                 {fees.byGateway.map((g) => <Bar key={g.gateway} label={`${GATEWAY[g.gateway] || g.gateway} (${g.count})`} value={g.total} max={fees.collectedTotal} note={inr(g.total)} />)}
               </div>
@@ -108,7 +108,7 @@ export default function AdminReportsPage() {
           </div>
         ) : tab === "enrollment" && enroll ? (
           enrollSorted.length === 0 ? <Empty text="No active students yet." /> : (
-            <div className="space-y-3 rounded-lg border border-neutral-200 bg-white p-5">
+            <div className="space-y-3 rounded-control border border-rule bg-white p-5">
               <p className="text-sm font-semibold text-navy">{enrollSorted.reduce((s, r) => s + r.students, 0)} active students</p>
               {enrollSorted.map((r) => <Bar key={r.classId} label={r.className} value={r.students} max={Math.max(...enrollSorted.map((x) => x.students))} />)}
             </div>
