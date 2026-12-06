@@ -66,14 +66,14 @@ export function formatDate(value: string | null | undefined): string {
 }
 
 const STATUS_STYLES: Record<string, string> = {
-  PAID: "bg-emerald-50 text-emerald-700",
-  PENDING: "bg-amber-50 text-amber-700",
-  PARTIALLY_PAID: "bg-blue-50 text-blue-700",
-  OVERDUE: "bg-red-50 text-red-700",
-  FAILED: "bg-red-50 text-red-700",
+  PAID: "bg-present-soft text-present",
+  PENDING: "bg-late-soft text-late",
+  PARTIALLY_PAID: "bg-portal-soft text-academic",
+  OVERDUE: "bg-absent-soft text-absent",
+  FAILED: "bg-absent-soft text-absent",
   CANCELLED: "bg-neutral-100 text-neutral-600",
   WAIVED: "bg-purple-50 text-purple-700",
-  PROCESSING: "bg-amber-50 text-amber-700",
+  PROCESSING: "bg-late-soft text-late",
 };
 
 export function statusBadgeClass(status: string | null | undefined): string {

@@ -51,15 +51,15 @@ export default function AdminUpiPage() {
     try { await api.post(`/upi/claims/${c.id}/reject`, { reason }); load(); } catch (e) { setError(errMsg(e)); }
   }
 
-  const tone = { ok: "bg-emerald-50 text-emerald-800", warn: "bg-amber-50 text-amber-800", wait: "bg-blue-50 text-blue-800" };
+  const tone = { ok: "bg-present-soft text-present", warn: "bg-late-soft text-late", wait: "bg-portal-soft text-academic" };
   const pending = claims?.filter((c) => c.status === "PENDING" || c.status === "NEEDS_REVIEW") ?? [];
 
   return (
     <AdminShell>
-      <PageHeader title="UPI Auto-Approval" icon={Smartphone} />
+      <PageHeader title="UPI auto-approval" icon={Smartphone} />
       <div className="space-y-6 p-4 sm:p-6 md:p-8">
-        <section className="rounded-control border border-rule bg-white p-5">
-          <h2 className="font-display text-base font-semibold text-navy">Enter a payment you received</h2>
+        <section className="rounded-surface border border-rule bg-white p-5 shadow-surface">
+          <h2 className="font-display text-lg font-extrabold text-navy">Enter a payment you received</h2>
           <p className="mt-1 max-w-2xl text-sm text-neutral-600">
             Type the UTR and amount from your bank / UPI statement. If a parent or student has submitted the same UTR with the same amount, it is approved automatically and their fee is marked paid.
             If nobody has submitted it yet, it waits and approves as soon as they do.
@@ -83,11 +83,11 @@ export default function AdminUpiPage() {
         {error && <ErrorBox message={error} />}
 
         <section>
-          <h2 className="mb-2 text-sm font-semibold text-neutral-500">Waiting for a matching bank entry ({pending.length})</h2>
+          <h2 className="mb-2 font-display text-lg font-extrabold text-navy">Waiting for a matching bank entry ({pending.length})</h2>
           {!claims ? <Spinner /> : pending.length === 0 ? <Empty text="No pending UTR claims." /> : (
-            <div className="overflow-x-auto rounded-control border border-rule bg-white">
+            <div className="overflow-x-auto rounded-surface border border-rule bg-white shadow-surface">
               <table className="w-full min-w-[600px] text-left text-sm">
-                <thead className="bg-neutral-50 text-xs uppercase text-neutral-500"><tr><th className="px-4 py-2">Student</th><th className="px-4 py-2">UTR</th><th className="px-4 py-2">Claimed</th><th className="px-4 py-2">Note</th><th className="px-4 py-2"></th></tr></thead>
+                <thead className="bg-neutral-50 text-xs text-neutral-500"><tr><th className="px-4 py-2 font-semibold">Student</th><th className="px-4 py-2 font-semibold">UTR</th><th className="px-4 py-2 font-semibold">Claimed</th><th className="px-4 py-2 font-semibold">Note</th><th className="px-4 py-2 font-semibold"></th></tr></thead>
                 <tbody className="divide-y divide-neutral-200">
                   {pending.map((c) => (
                     <tr key={c.id}>
@@ -95,7 +95,7 @@ export default function AdminUpiPage() {
                       <td className="px-4 py-2 font-mono">{c.utr}</td>
                       <td className="px-4 py-2">{formatCurrency(c.amount)}</td>
                       <td className="px-4 py-2 text-xs text-neutral-500">{c.note ?? "Waiting for bank entry"}</td>
-                      <td className="px-4 py-2 text-right"><button className={ghostBtn} onClick={() => reject(c)}><X className="h-3.5 w-3.5 text-red-600" /> Reject</button></td>
+                      <td className="px-4 py-2 text-right"><button className={ghostBtn} onClick={() => reject(c)}><X className="h-3.5 w-3.5 text-absent" /> Reject</button></td>
                     </tr>
                   ))}
                 </tbody>
@@ -105,18 +105,18 @@ export default function AdminUpiPage() {
         </section>
 
         <section>
-          <h2 className="mb-2 text-sm font-semibold text-neutral-500">Recent bank entries</h2>
+          <h2 className="mb-2 font-display text-lg font-extrabold text-navy">Recent bank entries</h2>
           {!credits ? <Spinner /> : credits.length === 0 ? <Empty text="Nothing entered yet." /> : (
-            <div className="overflow-x-auto rounded-control border border-rule bg-white">
+            <div className="overflow-x-auto rounded-surface border border-rule bg-white shadow-surface">
               <table className="w-full min-w-[520px] text-left text-sm">
-                <thead className="bg-neutral-50 text-xs uppercase text-neutral-500"><tr><th className="px-4 py-2">Date</th><th className="px-4 py-2">UTR</th><th className="px-4 py-2">Amount</th><th className="px-4 py-2">Status</th></tr></thead>
+                <thead className="bg-neutral-50 text-xs text-neutral-500"><tr><th className="px-4 py-2 font-semibold">Date</th><th className="px-4 py-2 font-semibold">UTR</th><th className="px-4 py-2 font-semibold">Amount</th><th className="px-4 py-2 font-semibold">Status</th></tr></thead>
                 <tbody className="divide-y divide-neutral-200">
                   {credits.slice(0, 50).map((c) => (
                     <tr key={c.id}>
                       <td className="px-4 py-2">{formatDate(c.createdAt)}</td>
                       <td className="px-4 py-2 font-mono">{c.utr}</td>
                       <td className="px-4 py-2">{formatCurrency(c.amount)}</td>
-                      <td className="px-4 py-2">{c.claimId ? <span className="text-emerald-700">Matched &amp; approved</span> : <span className="text-neutral-500">Waiting for a claim</span>}</td>
+                      <td className="px-4 py-2">{c.claimId ? <span className="text-present">Matched &amp; approved</span> : <span className="text-neutral-500">Waiting for a claim</span>}</td>
                     </tr>
                   ))}
                 </tbody>
