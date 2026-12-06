@@ -1,4 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from "@nestjs/common";
+import { Throttle } from "@nestjs/throttler";
 import { z } from "zod";
 import { FeesService } from "./fees.service";
 import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
@@ -8,6 +9,8 @@ import { CurrentUser } from "../common/decorators/current-user.decorator";
 import { ZodValidationPipe } from "../common/pipes/zod-validation.pipe";
 import { FEE_FREQUENCIES, FEE_TYPES, waiveFeeSchema } from "@nalanda/shared";
 import type { AuthenticatedUser } from "../common/types/authenticated-user";
+
+const remindersSchema = z.object({ studentIds: z.array(z.string().min(1)).min(1).max(500) });
 
 const createStructureSchema = z.object({
   academicYearId: z.string().min(1),
@@ -126,6 +129,13 @@ export class FeesController {
   @Roles("SUPER_ADMIN", "ADMIN", "ACCOUNTANT")
   pending(@Query(new ZodValidationPipe(overviewQuerySchema)) query: any) {
     return this.feesService.pendingFees(query);
+  }
+
+  @Post("reminders")
+  @Roles("SUPER_ADMIN", "ADMIN", "ACCOUNTANT")
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  sendReminders(@Body(new ZodValidationPipe(remindersSchema)) dto: { studentIds: string[] }, @CurrentUser() user: AuthenticatedUser) {
+    return this.feesService.sendReminders(dto.studentIds, user.sub);
   }
 
   @Get("pending/breakdown")

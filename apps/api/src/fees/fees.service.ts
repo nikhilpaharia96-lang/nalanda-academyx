@@ -1,5 +1,6 @@
+import { NotificationsService } from "../notifications/notifications.service";
 import { BadRequestException, Injectable, NotFoundException, Optional } from "@nestjs/common";
-import { and, eq, gte, inArray, isNull, lte, or, type SQL } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, lte, notInArray, or, type SQL } from "drizzle-orm";
 import { db, schema } from "@nalanda/database";
 import { AuditService } from "../common/audit.service";
 import { OwnershipService } from "../common/ownership.service";
@@ -28,6 +29,7 @@ export class FeesService {
     private readonly ownershipService: OwnershipService,
     // Optional: when absent (or no concession applies) fees are generated exactly as before.
     @Optional() private readonly concessions?: ConcessionsService,
+    @Optional() private readonly notifications?: NotificationsService,
   ) {}
 
   // --- Fee structures --------------------------------------------------------
@@ -298,6 +300,50 @@ export class FeesService {
   private async receiptsForPayments(paymentIds: string[]) {
     if (paymentIds.length === 0) return [];
     return db.select().from(schema.paymentReceipts).where(inArray(schema.paymentReceipts.paymentId, paymentIds));
+  }
+
+  /**
+   * Sends a "fees are due" alert to the student and parents of each listed student.
+   * Totals are recomputed here from the database (never trusted from the client), and anyone who already got a
+   * reminder in the last 20 hours is skipped so repeated clicks cannot spam families.
+   */
+  async sendReminders(studentIds: string[], actorId: string) {
+    if (!this.notifications) throw new BadRequestException("Reminders are not available");
+    const ids = Array.from(new Set(studentIds)).slice(0, 500);
+    const since = new Date(Date.now() - 20 * 60 * 60 * 1000).toISOString();
+    let sent = 0;
+    let skipped = 0;
+    let nothingDue = 0;
+
+    for (const studentId of ids) {
+      const [student] = await db.select().from(schema.students).where(eq(schema.students.id, studentId));
+      if (!student) continue;
+
+      const fees = await db.select().from(schema.studentFees).where(and(eq(schema.studentFees.studentId, studentId), notInArray(schema.studentFees.status, ["PAID", "WAIVED", "CANCELLED"])));
+      const extras = await db.select().from(schema.extraFees).where(and(eq(schema.extraFees.studentId, studentId), notInArray(schema.extraFees.status, ["PAID", "WAIVED", "CANCELLED"])));
+      const due = [...fees, ...extras].reduce((s, f) => s + (f.amount - f.paidAmount), 0);
+      if (due <= 0.009) {
+        nothingDue++;
+        continue;
+      }
+
+      const [recent] = await db
+        .select({ id: schema.notifications.id })
+        .from(schema.notifications)
+        .where(and(eq(schema.notifications.recipientUserId, student.userId), eq(schema.notifications.type, "FEE_REMINDER"), gte(schema.notifications.createdAt, since)))
+        .limit(1);
+      if (recent) {
+        skipped++;
+        continue;
+      }
+
+      const name = student.name.replace("(DEMO) ", "");
+      await this.notifications.notifyStudentFamily(studentId, "Fees due", `₹${Math.round(due).toLocaleString("en-IN")} is due for ${name}. You can pay online in Fees & Payments.`, "FEE_REMINDER");
+      sent++;
+    }
+
+    await this.auditService.log({ userId: actorId, action: "FEE_REMINDERS_SENT", entity: "StudentFee", description: `Fee reminders: ${sent} sent, ${skipped} skipped (already reminded), ${nothingDue} had nothing due` });
+    return { sent, skipped, nothingDue };
   }
 
   /** Pending Fees screen: every unpaid/partially-paid obligation, filterable

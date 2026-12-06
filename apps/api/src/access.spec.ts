@@ -39,6 +39,7 @@ const ACCOUNTANT_ROUTES = [
   "GET /students",
   "PATCH /fees/structures/:id",
   "POST /fees/extra",
+  "POST /fees/reminders",
   "POST /fees/structures",
   "POST /fees/structures/:id/generate",
   "POST /payments/offline",

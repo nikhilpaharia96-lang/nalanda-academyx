@@ -5,7 +5,7 @@ import { AdminShell } from "@/components/admin-shell";
 import { StatusBadge } from "@/components/fees/StatusBadge";
 import { api } from "@/lib/api-client";
 import { FEE_TYPES, formatCurrency, formatDate, humanize } from "@/lib/fees";
-import { Loader2, AlertCircle } from "lucide-react";
+import { Loader2, AlertCircle, BellRing } from "lucide-react";
 
 interface Ref {
   id: string;
@@ -66,6 +66,25 @@ export default function PendingFeesPage() {
   }, [classId, sectionId, feeType, dueDateFrom, dueDateTo]);
 
   const totalDue = rows.reduce((s, r) => s + r.remainingAmount, 0);
+  const studentIds = Array.from(new Set(rows.map((r) => r.student.id)));
+  const [reminding, setReminding] = useState(false);
+  const [reminderMsg, setReminderMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function sendReminders() {
+    if (!window.confirm(`Send a fee reminder to the families of ${studentIds.length} student${studentIds.length === 1 ? "" : "s"}?`)) return;
+    setReminding(true);
+    setReminderMsg(null);
+    try {
+      const r = await api.post<{ sent: number; skipped: number; nothingDue: number }>("/fees/reminders", { studentIds });
+      const parts = [`Reminder sent to ${r.sent} ${r.sent === 1 ? "family" : "families"}.`];
+      if (r.skipped) parts.push(`${r.skipped} skipped because they were reminded in the last 20 hours.`);
+      setReminderMsg({ ok: true, text: parts.join(" ") + " Families who have not turned on alerts will still see the fee in their portal." });
+    } catch (e) {
+      setReminderMsg({ ok: false, text: e instanceof Error ? e.message : "Could not send reminders. Please try again." });
+    } finally {
+      setReminding(false);
+    }
+  }
 
   return (
     <AdminShell>
@@ -107,6 +126,21 @@ export default function PendingFeesPage() {
           <div className="mb-4 rounded-control border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
             <strong>{rows.length}</strong> unpaid fee record{rows.length === 1 ? "" : "s"} totalling <strong>{formatCurrency(totalDue)}</strong> remaining.
           </div>
+        )}
+
+        {!loading && !error && rows.length > 0 && (
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            <button onClick={sendReminders} disabled={reminding} className="flex min-h-[44px] items-center gap-2 rounded-control bg-navy px-4 text-sm font-bold text-white hover:bg-navy/90 disabled:opacity-60">
+              {reminding ? <Loader2 className="h-4 w-4 animate-spin" /> : <BellRing className="h-4 w-4" />}
+              Send reminder to {studentIds.length} {studentIds.length === 1 ? "family" : "families"}
+            </button>
+            <span className="text-sm text-slate-600">Uses the filters above, so you can remind one class at a time.</span>
+          </div>
+        )}
+        {reminderMsg && (
+          <p role={reminderMsg.ok ? "status" : "alert"} className={`mb-4 rounded-control px-4 py-3 text-sm font-medium ${reminderMsg.ok ? "bg-present-soft text-present" : "bg-absent-soft text-absent"}`}>
+            {reminderMsg.text}
+          </p>
         )}
 
         <div className="overflow-x-auto rounded-control border border-rule bg-white shadow-sm">
