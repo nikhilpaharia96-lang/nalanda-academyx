@@ -1,12 +1,15 @@
 import { Body, Controller, Get, Post, Req, Res, UnauthorizedException, UseGuards } from "@nestjs/common";
 import { Throttle } from "@nestjs/throttler";
 import type { Request, Response } from "express";
+import { z } from "zod";
 import { AuthService } from "./auth.service";
 import { ZodValidationPipe } from "../common/pipes/zod-validation.pipe";
 import { loginSchema, changePasswordSchema } from "@nalanda/shared";
 import { JwtAuthGuard } from "../common/guards/jwt-auth.guard";
 import { CurrentUser } from "../common/decorators/current-user.decorator";
 import type { AuthenticatedUser } from "../common/types/authenticated-user";
+
+const changeEmailSchema = z.object({ currentPassword: z.string().min(1), newEmail: z.string().trim().email().max(254) });
 
 const REFRESH_COOKIE = "refresh_token";
 // Fail CLOSED: cookies are only sent without the Secure flag when NODE_ENV
@@ -74,6 +77,16 @@ export class AuthController {
   ) {
     await this.authService.changePassword(user.sub, dto.currentPassword, dto.newPassword);
     return { success: true };
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Post("change-email")
+  async changeEmail(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body(new ZodValidationPipe(changeEmailSchema)) dto: z.infer<typeof changeEmailSchema>,
+  ) {
+    return this.authService.changeEmail(user.sub, dto.currentPassword, dto.newEmail);
   }
 
   @UseGuards(JwtAuthGuard)

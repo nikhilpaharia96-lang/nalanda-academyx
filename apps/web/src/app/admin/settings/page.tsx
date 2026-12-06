@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Check, Settings as SettingsIcon } from "lucide-react";
 import { AdminShell } from "@/components/admin-shell";
+import { AccountSecurity } from "@/components/account-security";
 import { api } from "@/lib/api-client";
 import { ErrorBox, Field, PageHeader, Spinner, errMsg, inputClass, primaryBtn } from "@/components/campus-ui";
 
@@ -46,7 +47,7 @@ export default function AdminSettingsPage() {
   return (
     <AdminShell>
       <PageHeader title="Settings" icon={SettingsIcon} />
-      <div className="max-w-xl space-y-4 p-6 md:p-8">
+      <div className="max-w-xl space-y-4 p-4 sm:p-6 md:p-8">
         <p className="text-sm text-neutral-600">School details shown on fee receipts and marksheets.</p>
         {error && <ErrorBox message={error} />}
         {!saved && !error ? <Spinner /> : saved && (
@@ -61,6 +62,10 @@ export default function AdminSettingsPage() {
           </div>
         )}
         <p className="text-xs text-neutral-500">Store options are under School Store → Store Settings.</p>
+
+        <div className="border-t border-rule pt-6">
+          <AccountSecurity />
+        </div>
       </div>
     </AdminShell>
   );

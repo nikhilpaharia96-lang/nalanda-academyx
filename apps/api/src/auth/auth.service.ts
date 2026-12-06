@@ -1,4 +1,4 @@
-import { Injectable, UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, UnauthorizedException } from "@nestjs/common";
 import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@nalanda/database";
@@ -130,5 +130,24 @@ export class AuthService {
     const passwordHash = await bcrypt.hash(newPassword, 10);
     await db.update(schema.users).set({ passwordHash }).where(eq(schema.users.id, userId));
     await this.auditService.log({ userId, action: "PASSWORD_CHANGE", entity: "User", entityId: userId });
+  }
+
+  /** Staff (admin / accountant) sign-in email change. Needs the current password; the user must sign in again afterwards. */
+  async changeEmail(userId: string, currentPassword: string, newEmailRaw: string) {
+    const [user] = await db.select().from(schema.users).where(eq(schema.users.id, userId));
+    if (!user) throw new UnauthorizedException();
+    if (!["SUPER_ADMIN", "ADMIN", "ACCOUNTANT"].includes(user.role)) {
+      throw new ForbiddenException("Only school staff accounts can change their email here. Ask the school admin.");
+    }
+    if (!(await bcrypt.compare(currentPassword, user.passwordHash))) throw new UnauthorizedException("Current password is incorrect");
+
+    const newEmail = newEmailRaw.trim().toLowerCase();
+    if (newEmail === user.email.toLowerCase()) throw new BadRequestException("That is already your email");
+    const [taken] = await db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.email, newEmail));
+    if (taken) throw new ConflictException("Another account already uses that email");
+
+    await db.update(schema.users).set({ email: newEmail }).where(eq(schema.users.id, userId));
+    await this.auditService.log({ userId, action: "EMAIL_CHANGE", entity: "User", entityId: userId, description: `Email changed from ${user.email} to ${newEmail}` });
+    return { email: newEmail };
   }
 }
