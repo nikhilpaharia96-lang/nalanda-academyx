@@ -618,6 +618,17 @@ export const notifications = pgTable("notifications", {
   createdAt: text("created_at").notNull().$defaultFn(() => new Date().toISOString()),
 }, (t) => ({ idx: index("notifications_recipient_idx").on(t.recipientUserId, t.readAt) }));
 
+// Browser push subscriptions (Web Push). One row per browser/phone a user has allowed alerts on.
+export const pushSubscriptions = pgTable("push_subscriptions", {
+  id: id(),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  endpoint: text("endpoint").notNull().unique(),
+  p256dh: text("p256dh").notNull(),
+  auth: text("auth").notNull(),
+  userAgent: text("user_agent"),
+  createdAt: text("created_at").notNull().$defaultFn(() => new Date().toISOString()),
+}, (t) => ({ userIdx: index("push_subscriptions_user_idx").on(t.userId) }));
+
 export const documents = pgTable("documents", {
   id: id(),
   ownerUserId: text("owner_user_id").notNull().references(() => users.id, { onDelete: "cascade" }),

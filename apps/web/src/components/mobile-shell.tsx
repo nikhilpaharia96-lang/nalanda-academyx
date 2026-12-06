@@ -1,4 +1,5 @@
 "use client";
+import { PushPrompt } from "@/components/push-prompt";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -161,7 +162,10 @@ export function MobileShell({
           {avatar}
         </header>
 
-        <main className="flex-1 pb-28 md:pb-8">{children}</main>
+        <main className="flex-1 pb-28 md:pb-8">
+          <PushPrompt />
+          {children}
+        </main>
       </div>
 
       {/* Bottom tab bar (mobile) */}

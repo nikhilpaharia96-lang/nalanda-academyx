@@ -1,4 +1,5 @@
 "use client";
+import { PushPrompt } from "@/components/push-prompt";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -155,7 +156,10 @@ export function PortalShell({
         </div>
       )}
 
-      <main className="min-w-0 flex-1 overflow-y-auto pb-24 pt-14 md:pb-0 md:pt-0">{children}</main>
+      <main className="min-w-0 flex-1 overflow-y-auto pb-24 pt-14 md:pb-0 md:pt-0">
+        <PushPrompt />
+        {children}
+      </main>
 
       {/* Phone tab bar: the four things parents open most, plus the full menu */}
       <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 flex bg-navy text-neutral-300 md:hidden" aria-label="Primary">

@@ -250,12 +250,10 @@ export class PaymentsService {
 
   private async notifyPaymentSuccess(payment: typeof schema.payments.$inferSelect) {
     if (!payment.studentId) return;
-    const [student] = await db.select().from(schema.students).where(eq(schema.students.id, payment.studentId));
-    if (!student) return;
-    await this.notificationsService.notify(
-      student.userId,
+    await this.notificationsService.notifyStudentFamily(
+      payment.studentId,
       "Payment received",
-      `Your payment of ₹${payment.amount} was received successfully.`,
+      `A payment of ₹${payment.amount} was received. Thank you. The receipt is in Fees & Payments.`,
       "PAYMENT",
     );
   }

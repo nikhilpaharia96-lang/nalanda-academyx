@@ -1,8 +1,9 @@
 import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
-import { and, eq, gte, lte, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, lte, sql } from "drizzle-orm";
 import { db, schema } from "@nalanda/database";
 import { AuditService } from "../common/audit.service";
 import { OwnershipService } from "../common/ownership.service";
+import { NotificationsService } from "../notifications/notifications.service";
 import type { AuthenticatedUser } from "../common/types/authenticated-user";
 import type { MarkAttendanceDto } from "@nalanda/shared";
 
@@ -11,6 +12,7 @@ export class AttendanceService {
   constructor(
     private readonly auditService: AuditService,
     private readonly ownershipService: OwnershipService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   /** Returns the class roster for a date, with each student's attendance status
@@ -63,6 +65,12 @@ export class AttendanceService {
     if (!teacherId) throw new NotFoundException("No teacher is assigned to this class/section to attribute this attendance to");
 
     const results: (typeof schema.attendance.$inferSelect)[] = [];
+    const previous = await db
+      .select({ studentId: schema.attendance.studentId, status: schema.attendance.status })
+      .from(schema.attendance)
+      .where(and(eq(schema.attendance.classId, dto.classId), eq(schema.attendance.sectionId, dto.sectionId), eq(schema.attendance.date, dto.date), eq(schema.attendance.academicYearId, dto.academicYearId)));
+    const wasAbsent = new Set(previous.filter((p) => p.status === "ABSENT").map((p) => p.studentId));
+
     for (const record of dto.records) {
       const [row] = await db
         .insert(schema.attendance)
@@ -88,6 +96,15 @@ export class AttendanceService {
         })
         .returning();
       results.push(row);
+    }
+
+    // Alert the family only for students newly marked absent, so re-saving the register never repeats an alert.
+    const newlyAbsent = dto.records.filter((r) => r.status === "ABSENT" && !wasAbsent.has(r.studentId));
+    if (newlyAbsent.length) {
+      const day = new Date(dto.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+      const names = await db.select({ id: schema.students.id, name: schema.students.name }).from(schema.students).where(inArray(schema.students.id, newlyAbsent.map((r) => r.studentId)));
+      const nameOf = new Map(names.map((n) => [n.id, n.name.replace("(DEMO) ", "")]));
+      void Promise.all(newlyAbsent.map((r) => this.notifications.notifyStudentFamily(r.studentId, "Marked absent", `${nameOf.get(r.studentId) ?? "Your child"} was marked absent on ${day}. If this is a mistake, please tell the class teacher.`, "ATTENDANCE")));
     }
 
     await this.auditService.log({

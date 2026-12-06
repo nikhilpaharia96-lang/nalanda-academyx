@@ -13,6 +13,8 @@ const figtree = Figtree({
 export const metadata: Metadata = {
   title: "Nalanda Academy | Excellence in Education",
   description: "Nalanda Academy Cloud — the school's public website and management platform.",
+  manifest: "/manifest.webmanifest",
+  icons: { icon: "/icon-192.png", apple: "/icon-192.png" },
 };
 
 export const viewport: Viewport = {

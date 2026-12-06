@@ -113,6 +113,13 @@
       "when": 1795525033328,
       "tag": "0015_attendx_browser",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1795525034329,
+      "tag": "0016_push_subscriptions",
+      "breakpoints": true
     }
   ]
 }

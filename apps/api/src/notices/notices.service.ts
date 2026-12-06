@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from "@nestjs/common";
 import { desc, eq, like, or, type SQL, and } from "drizzle-orm";
 import { db, schema } from "@nalanda/database";
 import { AuditService } from "../common/audit.service";
+import { NotificationsService } from "../notifications/notifications.service";
 
 function slugify(title: string) {
   return title
@@ -13,7 +14,10 @@ function slugify(title: string) {
 
 @Injectable()
 export class NoticesService {
-  constructor(private readonly auditService: AuditService) {}
+  constructor(
+    private readonly auditService: AuditService,
+    private readonly notifications?: NotificationsService,
+  ) {}
 
   async list(filters: { search?: string; category?: string; includeUnpublished: boolean }) {
     const conditions: SQL[] = [];
@@ -103,6 +107,10 @@ export class NoticesService {
       .where(eq(schema.notices.id, id))
       .returning();
     await this.auditService.log({ userId: actorId, action: published ? "NOTICE_PUBLISH" : "NOTICE_UNPUBLISH", entity: "Notice", entityId: id });
+    // Alert everyone once, when a notice goes from draft to published (not on every edit or re-save).
+    if (published && !existing.published) {
+      void this.notifications?.broadcast(["STUDENT", "PARENT", "TEACHER"], existing.important ? `Important: ${existing.title}` : "New notice", existing.title, "NOTICE");
+    }
     return row;
   }
 

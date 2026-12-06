@@ -12,7 +12,7 @@ const payments = new PaymentsService(
   { generateForPayment: async () => ({}) } as any,
   new AuditService(),
   new OwnershipService(),
-  { notify: async () => undefined } as any,
+  { notify: async () => undefined, notifyStudentFamily: async () => undefined } as any,
   {} as any,
 );
 const upi = new UpiService(payments, new OwnershipService(), new AuditService());
