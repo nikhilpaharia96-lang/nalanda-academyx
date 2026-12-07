@@ -679,6 +679,52 @@ function LatestNoticesSection() {
 // Page
 // ---------------------------------------------------------------------------
 
+function NeedsAttentionSection() {
+  const [items, setItems] = useState<{ key: string; label: string; detail: string; href: string }[] | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    // Each lookup is allowed to fail (an accountant cannot see UPI claims, for example); that tile is just left out.
+    Promise.all([
+      api.get<{ remainingAmount: number }[]>("/fees/pending").catch(() => null),
+      api.get<{ status: string }[]>("/upi/claims").catch(() => null),
+      api.get<{ status: string }[]>("/leave?status=PENDING").catch(() => null),
+    ]).then(([fees, claims, leave]) => {
+      if (!live) return;
+      const out: { key: string; label: string; detail: string; href: string }[] = [];
+      if (fees && fees.length > 0) {
+        const total = fees.reduce((s, f) => s + f.remainingAmount, 0);
+        out.push({ key: "fees", label: `${fees.length} unpaid fee${fees.length === 1 ? "" : "s"}`, detail: `${formatINR(total)} to collect. Send reminders from here.`, href: "/admin/fees/pending" });
+      }
+      const open = (claims ?? []).filter((c) => c.status === "PENDING" || c.status === "NEEDS_REVIEW").length;
+      if (open > 0) out.push({ key: "upi", label: `${open} UPI payment${open === 1 ? "" : "s"} to check`, detail: "Parents submitted a UTR that needs matching.", href: "/admin/payments/upi" });
+      const pend = (leave ?? []).filter((l) => l.status === "PENDING").length;
+      if (pend > 0) out.push({ key: "leave", label: `${pend} leave request${pend === 1 ? "" : "s"} waiting`, detail: "Approve or reject them.", href: "/admin/leave" });
+      setItems(out);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  if (!items || items.length === 0) return null;
+  return (
+    <section aria-label="Needs your attention" className="rounded-surface border border-late/40 bg-late-soft p-4">
+      <h2 className="font-display text-lg font-extrabold text-navy">Needs your attention</h2>
+      <ul className="mt-3 grid gap-3 md:grid-cols-3">
+        {items.map((i) => (
+          <li key={i.key}>
+            <Link href={i.href} className="block h-full rounded-control bg-white px-4 py-3 shadow-surface hover:ring-1 hover:ring-academic">
+              <p className="font-bold text-navy">{i.label}</p>
+              <p className="mt-0.5 text-sm text-slate-600">{i.detail}</p>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default function AdminDashboardPage() {
   return (
     <AdminShell>
@@ -689,6 +735,8 @@ export default function AdminDashboardPage() {
             {new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}. Live figures from the school database.
           </p>
         </header>
+
+        <NeedsAttentionSection />
 
         <StatCardsSection />
 
