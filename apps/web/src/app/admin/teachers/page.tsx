@@ -19,7 +19,7 @@ interface Teacher {
 }
 
 function statusTone(status: string) {
-  return status === "ACTIVE" ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700";
+  return status === "ACTIVE" ? "bg-present-soft text-present" : "bg-absent-soft text-absent";
 }
 
 export default function AllTeachersPage() {
@@ -146,7 +146,38 @@ export default function AllTeachersPage() {
         )}
 
         {!loading && !error && filtered.length > 0 && (
-          <div className="overflow-x-auto rounded-control border border-rule bg-white shadow-sm">
+          <>
+          <ul className="space-y-3 md:hidden">
+            {filtered.map((t) => (
+              <li key={t.id} className="rounded-surface border border-rule bg-white p-4 shadow-surface">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-base font-bold text-navy">{t.name}</p>
+                    <p className="mt-0.5 text-sm text-neutral-500">{[t.subject, t.department].filter(Boolean).join(" · ") || "No subject set"}</p>
+                    <p className="mt-0.5 text-sm text-neutral-500">
+                      {t.employeeId}
+                      {t.phone || t.email ? ` · ${t.phone || t.email}` : ""}
+                    </p>
+                  </div>
+                  <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${statusTone(t.status)}`}>{t.status.toLowerCase()}</span>
+                </div>
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  <Link href={`/admin/teachers/${t.id}`} className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-control border border-rule text-sm font-semibold text-navy">
+                    <BookOpen className="h-4 w-4" /> Classes
+                  </Link>
+                  <button onClick={() => handleReset(t)} disabled={busyId === t.id} className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-control border border-rule text-sm font-semibold text-navy disabled:opacity-50">
+                    <KeyRound className="h-4 w-4" /> Reset
+                  </button>
+                  <button onClick={() => handleToggleStatus(t)} disabled={busyId === t.id} className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-control border border-rule text-sm font-semibold text-navy disabled:opacity-50">
+                    {t.status === "ACTIVE" ? <Ban className="h-4 w-4" /> : <CheckCircle className="h-4 w-4" />}
+                    {t.status === "ACTIVE" ? "Disable" : "Enable"}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <div className="hidden overflow-x-auto rounded-surface border border-rule bg-white shadow-surface md:block">
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead className="border-b border-neutral-100 text-xs text-neutral-400">
                 <tr>
@@ -168,7 +199,7 @@ export default function AllTeachersPage() {
                     <td className="px-5 py-3 text-neutral-600">{t.subject || "—"}</td>
                     <td className="px-5 py-3 text-neutral-600">{t.phone || t.email || "—"}</td>
                     <td className="px-5 py-3">
-                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusTone(t.status)}`}>{t.status}</span>
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusTone(t.status)}`}>{t.status.charAt(0) + t.status.slice(1).toLowerCase()}</span>
                     </td>
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-2">
@@ -205,6 +236,7 @@ export default function AllTeachersPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 
