@@ -92,7 +92,35 @@ export default function AdminStoreProductsPage() {
           </select>
         </div>
 
-        <div className="overflow-hidden rounded-control border border-rule bg-white">
+        {products.length > 0 && (
+          <ul className="space-y-3 md:hidden">
+            {products.map((p) => (
+              <li key={p.id} className="rounded-surface border border-rule bg-white p-4 shadow-surface">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-bold text-navy">
+                      {p.name} {p.required && <span className="ml-1 rounded-full bg-late-soft px-1.5 py-0.5 text-[10px] font-medium text-late">Required</span>}
+                    </p>
+                    <p className="text-xs text-slate-600">{p.category?.name ?? "No category"}{p.sku ? ` · SKU ${p.sku}` : ""}</p>
+                  </div>
+                  <p className="text-right font-bold text-slate-900">
+                    {formatCurrency(p.salePrice ?? p.price)}
+                    {p.salePrice && <span className="block text-xs font-normal text-slate-500 line-through">{formatCurrency(p.price)}</span>}
+                  </p>
+                </div>
+                <p className="mt-2 text-sm text-slate-700">Stock: {p.hasVariants ? "Variants" : (p.available ?? "—")}</p>
+                <div className="mt-3 flex items-center justify-between gap-3">
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${p.status === "ACTIVE" ? "bg-present-soft text-present" : p.status === "ARCHIVED" ? "bg-neutral-100 text-neutral-600" : "bg-late-soft text-late"}`}>{p.status}</span>
+                  <button onClick={() => toggleStatus(p)} className="min-h-[44px] rounded-control border border-rule px-4 text-sm font-medium text-navy hover:bg-neutral-50">
+                    {p.status === "ACTIVE" ? "Deactivate" : "Activate"}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className={`overflow-x-auto rounded-control border border-rule bg-white ${products.length > 0 ? "hidden md:block" : ""}`}>
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-neutral-100 text-left text-xs uppercase text-neutral-500">

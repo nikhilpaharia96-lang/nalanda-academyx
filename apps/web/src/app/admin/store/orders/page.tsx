@@ -59,7 +59,38 @@ export default function AdminStoreOrdersPage() {
           </select>
         </div>
 
-        <div className="overflow-hidden rounded-control border border-rule bg-white">
+        {orders.length > 0 && (
+          <ul className="space-y-3 md:hidden">
+            {orders.map((o) => (
+              <li key={o.id} className="rounded-surface border border-rule bg-white p-4 shadow-surface">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-bold text-navy">{o.orderNumber}</p>
+                    <p className="text-xs text-slate-600">{o.studentName} · {o.itemCount} item{o.itemCount === 1 ? "" : "s"} · {formatDate(o.createdAt)}</p>
+                  </div>
+                  <p className="text-lg font-bold text-slate-900">{formatCurrency(o.totalAmount)}</p>
+                </div>
+                <div className="mt-3 flex items-center justify-between gap-3">
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${statusBadgeClass(o.paymentStatus)}`}>{humanize(o.paymentStatus)}</span>
+                  <select
+                    value={o.status}
+                    onChange={(e) => updateStatus(o.id, e.target.value)}
+                    aria-label={`Status for order ${o.orderNumber}`}
+                    className="min-h-[44px] rounded-control border border-neutral-300 px-3 text-sm outline-none focus:border-academic"
+                  >
+                    {STATUS_OPTIONS.map((s) => (
+                      <option key={s} value={s}>
+                        {humanize(s)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className={`overflow-x-auto rounded-control border border-rule bg-white ${orders.length > 0 ? "hidden md:block" : ""}`}>
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-neutral-100 text-left text-xs uppercase text-neutral-500">

@@ -88,7 +88,30 @@ export default function AdminFacultyPage() {
         </p>
         {error && <ErrorBox message={error} />}
         {!rows && !error ? <Spinner /> : rows && rows.length === 0 ? <Empty text="No faculty added yet." /> : rows && (
-          <div className="overflow-x-auto rounded-control border border-rule bg-white">
+          <>
+          <ul className="space-y-3 md:hidden">
+            {rows.map((r) => (
+              <li key={r.id} className={`rounded-surface border border-rule p-4 shadow-surface ${r.active ? "bg-white" : "bg-neutral-50"}`}>
+                <div className="flex items-center gap-3">
+                  {r.photoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={r.photoUrl} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />
+                  ) : <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xs">—</span>}
+                  <div className="min-w-0">
+                    <p className="truncate font-bold text-navy">{r.name}</p>
+                    <p className="truncate text-xs text-slate-600">{r.designation}{r.subject ? ` · ${r.subject}` : ""}</p>
+                    <p className="text-xs text-slate-500">Order {r.displayOrder} · {r.active ? "Visible" : "Hidden"}</p>
+                  </div>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button className={`${ghostBtn} min-h-[44px] px-4`} onClick={() => openEdit(r)}><Pencil className="h-4 w-4" /> Edit</button>
+                  <button className={`${ghostBtn} min-h-[44px] px-4`} onClick={() => toggleActive(r)}>{r.active ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />} {r.active ? "Hide" : "Show"}</button>
+                  <button className={`${ghostBtn} min-h-[44px] px-4`} onClick={() => remove(r)}><Trash2 className="h-4 w-4 text-absent" /> Delete</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto rounded-control border border-rule bg-white md:block">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="bg-neutral-50 text-xs uppercase text-neutral-500">
                 <tr><th className="px-4 py-2">Order</th><th className="px-4 py-2">Photo</th><th className="px-4 py-2">Name</th><th className="px-4 py-2">Role</th><th className="px-4 py-2">Status</th><th className="px-4 py-2 text-right">Actions</th></tr>
@@ -118,6 +141,7 @@ export default function AdminFacultyPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 
