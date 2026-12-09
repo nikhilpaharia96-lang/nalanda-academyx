@@ -112,7 +112,28 @@ export default function FeeReportsPage() {
             </div>
 
             <h2 className="mb-3 font-display text-sm font-bold text-neutral-500">Class / Section-wise Collection</h2>
-            <div className="overflow-hidden rounded-control border border-rule bg-white shadow-sm">
+            {summary.byClassSection.length > 0 && (
+              <ul className="space-y-3 md:hidden">
+                {summary.byClassSection.map((row) => {
+                  const pct = row.expected > 0 ? Math.round((row.collected / row.expected) * 100) : 0;
+                  return (
+                    <li key={`${row.classId}-${row.sectionId}`} className="rounded-surface border border-rule bg-white p-4 shadow-surface">
+                      <div className="flex items-baseline justify-between">
+                        <p className="font-bold text-navy">{row.className} · {row.sectionName}</p>
+                        <p className="text-sm font-bold text-slate-900">{row.expected > 0 ? `${pct}%` : "—"}</p>
+                      </div>
+                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                        <div className="h-full bg-present" style={{ width: `${Math.min(100, pct)}%` }} />
+                      </div>
+                      <p className="mt-2 text-xs text-slate-600">
+                        Expected {formatCurrency(row.expected)} · <span className="text-present">Collected {formatCurrency(row.collected)}</span> · <span className="text-late">Pending {formatCurrency(row.pending)}</span>
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            <div className={`overflow-x-auto rounded-control border border-rule bg-white shadow-sm ${summary.byClassSection.length > 0 ? "hidden md:block" : ""}`}>
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-rule bg-neutral-50 text-xs text-neutral-500">
                   <tr>
