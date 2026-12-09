@@ -143,7 +143,30 @@ export default function PendingFeesPage() {
           </p>
         )}
 
-        <div className="overflow-x-auto rounded-control border border-rule bg-white shadow-sm">
+        {!loading && !error && rows.length > 0 && (
+          <ul className="space-y-3 md:hidden">
+            {rows.map((r) => (
+              <li key={r.studentFeeId} className="rounded-surface border border-rule bg-white p-4 shadow-surface">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-bold text-navy">{r.student.name}</p>
+                    <p className="text-xs text-slate-600">{r.class.name} · {r.section.name} · {humanize(r.feeType)}</p>
+                  </div>
+                  <StatusBadge status={r.status} />
+                </div>
+                <div className="mt-3 flex items-end justify-between">
+                  <p className="text-lg font-bold text-slate-900">
+                    {formatCurrency(r.remainingAmount)}
+                    {r.paidAmount > 0 && <span className="ml-1 text-xs font-normal text-slate-500">of {formatCurrency(r.amount)}</span>}
+                  </p>
+                  <p className="text-xs text-slate-600">Due {formatDate(r.dueDate)}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className={`overflow-x-auto rounded-control border border-rule bg-white shadow-sm ${!loading && !error && rows.length > 0 ? "hidden md:block" : ""}`}>
           <table className="w-full text-left text-sm">
             <thead className="border-b border-rule bg-neutral-50 text-xs text-neutral-500">
               <tr>

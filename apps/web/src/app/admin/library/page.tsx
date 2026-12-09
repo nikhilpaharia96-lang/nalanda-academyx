@@ -103,7 +103,20 @@ export default function AdminLibraryPage() {
 
         {loading ? <Spinner /> : tab === "books" ? (
           books.length === 0 ? <Empty text="No books yet. Add your first book." /> : (
-            <div className="overflow-x-auto rounded-control border border-rule bg-white">
+            <>
+            <ul className="space-y-3 md:hidden">
+              {books.map((b) => (
+                <li key={b.id} className="flex items-center justify-between gap-3 rounded-surface border border-rule bg-white p-4 shadow-surface">
+                  <div className="min-w-0">
+                    <p className="truncate font-bold text-navy">{b.title}{!b.active && <span className="ml-2 text-xs font-normal text-slate-500">(inactive)</span>}</p>
+                    <p className="truncate text-xs text-slate-600">{[b.author, b.location].filter(Boolean).join(" · ") || "No author or shelf"}</p>
+                    <p className="mt-1 text-sm"><span className={b.availableCopies === 0 ? "font-bold text-absent" : "font-bold text-present"}>{b.availableCopies}</span> of {b.totalCopies} available</p>
+                  </div>
+                  <button className={ghostBtn} onClick={() => { setBookForm({ title: b.title, author: b.author || "", isbn: b.isbn || "", category: b.category || "", location: b.location || "", totalCopies: b.totalCopies }); setModalError(null); setBookModal({ edit: b }); }}>Edit</button>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto rounded-control border border-rule bg-white md:block">
               <table className="w-full min-w-[600px] text-sm">
                 <thead><tr className="border-b bg-neutral-50 text-left text-xs uppercase text-neutral-500"><th className="px-3 py-2">Title</th><th className="px-3 py-2">Author</th><th className="px-3 py-2">Shelf</th><th className="px-3 py-2">Available</th><th /></tr></thead>
                 <tbody>
@@ -119,6 +132,7 @@ export default function AdminLibraryPage() {
                 </tbody>
               </table>
             </div>
+            </>
           )
         ) : reqs.length === 0 ? <Empty text="No requests for this filter." /> : (
           <div className="space-y-2">
