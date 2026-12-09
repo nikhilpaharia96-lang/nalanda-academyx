@@ -78,7 +78,32 @@ export default function AdminStoreCouponsPage() {
       </div>
 
       <div className="p-4 sm:p-8">
-        <div className="overflow-hidden rounded-control border border-rule bg-white">
+        {coupons.length > 0 && (
+          <ul className="space-y-3 md:hidden">
+            {coupons.map((c) => (
+              <li key={c.id} className="rounded-surface border border-rule bg-white p-4 shadow-surface">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-mono font-bold text-navy">{c.code}</p>
+                    {c.description && <p className="text-xs text-slate-600">{c.description}</p>}
+                  </div>
+                  <p className="text-lg font-bold text-slate-900">{c.discountType === "PERCENT" ? `${c.discountValue}%` : `₹${c.discountValue}`} off</p>
+                </div>
+                <p className="mt-2 text-xs text-slate-600">
+                  {c.minOrderAmount ? `Min order ₹${c.minOrderAmount}` : "No minimum order"} · Used {c.usedCount}{c.maxUses ? ` of ${c.maxUses}` : ""}
+                </p>
+                <div className="mt-3 flex items-center justify-between gap-3">
+                  <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${c.active ? "bg-present-soft text-present" : "bg-neutral-100 text-neutral-600"}`}>{c.active ? "Active" : "Inactive"}</span>
+                  <button onClick={() => toggleActive(c)} className="min-h-[44px] rounded-control border border-rule px-4 text-sm font-medium text-navy hover:bg-neutral-50">
+                    {c.active ? "Deactivate" : "Activate"}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className={`overflow-x-auto rounded-control border border-rule bg-white ${coupons.length > 0 ? "hidden md:block" : ""}`}>
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-neutral-100 text-left text-xs uppercase text-neutral-500">

@@ -67,7 +67,30 @@ export default function AdminStoreInventoryPage() {
       </div>
 
       <div className="p-4 sm:p-8">
-        <div className="overflow-hidden rounded-control border border-rule bg-white">
+        {rows.length > 0 && (
+          <ul className="space-y-3 md:hidden">
+            {rows.map((r) => (
+              <li key={`${r.productId}-${r.variantId ?? "base"}`} className="rounded-surface border border-rule bg-white p-4 shadow-surface">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-bold text-navy">{r.productName}</p>
+                    <p className="text-xs text-slate-600">{[r.variantLabel, r.sku && `SKU ${r.sku}`].filter(Boolean).join(" · ") || "Base product"}</p>
+                  </div>
+                  <p className={`text-right text-lg font-bold ${r.lowStock ? "text-absent" : "text-slate-900"}`}>
+                    {r.available}
+                    <span className="block text-xs font-normal text-slate-500">available{r.lowStock ? " · Low" : ""}</span>
+                  </p>
+                </div>
+                <p className="mt-2 text-xs text-slate-600">In stock {r.stockQuantity} · Reserved {r.reservedQuantity}</p>
+                <button onClick={() => setAdjusting(r)} className="mt-3 min-h-[44px] w-full rounded-control border border-rule px-4 text-sm font-medium text-navy hover:bg-neutral-50">
+                  Adjust stock
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className={`overflow-x-auto rounded-control border border-rule bg-white ${rows.length > 0 ? "hidden md:block" : ""}`}>
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-neutral-100 text-left text-xs uppercase text-neutral-500">
