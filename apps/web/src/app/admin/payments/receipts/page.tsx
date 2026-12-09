@@ -135,7 +135,39 @@ export default function AdminReceiptsPage() {
           <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="rounded-control border border-neutral-300 px-3 py-2 text-sm" />
         </div>
 
-        <div className="overflow-x-auto rounded-control border border-rule bg-white shadow-sm">
+        {!loading && !error && rows.length > 0 && (
+          <ul className="space-y-3 md:hidden">
+            {rows.map((r) => (
+              <li key={r.id} className="rounded-surface border border-rule bg-white p-4 shadow-surface">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-bold text-navy">{r.student?.name ?? "—"}</p>
+                    <p className="text-xs text-slate-600">
+                      {r.class?.name ?? "—"}{r.section?.name ? ` - ${r.section.name}` : ""} · {humanize(r.feeType)}
+                    </p>
+                  </div>
+                  <p className="text-lg font-bold text-slate-900">{formatCurrency(r.amount)}</p>
+                </div>
+                <p className="mt-1 text-xs text-slate-600">
+                  {r.gateway === "RAZORPAY" ? "Online" : `Offline · ${humanize(r.method)}`} · {formatDate(r.createdAt)}
+                </p>
+                <div className="mt-3 flex items-center justify-between gap-3">
+                  <span className="font-mono text-xs text-slate-600">{r.receiptNumber ?? "—"}</span>
+                  <button
+                    onClick={() => download(r)}
+                    disabled={downloadingId === r.id}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-control border border-rule px-4 text-sm font-medium text-navy hover:bg-neutral-50 disabled:opacity-50"
+                  >
+                    {downloadingId === r.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+                    Download
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className={`overflow-x-auto rounded-control border border-rule bg-white shadow-sm ${!loading && !error && rows.length > 0 ? "hidden md:block" : ""}`}>
           <table className="w-full text-left text-sm">
             <thead className="border-b border-rule bg-neutral-50 text-xs text-neutral-500">
               <tr>
