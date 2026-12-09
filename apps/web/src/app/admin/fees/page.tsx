@@ -396,7 +396,45 @@ export default function AdminFeesPage() {
           </button>
         </div>
 
-        <div className="overflow-hidden rounded-control border border-rule bg-white shadow-sm">
+        {!loading && !error && structures.length > 0 && (
+          <ul className="space-y-3 md:hidden">
+            {structures.map((s) => (
+              <li key={s.id} className="rounded-surface border border-rule bg-white p-4 shadow-surface">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-bold text-navy">{humanize(s.feeType)}</p>
+                    <p className="text-xs text-slate-600">
+                      {classById.get(s.classId) ?? s.classId} · {s.sectionId ? "Specific section" : "All sections"} · {humanize(s.frequency)}
+                    </p>
+                    {s.description && <p className="mt-1 text-xs text-slate-500">{s.description}</p>}
+                  </div>
+                  <p className="text-lg font-bold text-slate-900">{formatCurrency(s.amount)}</p>
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={() => toggleActive(s)}
+                    className={`min-h-[44px] rounded-control border px-4 text-sm font-medium ${s.active ? "border-present/40 bg-present-soft text-present" : "border-rule bg-neutral-50 text-slate-600"}`}
+                  >
+                    {s.active ? "Active" : "Inactive"}
+                  </button>
+                  <button onClick={() => setGenerateTarget(s)} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-control border border-rule px-4 text-sm font-medium text-academic hover:bg-neutral-50">
+                    <PlayCircle className="h-4 w-4" /> Generate fees
+                  </button>
+                  <button onClick={() => setFormTarget(s)} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-control border border-rule px-4 text-sm font-medium text-navy hover:bg-neutral-50">
+                    <Pencil className="h-4 w-4" /> Edit
+                  </button>
+                  {user?.role !== "ACCOUNTANT" && (
+                    <button onClick={() => remove(s)} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-control border border-absent/40 px-4 text-sm font-medium text-absent hover:bg-absent-soft">
+                      <Trash2 className="h-4 w-4" /> Delete
+                    </button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className={`overflow-x-auto rounded-control border border-rule bg-white shadow-sm ${!loading && !error && structures.length > 0 ? "hidden md:block" : ""}`}>
           <table className="w-full text-left text-sm">
             <thead className="border-b border-rule bg-neutral-50 text-xs text-neutral-500">
               <tr>

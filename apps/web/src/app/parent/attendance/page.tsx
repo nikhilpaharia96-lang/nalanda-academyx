@@ -63,7 +63,7 @@ export default function ParentAttendancePage() {
         )}
         {data && data.records.length === 0 && <p className="text-sm text-neutral-500">No attendance records for this month.</p>}
 
-        <div className="overflow-hidden rounded-control border border-rule bg-white shadow-sm">
+        <div className={`overflow-hidden rounded-control border border-rule bg-white shadow-sm ${data && data.records.length === 0 ? "hidden" : ""}`}>
           <table className="w-full text-left text-sm">
             <thead className="border-b border-rule bg-neutral-50 text-xs text-neutral-500">
               <tr>
