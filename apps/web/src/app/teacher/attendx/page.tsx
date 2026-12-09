@@ -92,7 +92,7 @@ function DisplayPanel({ sessionId }: { sessionId: string }) {
           <div className="h-full bg-portal transition-all duration-300" style={{ width: `${Math.min(100, (left / (d?.intervalSec ?? 30)) * 100)}%` }} />
         </div>
         <p className="mt-2 text-sm text-slate-600">{hint}</p>
-        {d?.firstCheckClosesAt && <p className="mt-1 text-xs text-slate-500">Pehla check-in band hoga: <Countdown until={d.firstCheckClosesAt} /></p>}
+        {d?.firstCheckClosesAt && <p className="mt-1 text-xs text-slate-500">First check-in closes in: <Countdown until={d.firstCheckClosesAt} /></p>}
         {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
         <button className={`${btnGhost} mt-3`} onClick={() => setFull(true)} disabled={!d || !d.firstCheckOpen}><Maximize2 className="h-4 w-4" /> Projector view</button>
         {d?.token && <details className="mt-2 text-left text-xs text-slate-500"><summary className="cursor-pointer">Testing: token text</summary><code className="break-all select-all">{d.token}</code></details>}

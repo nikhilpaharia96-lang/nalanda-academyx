@@ -49,8 +49,8 @@ export const heroSubheading = "A Brighter Tomorrow Begins Here";
 // person, so no source needs to be cited.
 export const heroQuote = {
   lines: [
-    "Shiksha sirf kitaabon tak seemit nahi,",
-    "balki jeevan ko sahi disha dene ka maarg hai.",
+    "Education is not limited to books,",
+    "it is the path that gives life the right direction.",
   ],
   attribution: "Nalanda Academy",
 };

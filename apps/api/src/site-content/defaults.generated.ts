@@ -177,8 +177,8 @@ export const SITE_CONTENT_DEFAULTS: Record<string, any> = {
     "subheading": "A Brighter Tomorrow Begins Here",
     "quote": {
       "lines": [
-        "Shiksha sirf kitaabon tak seemit nahi,",
-        "balki jeevan ko sahi disha dene ka maarg hai."
+        "Education is not limited to books,",
+        "it is the path that gives life the right direction."
       ],
       "attribution": "Nalanda Academy"
     },
