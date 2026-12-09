@@ -234,7 +234,30 @@ export default function AdminAdmissionsPage() {
           </select>
         </div>
 
-        <div className="overflow-x-auto rounded-control border border-rule bg-white shadow-sm">
+        {!loading && !error && applications.length > 0 && (
+          <ul className="space-y-3 md:hidden">
+            {applications.map((a) => (
+              <li key={a.id}>
+                <button onClick={() => setSelected(a)} className="w-full rounded-surface border border-rule bg-white p-4 text-left shadow-surface">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate font-bold text-navy">{a.studentName}</p>
+                      <p className="text-xs text-slate-600">{classById.get(a.classId) ?? a.classId} · Parent: {a.parentName}</p>
+                    </div>
+                    <StatusBadge status={a.status} />
+                  </div>
+                  <p className="mt-2 text-sm text-slate-700">{a.parentPhone}</p>
+                  <p className="mt-1 flex justify-between text-xs text-slate-500">
+                    <span className="font-mono">{a.applicationNumber}</span>
+                    <span>{new Date(a.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}</span>
+                  </p>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className={`overflow-x-auto rounded-control border border-rule bg-white shadow-sm ${!loading && !error && applications.length > 0 ? "hidden md:block" : ""}`}>
           <table className="w-full text-left text-sm">
             <thead className="border-b border-rule bg-neutral-50 text-xs text-neutral-500">
               <tr>
