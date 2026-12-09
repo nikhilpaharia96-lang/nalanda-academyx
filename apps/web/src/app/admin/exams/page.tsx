@@ -207,7 +207,28 @@ export default function AdminExamsPage() {
         </div>
 
         {/* Exam list */}
-        <div className="overflow-hidden rounded-control border border-rule bg-white shadow-sm">
+        {!loading && !error && exams && exams.length > 0 && (
+          <ul className="space-y-3 md:hidden">
+            {exams.map((exam) => (
+              <li key={exam.id}>
+                <Link href={`/admin/exams/${exam.id}`} className="block rounded-surface border border-rule bg-white p-4 shadow-surface">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-bold text-navy">{exam.name}</p>
+                      <p className="text-xs text-slate-600">
+                        {exam.examTypeName ?? "—"} · {exam.className ?? "—"}{exam.sectionName ? ` — ${exam.sectionName}` : ""}
+                      </p>
+                    </div>
+                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${exam.status === "PUBLISHED" ? "bg-present-soft text-present" : "bg-late-soft text-late"}`}>{exam.status}</span>
+                  </div>
+                  <p className="mt-2 text-xs text-slate-600">{exam.startDate} → {exam.endDate} · {exam.resultCount} result{exam.resultCount === 1 ? "" : "s"}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className={`overflow-x-auto rounded-control border border-rule bg-white shadow-sm ${!loading && !error && exams && exams.length > 0 ? "hidden md:block" : ""}`}>
           <table className="w-full text-left text-sm">
             <thead className="border-b border-rule bg-neutral-50 text-xs text-neutral-500">
               <tr>

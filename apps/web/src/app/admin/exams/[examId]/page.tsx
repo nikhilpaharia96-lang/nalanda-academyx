@@ -343,8 +343,8 @@ export default function AdminExamDetailPage() {
         )}
 
         {!loadingRoster && roster && (
-          <div className="overflow-hidden rounded-control border border-rule bg-white shadow-sm">
-            <table className="w-full text-left text-sm">
+          <div className="overflow-x-auto rounded-control border border-rule bg-white shadow-sm">
+            <table className="w-full min-w-[560px] text-left text-sm">
               <thead className="border-b border-rule bg-neutral-50 text-xs text-neutral-500">
                 <tr>
                   <th className="px-4 py-3 font-medium">Roll No.</th>
