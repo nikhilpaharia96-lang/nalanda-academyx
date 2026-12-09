@@ -7,9 +7,9 @@ import { api, ApiError } from "@/lib/api-client";
 export const inputClass =
   "w-full rounded-control border border-neutral-300 bg-white px-3 py-2.5 text-sm text-navy placeholder:text-slate-400 focus:border-academic focus:outline-none focus:ring-2 focus:ring-academic/20";
 export const primaryBtn =
-  "inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-control bg-academic px-4 py-2 text-sm font-semibold text-white transition hover:bg-academic-light active:translate-y-px disabled:opacity-60";
+  "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-control bg-academic px-4 py-2 text-sm font-semibold text-white transition hover:bg-academic-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic/40 active:translate-y-px disabled:opacity-60 md:min-h-[40px]";
 export const ghostBtn =
-  "inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-control border border-neutral-300 bg-white px-3 py-1.5 text-xs font-semibold text-navy transition hover:bg-neutral-50 disabled:opacity-60";
+  "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-control border border-neutral-300 bg-white px-3 py-1.5 text-xs font-semibold text-navy transition hover:bg-neutral-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-academic/40 disabled:opacity-60 md:min-h-[36px]";
 
 export const DAY_NAMES = ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 

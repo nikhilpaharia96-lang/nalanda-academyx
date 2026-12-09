@@ -6,8 +6,8 @@ import { api, downloadFile } from "@/lib/api-client";
 import { Empty, ErrorBox, Field, Spinner, errMsg, ghostBtn, inputClass, primaryBtn } from "@/components/campus-ui";
 
 export const LEAVE_STYLE: Record<string, string> = {
-  PENDING: "bg-amber-50 text-amber-700", APPROVED: "bg-emerald-50 text-emerald-700",
-  REJECTED: "bg-red-50 text-red-700", CANCELLED: "bg-neutral-100 text-neutral-600",
+  PENDING: "bg-late-soft text-late", APPROVED: "bg-present-soft text-present",
+  REJECTED: "bg-absent-soft text-absent", CANCELLED: "bg-neutral-100 text-neutral-600",
 };
 
 export interface LeaveRow { id: string; status: string; fromDate: string; toDate: string; reason: string; reviewNote: string | null; studentName: string; studentId: string }
