@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useAuth, ApiError } from "@/lib/auth-context";
+import { onServerWaking } from "@/lib/api-client";
 import { ArrowLeft, Eye, EyeOff, GraduationCap, Loader2, Lock, Mail, Users, BookOpen } from "lucide-react";
 
 const PORTAL_LINKS = [
@@ -30,6 +31,8 @@ export function PortalLoginForm({
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [waking, setWaking] = useState(false);
+  useEffect(() => onServerWaking(setWaking), []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -67,6 +70,11 @@ export function PortalLoginForm({
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4 p-6">
+            {waking && (
+              <p role="status" className="rounded-control bg-late-soft px-4 py-3 text-sm text-late">
+                The school server is starting up after a quiet period. This can take up to a minute — please keep this page open.
+              </p>
+            )}
             <div>
               <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">
                 Email
