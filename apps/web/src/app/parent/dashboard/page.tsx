@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { PortalBanner } from "@/components/portal-banner";
 import { PortalShell } from "@/components/portal-shell";
 import { ChildSwitcher } from "@/components/child-switcher";
 import { useChildren } from "@/lib/child-context";
@@ -53,10 +54,7 @@ export default function ParentDashboardPage() {
   return (
     <PortalShell navItems={PARENT_NAV} loginPath="/parent/login" allowedRoles={["PARENT"]} portalLabel="Parent Portal">
       <div className="mx-auto max-w-3xl px-4 py-5 sm:px-6 md:py-8">
-        <h1 className="font-display text-2xl font-extrabold text-navy sm:text-3xl">
-          {child ? child.name.replace("(DEMO) ", "") : "Dashboard"}
-        </h1>
-        {child && <p className="mt-1 text-sm text-slate-600">Roll {child.rollNumber}</p>}
+        <PortalBanner title={child ? child.name.replace("(DEMO) ", "") : "Dashboard"} subtitle={child ? `Roll ${child.rollNumber}` : undefined} />
 
         <div className="mt-4">
           <ChildSwitcher />
