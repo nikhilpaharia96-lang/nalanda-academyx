@@ -110,7 +110,10 @@ export function FeesPanel({
       .catch(() => setLoadError("Could not load fees. Check your connection and try again."));
     api
       .get<Payment[]>("/payments/mine")
-      .then((all) => setPayments(onlyThisStudentsPayments ? all.filter((p) => p.studentId === studentId) : all))
+      .then((all) => {
+        const visible = all.filter((p) => p.status !== "FAILED");
+        setPayments(onlyThisStudentsPayments ? visible.filter((p) => p.studentId === studentId) : visible);
+      })
       .catch(() => setPayments([]));
   }, [studentId, onlyThisStudentsPayments]);
 

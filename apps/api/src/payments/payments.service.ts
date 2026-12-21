@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
-import { and, eq, gte, inArray, lte, type SQL } from "drizzle-orm";
+import { and, eq, gte, inArray, lte, ne, type SQL } from "drizzle-orm";
 import { db, schema } from "@nalanda/database";
 import { RazorpayService } from "./razorpay.service";
 import { ReceiptsService } from "./receipts.service";
@@ -462,15 +462,16 @@ export class PaymentsService {
   }
 
   /** Self-service payment history: STUDENT sees their own, PARENT sees all
-   * linked children's payments, combined and sorted by most recent. */
+   * linked children's payments, combined and sorted by most recent.
+   * Failed attempts are hidden: they are noise to families. */
   async listMyPayments(user: AuthenticatedUser) {
     if (user.role === "STUDENT") {
-      return db.select().from(schema.payments).where(eq(schema.payments.studentId, user.profileId!)).orderBy(schema.payments.createdAt);
+      return db.select().from(schema.payments).where(and(eq(schema.payments.studentId, user.profileId!), ne(schema.payments.status, "FAILED"))).orderBy(schema.payments.createdAt);
     }
     if (user.role === "PARENT") {
       const childIds = await this.ownershipService.getLinkedStudentIds(user.profileId!);
       if (childIds.length === 0) return [];
-      const all = await Promise.all(childIds.map((id) => db.select().from(schema.payments).where(eq(schema.payments.studentId, id))));
+      const all = await Promise.all(childIds.map((id) => db.select().from(schema.payments).where(and(eq(schema.payments.studentId, id), ne(schema.payments.status, "FAILED")))));
       return all.flat().sort((a, b) => (b.createdAt > a.createdAt ? 1 : -1));
     }
     // Admins should use GET /payments with explicit filters instead.
