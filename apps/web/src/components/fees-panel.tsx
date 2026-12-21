@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyArt } from "@/components/empty-art";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertCircle, CheckCircle2, Download, Loader2, Receipt as ReceiptIcon, X } from "lucide-react";
 import { api, downloadFile } from "@/lib/api-client";
@@ -210,13 +211,7 @@ export function FeesPanel({
       {fees && (
         <section aria-label="Amount due" className="rounded-surface border border-rule bg-white p-5 shadow-surface">
           {due.length === 0 ? (
-            <div className="flex items-center gap-3">
-              <CheckCircle2 className="h-8 w-8 shrink-0 text-present" />
-              <div>
-                <p className="font-display text-2xl font-extrabold text-present">All paid</p>
-                <p className="text-sm text-slate-600">No fees are pending right now.</p>
-              </div>
-            </div>
+            <EmptyArt art="fees" compact title="All paid" text="No fees are pending right now." />
           ) : (
             <>
               <p className="text-sm font-semibold text-slate-500">Total due</p>

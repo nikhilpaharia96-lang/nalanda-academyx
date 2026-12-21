@@ -7,7 +7,9 @@ import { useAuth } from "@/lib/auth-context";
 import { api } from "@/lib/api-client";
 import { payFee } from "@/lib/razorpay";
 import { STUDENT_NAV } from "@/lib/student-nav";
+import Image from "next/image";
 import { Loader2 } from "lucide-react";
+import { EmptyArt } from "@/components/empty-art";
 
 interface StudentProfile {
   id: string;
@@ -104,14 +106,24 @@ export default function StudentDashboardPage() {
   return (
     <StudentShell navItems={STUDENT_NAV} loginPath="/student/login" allowedRoles={["STUDENT"]} portalLabel="Student Portal">
       <div className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
-        <header>
-          <h2 className="font-display text-2xl font-extrabold text-navy sm:text-3xl">
-            Hello, {profile ? profile.name.replace("(DEMO) ", "").split(" ")[0] : "there"}
-          </h2>
-          <p className="mt-1 text-sm text-slate-600">
-            {today.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}
-            {profile ? ` · Roll ${profile.rollNumber}` : ""}
-          </p>
+        <header className="relative overflow-hidden rounded-surface border border-rule bg-[#F3F7FA] shadow-surface">
+          <div className="relative z-10 px-5 pb-2 pt-6 sm:px-8 sm:py-10">
+            <h2 className="font-display text-2xl font-extrabold text-navy sm:text-3xl">
+              Hello, {profile ? profile.name.replace("(DEMO) ", "").trim().split(" ")[0] : "there"}
+            </h2>
+            <p className="mt-1 text-sm text-slate-700 sm:max-w-[50%]">
+              {today.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}
+              {profile ? ` · Roll ${profile.rollNumber}` : ""}
+            </p>
+          </div>
+          <Image
+            src="/images/student/dashboard-banner.webp"
+            alt=""
+            width={2000}
+            height={625}
+            priority
+            className="h-28 w-full object-cover object-right sm:absolute sm:inset-y-0 sm:right-0 sm:h-full sm:w-auto sm:max-w-none"
+          />
         </header>
 
         {message && (
@@ -170,9 +182,8 @@ export default function StudentDashboardPage() {
             </>
           ) : (
             <>
-              <p className="mt-3 font-display text-3xl font-extrabold text-present">All caught up</p>
-              <p className="mt-1 text-slate-500">No pending fees right now.</p>
-              <Link href="/student/fees" className="mt-3 block text-sm font-medium text-portal hover:underline">
+              <EmptyArt art="fees" compact title="All caught up" text="No pending fees right now." />
+              <Link href="/student/fees" className="block text-center text-sm font-medium text-portal hover:underline">
                 View payment history
               </Link>
             </>
@@ -187,7 +198,7 @@ export default function StudentDashboardPage() {
               <Loader2 className="h-4 w-4 animate-spin" /> Loading…
             </div>
           )}
-          {notices && notices.length === 0 && <p className="mt-3 text-sm text-slate-500">No notices published yet.</p>}
+          {notices && notices.length === 0 && <EmptyArt art="notices" compact title="No notices yet" text="Announcements from the school will show up here." />}
           <ul className="mt-2 divide-y divide-slate-200">
             {notices?.map((n) => (
               <li key={n.id}>

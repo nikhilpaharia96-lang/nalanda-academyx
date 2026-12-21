@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyArt } from "@/components/empty-art";
 import { useEffect, useState } from "react";
 import { StudentShell } from "@/components/student-shell";
 import { api } from "@/lib/api-client";
@@ -27,7 +28,7 @@ export default function StudentNoticesPage() {
             <Loader2 className="h-4 w-4 animate-spin" /> Loading…
           </div>
         )}
-        {notices && notices.length === 0 && <p className="text-sm text-neutral-500">No notices published yet.</p>}
+        {notices && notices.length === 0 && <EmptyArt art="notices" title="No notices yet" text="Announcements from the school will show up here." />}
         <div className="space-y-3">
           {notices?.map((n) => (
             <div key={n.id} className="rounded-control border border-rule bg-white p-5 shadow-sm">

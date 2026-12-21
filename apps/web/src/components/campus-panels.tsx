@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyArt } from "@/components/empty-art";
 import { useCallback, useEffect, useState } from "react";
 import { Bus, Phone } from "lucide-react";
 import { api, downloadFile } from "@/lib/api-client";
@@ -109,7 +110,7 @@ export function HomeworkPanel({ studentId }: { studentId?: string }) {
       {error && <ErrorBox message={error} />}
       <section>
         <p className="mb-2 text-sm font-semibold text-navy">Upcoming</p>
-        {upcoming.length === 0 ? <Empty text="No homework due. Enjoy!" /> : <div className="space-y-2">{upcoming.map((r) => <Card key={r.id} r={r} />)}</div>}
+        {upcoming.length === 0 ? <EmptyArt art="homework" title="No homework due" text="Nothing is pending. Enjoy the break!" /> : <div className="space-y-2">{upcoming.map((r) => <Card key={r.id} r={r} />)}</div>}
       </section>
       {recent.length > 0 && (
         <section>

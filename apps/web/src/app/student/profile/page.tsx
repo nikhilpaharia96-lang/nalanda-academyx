@@ -5,6 +5,7 @@ import { StudentShell } from "@/components/student-shell";
 import { useAuth } from "@/lib/auth-context";
 import { api } from "@/lib/api-client";
 import { STUDENT_NAV } from "@/lib/student-nav";
+import Image from "next/image";
 import { Loader2 } from "lucide-react";
 
 interface StudentProfile {
@@ -51,6 +52,7 @@ export default function StudentProfilePage() {
 
         {profile && (
           <div className="max-w-lg space-y-4 rounded-control border border-rule bg-white p-6 shadow-sm">
+            <Image src="/images/student/avatar-default.webp" alt="" width={256} height={256} className="mx-auto h-24 w-24" />
             <p className="mb-2 text-xs text-neutral-500">Official fields are read-only. Contact the school office to request changes.</p>
             <Field label="Full name" value={profile.name} />
             <Field label="Student ID" value={profile.studentId} mono />
