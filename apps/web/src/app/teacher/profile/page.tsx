@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { TeacherShell } from "@/components/teacher-shell";
 import { TEACHER_NAV } from "@/lib/teacher-nav";
@@ -44,6 +45,7 @@ export default function TeacherProfilePage() {
 
         {profile && (
           <div className="max-w-lg space-y-4 rounded-control border border-rule bg-white p-6 shadow-sm">
+            <Image src="/images/student/avatar-default.webp" alt="" width={256} height={256} className="mx-auto h-24 w-24" />
             <Field label="Full name" value={profile.name} />
             <Field label="Employee ID" value={profile.employeeId} mono />
             <Field label="Subject" value={profile.subject ?? "—"} />

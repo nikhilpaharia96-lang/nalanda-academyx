@@ -6,6 +6,7 @@ import { TeacherShell } from "@/components/teacher-shell";
 import { TEACHER_NAV } from "@/lib/teacher-nav";
 import { useAuth } from "@/lib/auth-context";
 import { api } from "@/lib/api-client";
+import { PortalBanner } from "@/components/portal-banner";
 import { CalendarOff, ChevronRight, ClipboardCheck, Loader2, NotebookPen, QrCode, Wallet } from "lucide-react";
 
 interface Assignment {
@@ -37,10 +38,12 @@ export default function TeacherDashboardPage() {
   const [assignments, setAssignments] = useState<Assignment[] | null>(null);
   const [classes, setClasses] = useState<ClassRow[]>([]);
   const [sections, setSections] = useState<SectionRow[]>([]);
+  const [pendingLeave, setPendingLeave] = useState(0);
 
   useEffect(() => {
     if (!user?.profileId) return;
     api.get<TeacherProfile>(`/teachers/${user.profileId}`).then(setProfile).catch(() => {});
+    api.get<{ id: string }[]>("/leave?status=PENDING").then((r) => setPendingLeave(r.length)).catch(() => {});
     Promise.all([
       api.get<Assignment[]>(`/teachers/${user.profileId}/assignments`),
       api.get<ClassRow[]>("/classes"),
@@ -76,16 +79,10 @@ export default function TeacherDashboardPage() {
   return (
     <TeacherShell navItems={TEACHER_NAV} loginPath="/teacher/login" allowedRoles={["TEACHER"]} portalLabel="Teacher Portal">
       <div className="mx-auto max-w-3xl space-y-5 px-4 py-5 sm:px-6">
-        <header>
-          <h2 className="font-display text-2xl font-extrabold text-navy sm:text-3xl">
-            {greeting(now)}
-            {first ? `, ${first}` : ""}
-          </h2>
-          <p className="mt-1 text-sm text-slate-600">
-            {now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}
-            {role ? ` · ${role}` : ""}
-          </p>
-        </header>
+        <PortalBanner
+          title={`${greeting(now)}${first ? `, ${first}` : ""}`}
+          subtitle={`${now.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}${role ? ` · ${role}` : ""}`}
+        />
 
         {/* The one thing most teachers open this for */}
         <section aria-labelledby="classes-heading" className="overflow-hidden rounded-surface border border-rule bg-white shadow-surface">
@@ -102,9 +99,10 @@ export default function TeacherDashboardPage() {
             </p>
           )}
           {assignments && rows.length === 0 && (
-            <p className="px-4 py-6 text-sm text-slate-500">
-              No classes assigned yet. Ask the school admin to assign you a class, section and subject.
-            </p>
+            <div className="px-4 py-8 text-center">
+              <p className="font-display text-lg font-extrabold text-navy">No classes assigned yet</p>
+              <p className="mx-auto mt-1 max-w-xs text-sm text-slate-600">Ask the school admin to assign you a class, section and subject.</p>
+            </div>
           )}
 
           <ul className="divide-y divide-rule">
@@ -140,7 +138,10 @@ export default function TeacherDashboardPage() {
                   <span className="rounded-control bg-portal-soft p-2 text-academic">
                     <Icon className="h-4 w-4" />
                   </span>
-                  {label}
+                  <span className="flex-1">{label}</span>
+                  {href === "/teacher/leave" && pendingLeave > 0 && (
+                    <span aria-label={`${pendingLeave} waiting`} className="rounded-full bg-late-soft px-2 py-0.5 text-xs font-bold text-late">{pendingLeave}</span>
+                  )}
                 </Link>
               </li>
             ))}

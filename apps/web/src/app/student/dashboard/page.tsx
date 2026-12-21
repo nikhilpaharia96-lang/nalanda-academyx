@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/auth-context";
 import { api } from "@/lib/api-client";
 import { payFee } from "@/lib/razorpay";
 import { STUDENT_NAV } from "@/lib/student-nav";
-import Image from "next/image";
+import { PortalBanner } from "@/components/portal-banner";
 import { Loader2 } from "lucide-react";
 import { EmptyArt } from "@/components/empty-art";
 
@@ -106,25 +106,10 @@ export default function StudentDashboardPage() {
   return (
     <StudentShell navItems={STUDENT_NAV} loginPath="/student/login" allowedRoles={["STUDENT"]} portalLabel="Student Portal">
       <div className="mx-auto max-w-3xl space-y-4 p-4 sm:p-6">
-        <header className="relative overflow-hidden rounded-surface border border-rule bg-[#F3F7FA] shadow-surface">
-          <div className="relative z-10 px-5 pb-2 pt-6 sm:px-8 sm:py-10">
-            <h2 className="font-display text-2xl font-extrabold text-navy sm:text-3xl">
-              Hello, {profile ? profile.name.replace("(DEMO) ", "").trim().split(" ")[0] : "there"}
-            </h2>
-            <p className="mt-1 text-sm text-slate-700 sm:max-w-[50%]">
-              {today.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}
-              {profile ? ` · Roll ${profile.rollNumber}` : ""}
-            </p>
-          </div>
-          <Image
-            src="/images/student/dashboard-banner.webp"
-            alt=""
-            width={2000}
-            height={625}
-            priority
-            className="h-28 w-full object-cover object-right sm:absolute sm:inset-y-0 sm:right-0 sm:h-full sm:w-auto sm:max-w-none"
-          />
-        </header>
+        <PortalBanner
+          title={`Hello, ${profile ? profile.name.replace("(DEMO) ", "").trim().split(" ")[0] : "there"}`}
+          subtitle={`${today.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}${profile ? ` · Roll ${profile.rollNumber}` : ""}`}
+        />
 
         {message && (
           <div className={`rounded-2xl px-4 py-3 text-sm ${message.type === "success" ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700"}`} role="status">
